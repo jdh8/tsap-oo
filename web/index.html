@@ -54,23 +54,31 @@
   <!-- The values mirror `Rules::new`; app.js fills in the threshold and the
        settlement. -->
   <dialog id="rules" class="rules" closedby="any">
-    <h2>玩法</h2>
+    <h2>怎麼胡牌</h2>
+    <p class="lead">莊家起手 21 張先打一張，其餘各 20 張。把自己亮出的牌和手牌<b>全部配成下表的牌型、不留散牌</b>，合計滿 <b><span class="threshold">10</span> 胡</b>就胡牌。</p>
+    <p>和麻將不同，對子幾組都可以，單張將帥也自成一組。</p>
+
+    <h2>每回合流程</h2>
+    <ol>
+      <li><b>翻牌公開</b>：摸牌<b>不進手牌</b>，直接翻開在桌上，和別人打出的牌一樣讓大家搶。沒人要就進棄牌堆，換下家摸牌。</li>
+      <li><b>搶牌順序：胡 ＞ 槓 ＞ 碰 ＞ 吃</b>（胡和槓自動執行）：
+        <ul>
+          <li><b>胡</b>：加上這張牌就能全部成組、滿 <span class="threshold">10</span> 胡，直接胡牌。</li>
+          <li><b>槓</b>：手上已有三張一樣的（暗刻），遇到第四張自動槓。</li>
+          <li><b>碰</b>：手上有一對，<b>誰都可以碰</b>（湊三張相同）。</li>
+          <li><b>吃</b>：摸到的牌，<b>摸牌的人優先、其次下家</b>可吃；打出的牌只有<b>下家</b>可吃，湊成下表的牌型或對子。</li>
+        </ul>
+      </li>
+      <li><b>要牌後打一張</b>：吃、碰、槓會把這組牌亮在桌上，接著從手牌打出一張。吃碰後，這回合不能打出同樣的牌（手牌中會變暗）；手上的暗刻也不能拆開吃碰。</li>
+    </ol>
+
+    <h2>將帥與相公</h2>
     <ul>
-      <li><b>摸牌</b>不進手牌，而是翻開在桌上，和打出的牌一樣等人吃碰。這是和麻將最大的不同。</li>
-      <li>每張公開的牌依 <b>胡 &gt; 槓 &gt; 碰 &gt; 吃</b> 處理。胡和槓強制執行。</li>
-      <li><b>碰</b>：手上有一對，誰都可以碰。
-        <b>吃</b>：只有摸牌的人和下家，湊成下表的組合或一對。吃碰進來的牌，這一回合不能打。</li>
-      <li><b>將帥</b>摸到必吃，不能碰，也不能打。</li>
-      <li>沒有牌可打就是<b>相公</b>，賠每家 <span class="foul">10</span> 胡；會相公的按鈕是灰的。</li>
-      <li>手牌全部排成組合、滿 <b><span class="threshold">10</span> 胡</b>就胡牌：向其他每家各收<span class="pay">自己的胡數</span>，並當莊。
-        牌堆剩 <span class="dead">6</span> 張時流局，莊家連莊：尾 6 張是廢牌，三人桌、兩人桌再加空位的 20 張、40 張，每一桌都摸 25 張。</li>
-      <li><b>點花</b>（在設定裡開關）：胡牌後翻開牌堆最上面一張，贏家的牌裡每有一張相同的牌（同色同字）就是 1 <b>花胡</b>，每家多付 1 胡，最多 3 胡。</li>
+      <li><b>將帥</b>：單張就值 1 胡，所以<b>不能打、不能碰，也不能吃成對子</b>。摸到將帥時<b>一定要吃</b>（單張亮出，或配手上的同色士象湊將士象）。</li>
+      <li><b>相公</b>：輪到打牌卻無牌可打（例如只剩將帥，或只剩剛吃碰被鎖住的牌），本局直接結束，相公的人賠每家 <b><span class="foul">10</span> 胡</b>。會相公的按鈕是灰的，不能按。</li>
     </ul>
-    <p>細節在書裡：<a href="https://jdh8.github.io/tsap-oo-book/play.html" target="_blank">流程</a>、<a
-      href="https://jdh8.github.io/tsap-oo-book/generals.html" target="_blank">將帥</a>、<a
-      href="https://jdh8.github.io/tsap-oo-book/scoring.html" target="_blank">結算</a>、<a
-      href="https://jdh8.github.io/tsap-oo-book/waiting.html" target="_blank">聽牌</a>。</p>
-    <h2>胡數</h2>
+
+    <h2>牌型與胡數</h2>
     <table>
       <tr><th>牌型</th><th>例</th><th>胡</th></tr>
       <tr><td>單張將／帥</td>
@@ -86,11 +94,23 @@
       <tr><td>對子</td>
         <td><span class="card white">馬</span><span class="card white">馬</span></td><td>0</td></tr>
       <tr><td>三張相同</td>
-        <td><span class="card green">車</span><span class="card green">車</span><span class="card green">車</span></td><td>暗刻 3<br>碰 1</td></tr>
+        <td><span class="card green">車</span><span class="card green">車</span><span class="card green">車</span></td><td>暗刻 3<br>明（碰）1</td></tr>
       <tr><td>四張相同</td>
-        <td><span class="card red">仕</span><span class="card red">仕</span><span class="card red">仕</span><span class="card red">仕</span></td><td>暗槓 8<br>槓 6</td></tr>
+        <td><span class="card red">仕</span><span class="card red">仕</span><span class="card red">仕</span><span class="card red">仕</span></td><td>暗槓 8<br>明（槓）6</td></tr>
     </table>
-    <p>「暗」指發牌時就拿齊、從未亮出；用公開的牌湊成的一律算明的。</p>
+    <p>「暗」指發牌起手就拿齊、從未亮出；只要用到公開的牌（吃、碰、槓，或胡牌那張）都算「明」。紅黃寫帥仕相俥傌炮兵、綠白寫將士象車馬包卒，玩法相同；對子、三張、四張須同色同字。</p>
+
+    <h2>結算與流局</h2>
+    <ul>
+      <li><b>胡牌</b>：其他每家各付<b><span class="pay">贏家的胡數</span></b>，下一局換贏家當莊。</li>
+      <li><b>流局</b>：牌堆剩最後 <b><span class="dead">6</span> 張</b>時流局，莊家連莊。（不論幾人桌，每局最多都摸 25 張：尾 6 張是廢牌，每少一人多留 20 張空位牌。）</li>
+      <li><b>點花</b>（可在設定開關）：胡牌後翻開牌堆最上面一張，贏家的牌裡每有一張同色同字的牌就多 1 <b>花胡</b>，每家多付 1 胡（每種牌共 4 張，最多 3 胡）。</li>
+    </ul>
+
+    <p>細節在書裡：<a href="https://jdh8.github.io/tsap-oo-book/play.html" target="_blank">流程</a>、<a
+      href="https://jdh8.github.io/tsap-oo-book/generals.html" target="_blank">將帥</a>、<a
+      href="https://jdh8.github.io/tsap-oo-book/scoring.html" target="_blank">結算</a>、<a
+      href="https://jdh8.github.io/tsap-oo-book/waiting.html" target="_blank">聽牌</a>。</p>
     <form method="dialog"><button class="action">知道了</button></form>
   </dialog>
   <main>

@@ -478,6 +478,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The `?` help sheet (`web/index.html`, `web/style.css`, `web/app.js`) is
+  reorganised into five short sections — 怎麼胡牌, 每回合流程, 將帥與相公,
+  牌型與胡數 and 結算與流局 — so the goal, the turn loop, who may eat a
+  draw vs a discard, why a claim locks that card or leaves a 相公, the
+  red/yellow vs green/white piece names, and how a 底 settles (with a
+  numeric example) read clearly at a glance.
 - Under a 底, `ExpectBot` reads it in its gate: the DP pays a win
   `Rules::pays` and a 相公 `Rules::foul`, and takes off `Outlook::loss`
   what a 底 leaves unpaid.  Past the gate the shallow graph keeps the

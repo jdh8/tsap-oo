@@ -215,7 +215,9 @@ function render() {
   // And the settlement in force.
   for (const el of document.querySelectorAll('.foul')) el.textContent = state.foul;
   for (const el of document.querySelectorAll('.pay')) {
-    el.textContent = state.base ? `底 ${state.base} 加超過 ${state.threshold} 胡的部分` : '自己的胡數';
+    el.textContent = state.base
+      ? `底 ${state.base} 加超過 ${state.threshold} 胡的部分（例如 ${state.threshold + 3} 胡付 ${state.base + 3}）`
+      : '贏家的胡數';
   }
   for (const el of document.querySelectorAll('.dead')) el.textContent = state.dead;
 
