@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BOT=desktop` seats four of the desktop client's `ExpectBot`s (gated at
+  14, a graph to 17 before) in `arena`, `census` and `danger` in place of
+  `HeuristicBot`, for the book's self-play numbers by the bot that ships.
+  Without it they play as before.
 - An icon: the book's coin in white on the table's blue, on a rounded tile.
   The web page's favicon (`web/icon.svg`) fills its square with the tile;
   the desktop app's (`tauri/icons/icon.svg`, rendered to `icon.png`) keeps

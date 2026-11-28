@@ -2,7 +2,7 @@
 
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
-use tsap_oo::{Round, Rules, Seat};
+use tsap_oo::{Eval, ExpectBot, HeuristicBot, Round, Rules, Seat, Strategy};
 
 /// `play` on each of `rounds` deals from `seed`, on every core, in deal order
 ///
@@ -10,6 +10,7 @@ use tsap_oo::{Round, Rules, Seat};
 /// them all.  Play only rotates with the dealer, so an example that never
 /// reads absolute seats (only the dealer, the winner and the seats relative
 /// to them) prints what the serial `game.deal` and `game.settle` loop did.
+#[allow(dead_code)]
 pub fn deals<T: Send>(
     rules: Rules,
     rounds: u64,
@@ -43,4 +44,16 @@ pub fn deals<T: Send>(
             .flat_map(|shard| shard.join().expect("a round panicked"))
             .collect()
     })
+}
+
+/// The bot every seat plays: `HeuristicBot`, or with `BOT=desktop` the
+/// desktop client's `ExpectBot`, the DP from 14 concealed cards and a graph
+/// two claims deep to 17 before (`web/src/lib.rs`)
+#[allow(dead_code)]
+pub fn bot(rules: &Rules) -> Box<dyn Strategy> {
+    if std::env::var("BOT").is_ok_and(|s| s == "desktop") {
+        Box::new(ExpectBot::new(rules).gated(14).shallow(Eval::of(rules), 17))
+    } else {
+        Box::new(HeuristicBot::new(rules))
+    }
 }

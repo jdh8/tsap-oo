@@ -2,15 +2,16 @@
 //!
 //! A winning hand is 21 cards, so seven slots of three; at 1 胡 a slot that
 //! is 7, and the other 3 must come from melds worth more than their cards.
-//! Four `HeuristicBot`s play and every winning layout is counted by meld,
-//! each with its excess `胡 − cards / 3`.
+//! Four `HeuristicBot`s (with `BOT=desktop` the desktop's `ExpectBot`s) play
+//! and every winning layout is counted by meld, each with its excess
+//! `胡 − cards / 3`.
 //!
 //! ```sh
 //! cargo run --release --example census -- [rounds] [seed]
 //! ```
 use std::collections::BTreeMap;
 use tsap_oo::susik::{Meld, Solver};
-use tsap_oo::{HeuristicBot, Rules, Seat, Step, Strategy, Table};
+use tsap_oo::{Rules, Seat, Step, Table};
 
 mod common;
 
@@ -67,8 +68,7 @@ fn main() {
 
     let played = common::deals(rules, rounds, seed, |round| {
         let hands = Seat::ALL.map(|seat| round.hand(seat));
-        let bots =
-            Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
+        let bots = Seat::ALL.map(|_| Some(common::bot(&rules)));
         let mut table = Table::new(round, bots);
         while table.step().expect("bots act legally") != Step::Finished {}
         (hands, table.round().clone())

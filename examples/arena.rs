@@ -13,7 +13,8 @@
 //! A third argument seeds the deals (0 by default).
 //!
 //! The deals are shuffled first, on one thread, so a seed gives the same
-//! deals whatever the machine.  Four `HeuristicBot`s then play them on every
+//! deals whatever the machine.  Four `HeuristicBot`s (with `BOT=desktop` the
+//! desktop's `ExpectBot`s) then play them on every
 //! core: the table is the same from each seat, so a deal is played from the
 //! first seat and turned to its dealer, the winner before, afterwards.  A
 //! Monte Carlo bot keeps its seat, and those rounds are played one by one.
@@ -21,9 +22,9 @@
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use tsap_oo::susik::{Card, Hand, Meld, Solver, shuffle};
-use tsap_oo::{
-    Game, HeuristicBot, MonteCarloBot, Round, RoundResult, Rules, Seat, Step, Strategy, Table,
-};
+use tsap_oo::{Game, MonteCarloBot, Round, RoundResult, Rules, Seat, Step, Table};
+
+mod common;
 
 /// Rows of the winning-layout table; 碰 and 明槓 are melds shown on the
 /// table (claimed, or completed by the winning card), 暗刻 and 暗槓 are not
@@ -64,8 +65,7 @@ struct Played {
 /// Play `pile` out with `dealer` dealing, a Monte Carlo bot in the first
 /// seat if given
 fn play(rules: Rules, dealer: Seat, pile: Vec<Card>, first: Option<(usize, SmallRng)>) -> Played {
-    let mut bots =
-        Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
+    let mut bots = Seat::ALL.map(|_| Some(common::bot(&rules)));
     if let Some((samples, seed)) = first {
         bots[0] = Some(Box::new(MonteCarloBot::new(&rules, samples, seed)));
     }

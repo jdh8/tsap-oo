@@ -1,4 +1,5 @@
-//! How often each kind of card would deal in: four [`HeuristicBot`]s play,
+//! How often each kind of card would deal in: four [`HeuristicBot`]s (with
+//! `BOT=desktop` the desktop's `ExpectBot`s) play,
 //! and at every discard each card that could come down is tested against the
 //! other three hands.  The numbers behind `research/discard-danger.md`.
 //!
@@ -8,7 +9,9 @@
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use tsap_oo::susik::{Card, Hand, Meld, Rank, Solver, locked_completions};
-use tsap_oo::{HeuristicBot, Phase, Round, Rules, Seat, Strategy as _, View};
+use tsap_oo::{Phase, Round, Rules, Seat, View};
+
+mod common;
 
 /// Stages of a round, by the cards left in the pile
 const STAGES: [&str; 3] = ["early (23+)", "mid (14-22)", "late (-13)"];
@@ -80,8 +83,8 @@ fn play(seed: u64, any: &mut [Tally; 3], made: &mut [Tally; 3]) {
         match round.phase() {
             Phase::Finished => break,
             Phase::Claim(seat) => {
-                let claim = HeuristicBot::new(&rules)
-                    .claim(&View::new(&round, seat), &round.claim_options(seat));
+                let claim =
+                    common::bot(&rules).claim(&View::new(&round, seat), &round.claim_options(seat));
                 round.claim(seat, claim).expect("the bot claims legally");
             }
             Phase::Discard(seat) => {
@@ -101,7 +104,7 @@ fn play(seed: u64, any: &mut [Tally; 3], made: &mut [Tally; 3]) {
                         test(&mut any[stage], &round, &rules, seat, card);
                     }
                 }
-                let card = HeuristicBot::new(&rules).discard(&View::new(&round, seat));
+                let card = common::bot(&rules).discard(&View::new(&round, seat));
                 test(&mut made[stage], &round, &rules, seat, card);
                 round.discard(seat, card).expect("the bot discards legally");
             }
