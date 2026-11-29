@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The book ranks the 搭子 and counts their live cards on runs of
   `HeuristicBot` from before paired deals, two changes at a time.
   `overspend` takes `BOT` too, for its other three seats.
+- `ab/`'s `FOUR` gives the candidate the table of four's `Outlook` under
+  the table's own threshold, 8 胡's at 8 胡, where it gave
+  `Outlook::default` whatever the threshold; at 10 胡 it is the same.  For
+  the runs declared in `doc/variants.md`, "Tables for four and three
+  players at 8 胡".
 - An icon: the book's coin in white on the table's blue, on a rounded tile.
   The web page's favicon (`web/icon.svg`) fills its square with the tile;
   the desktop app's (`tauri/icons/icon.svg`, rendered to `icon.png`) keeps

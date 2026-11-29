@@ -9,8 +9,9 @@
 //! the `MonteCarloBot` (`MonteCarloBot::gated`): it searches only with that
 //! many concealed cards or fewer, or within that shanten.  Set `EXPECT` to
 //! seat an `ExpectBot` instead, its `Outlook::new` h scaled by that factor
-//! (1.5 is `ExpectBot::new`'s at four), or with `FOUR` its `Outlook::default`
-//! whatever the table, or with `EXPECT=new` the outlook `ExpectBot::new`
+//! (1.5 is `ExpectBot::new`'s at four), or with `FOUR` the table of four's
+//! under the same threshold whatever the table (`Outlook::default` at 10
+//! 胡), or with `EXPECT=new` the outlook `ExpectBot::new`
 //! ships and, past the gate, `Eval::of`'s tables, and gated at
 //! `GATE_CARDS` (default 10), and with `SHALLOW` as well playing past the
 //! gate by `ExpectBot::shallow` with that many cards two claims deep, its
@@ -122,11 +123,11 @@ fn expect_bot(rules: &new::Rules) -> Option<new::ExpectBot> {
     let mut bot = new::ExpectBot::new(rules);
     if !ships {
         let scale: f64 = scale.parse().unwrap();
-        let mut outlook = if std::env::var_os("FOUR").is_some() {
-            new::Outlook::default()
-        } else {
-            new::Outlook::new(rules)
-        };
+        let mut table = *rules;
+        if std::env::var_os("FOUR").is_some() {
+            table.players = new::Seat::COUNT;
+        }
+        let mut outlook = new::Outlook::new(&table);
         outlook.end.iter_mut().for_each(|h| *h *= scale);
         bot = bot.with_outlook(outlook);
     }

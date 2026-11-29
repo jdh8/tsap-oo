@@ -761,6 +761,97 @@ control `BASELINE_EXPECT=new` at the same gate and depth:
    `Rules::new()` and must be made to take a threshold before 8 胡 can be
    measured.
 
+### Tables for four and three players at 8 胡
+
+Declared 2026-11-30, before any data, base `05aaee3`, whose bots are
+`8db1b43`'s; everything is queued through pueue
+(`target/eight/queue.sh`), the A/Bs from frozen copies of the working
+tree.  Throughout: 8 胡, `RESHUFFLE=8`, clock seed bases, the other seats
+`HeuristicBot`, and the control `main` HEAD playing as it ships
+(`BASELINE_EXPECT=new` at the candidate's gate and depth).
+
+**Why.**  Items 1 to 3 above: four players at 8 胡 play by 10 胡's `Outlook`
+and `Eval`, a table of three by the same, and under a 底 both read it in
+the gate alone, which was measured at 10 胡 only.  At four each piece alone
+was insufficient data, the 8-胡 `Outlook` (+0.022 ± 0.013 on the web) and
+10 胡's tables past the gate (+0.006 ± 0.074); three players at 8 胡 have
+no measurement.  What won at two players and 8 胡 was the two together, an
+`Outlook` measured at 8 胡 and an `Eval` labelled under it (+0.445 ± 0.040
+and +0.154 ± 0.037, `eval.md`).  This is that recipe at four, on the whole
+胡 and under a 底 of 1, and four's tables at a table of three, as three
+play by four's at 10 胡.
+
+- **The `Outlook` is the one already measured:** `Outlook::new` at four
+  players and 8 胡 (`research/outlook.md`, "8 胡"), its h × 1.5 as
+  calibrated there and its cards drawn evenly.  It is not measured anew
+  under the 底, as at every table before.
+- **Labels:** `THRESHOLD=8 EXPECT=1.5 eval label 2000 1806300000` on the
+  whole 胡, and the same with `BASE=1` and seed base 1806400000; each then
+  `eval train labels eval 20 1 4 16`, with D = 16 the table judged
+  (`target/eight/eval-whole-16.bin`, `eval-base-16.bin`).  Neither
+  labelling waits on the other's verdict: under a 底 the present play past
+  the gate is in the whole 胡's points, which is another question.
+- **Three players have no labels and no `Outlook` at 8 胡.**  The
+  candidate is four's 8-胡 `Outlook` and four's table at a table of
+  three: at 10 胡 three players' own were insufficient data against four's
+  on both settings.  `ab/`'s `FOUR` now gives the table of four's
+  `Outlook` under the table's own threshold; at 10 胡 that is
+  `Outlook::default`, the arm it read before.
+- **No run of zero deals:** no bot's code changes, and `FOUR` is the
+  harness's alone.
+
+| Run | Table | Candidate | Control | Deals | Starts | Declared |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `eight-web-eval` | Four, web | `EXPECT=1.5 GATE_CARDS=10 SHALLOW=0 EVAL=…/eval-whole-16.bin` | `BASELINE_EXPECT=new BASELINE_SHALLOW=0` | 40,000 | After its labels | Not known |
+| `eight-desktop-eval` | Four, desktop | `EXPECT=1.5 GATE_CARDS=14 SHALLOW=17 EVAL=…/eval-whole-16.bin` | `BASELINE_EXPECT=new BASELINE_GATE=14 BASELINE_SHALLOW=17` | 30,000 | If `eight-web-eval` wins | Not known |
+| `eight-3-web-eval` | Three, web | As `eight-web-eval` with `PLAYERS=3 FOUR=1` | The same | 30,000 | If `eight-web-eval` wins | Not known |
+| `eight-3-desktop-eval` | Three, desktop | As `eight-desktop-eval` with `PLAYERS=3 FOUR=1` | The same | 15,000 | If `eight-3-web-eval` wins | Not known |
+| `eight-base-web-eval` | Four, 底 1, web | As `eight-web-eval` with `BASE=1` and `eval-base-16.bin` | The same | 30,000 | After its labels | A win |
+| `eight-base-desktop-eval` | Four, 底 1, desktop | As `eight-desktop-eval` with `BASE=1` and `eval-base-16.bin` | The same | 20,000 | If `eight-base-web-eval` wins | Not known |
+| `eight-3-base-web-eval` | Three, 底 1, web | As `eight-base-web-eval` with `PLAYERS=3 FOUR=1` | The same | 30,000 | If `eight-base-web-eval` wins | Not known |
+| `eight-3-base-desktop-eval` | Three, 底 1, desktop | As `eight-base-desktop-eval` with `PLAYERS=3 FOUR=1` | The same | 10,000 | If `eight-3-base-web-eval` wins | Not known |
+
+- **How the verdicts are read.**  Each is its own.
+  - A win: that table and 底 take the 8-胡 `Outlook` × 1.5 in
+    `ExpectBot::new` and the table in `Eval::of`, three players reading
+    four's bytes, with the runs of zero deals at the other tables and the
+    replay, as before; `bot()` chooses by its setting where only the web
+    wins, and `ExpectBot::new` by `Rules::base` where only one of the
+    whole 胡 and the 底 wins.  A loss: trace the deals that moved the most
+    first.  Straddling 0: insufficient data, the table stays out and play
+    is as it is.
+  - Four's web run anything but a win: three's does not start.  Three
+    players at 8 胡 then keep the present play, and that play is owed its
+    own run against `HeuristicBot` past the gate, as four's had
+    (`eval.md`, "8 胡: the 10-胡 tables beyond the gate"), declared then.
+- **What a win would not show.**  The candidate differs from the control
+  in its `Outlook`, in the gate and past it, and in its table, and under
+  a 底 in reading the 底 past the gate too: a win is of them together.
+  The 底 in the gate is on both sides, and alone it is still not measured
+  at 8 胡.
+- **The deal counts.**  No trial runs: none beside the queue.  On the
+  whole 胡 the web's 10,000 deals at 8 胡 had a standard error of 0.074
+  and the desktop's 20,000 had 0.049 (`eval.md`), so 40,000 and 30,000
+  are put at 0.037 and 0.040, about 1.6 and 7.5 hours.  At three and 10
+  胡 the web had 0.025 at 40,000 deals and the desktop 0.061 at 6,000, so
+  30,000 and 15,000 are put near 0.03 and 0.04, about 1.3 and 3.6 hours.
+  Under a 底 two players' standard error at 8 胡 was 1.3 times that at 10
+  胡, so from four's 0.008 at 60,000 (web) and 0.012 at 20,000 (desktop)
+  these are put at 0.015 and 0.016, where four's wins at 10 胡 were +0.089
+  and +0.063, and from three's 0.009 at 30,000 and 0.014 at 10,000 at
+  0.012 and 0.018; about 1.2, 6.7, 2.2 and 3.9 hours.  Each labelling
+  took 2.4 to 4.8 hours before.  Some 35 hours with every core if every
+  run starts.
+- **The order in the queue:** the whole 胡's labels and `eight-web-eval`,
+  the 底's labels and `eight-base-web-eval`, three's two web runs, then
+  the four desktop runs.
+- **The wasm.**  Two tables at most, 359 KB each; three players' arms
+  read four's.  Whether the web takes them is decided when the verdicts
+  are read.
+- **Not covered.**  The ranks' rates at 8 胡, an `Outlook` and labels of
+  three players' own at 8 胡, any 底 but 1, and `HeuristicBot`'s weights
+  (item 4).
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can
