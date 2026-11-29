@@ -117,10 +117,13 @@ impl Eval {
     /// The tables a table of `rules` plays by: two players have their own,
     /// learnt from `PLAYERS=2 EXPECT=1.3 eval label 2000 1799800000` at 10 胡
     /// (held-out RMSE 0.53 points) and from `PLAYERS=2 THRESHOLD=8 EXPECT=1.3
-    /// eval label 2000 1801600000` at 8 胡 (0.40 points); four at 10 胡 with
-    /// a 底 of 1 have theirs, learnt [`under`](Self::under) it from `BASE=1
-    /// EXPECT=1 eval label 2000 1806000000` (0.25 of its points); any other
-    /// table has [`Eval::default`]
+    /// eval label 2000 1801600000` at 8 胡 (0.40 points); under a 底 of 1
+    /// four and three at 10 胡 have tables learnt [`under`](Self::under) it
+    /// from `BASE=1 EXPECT=1 eval label 2000 1806000000` (0.25 of its
+    /// points), and two theirs from `PLAYERS=2 BASE=1 EXPECT=1.3 eval label
+    /// 2000 1806100000` at 10 胡 (0.18) and `PLAYERS=2 THRESHOLD=8 BASE=1
+    /// EXPECT=1.3 eval label 2000 1806200000` at 8 (0.22); any other table
+    /// has [`Eval::default`]
     ///
     /// The two players' tables go with the outlook
     /// [`ExpectBot::new`](crate::ExpectBot::new) gives them, which counts 36
@@ -128,12 +131,15 @@ impl Eval {
     /// learnt.
     // ponytail: three players' own tables measured insufficient data against
     // the four-player ones (`doc/eval.md`, "Tables for two and three
-    // players"), so they stay out of the binary.  Under a 底 only the one
-    // table is labelled (`doc/variants.md`, "An `Eval` labelled under a 底").
+    // players"), so they stay out of the binary.  Under a 底 four players'
+    // table serves three too (`doc/variants.md`, "A 底 at the tables of two
+    // and three"); four and three at 8 胡 and any 底 but 1 have none.
     #[must_use]
     pub fn of(rules: &crate::Rules) -> Self {
         let (bytes, learnt): (&[u8], _) = match (rules.players, rules.threshold, rules.base) {
-            (4, 10, Some(1)) => (include_bytes!("eval-16-base.bin"), rules.base),
+            (3 | 4, 10, Some(1)) => (include_bytes!("eval-16-base.bin"), rules.base),
+            (2, 10, Some(1)) => (include_bytes!("eval-16-2-base.bin"), rules.base),
+            (2, 8, Some(1)) => (include_bytes!("eval-16-2-8-base.bin"), rules.base),
             (2, 10, _) => (include_bytes!("eval-16-2.bin"), None),
             (2, 8, _) => (include_bytes!("eval-16-2-8.bin"), None),
             _ => return Self::default(),
@@ -426,10 +432,11 @@ mod tests {
         assert!(two(Rules::new()) != two(Rules::eight()));
     }
 
-    /// Under a 底 only four players at 10 胡 and a 底 of 1 have tables
-    /// learnt under it; every other table keeps the ones it has without
+    /// Under a 底 of 1 four and three players at 10 胡 and two at either
+    /// threshold have tables learnt under it; every other table keeps the
+    /// ones it has without
     #[test]
-    fn one_table_is_learnt_under_a_base() {
+    fn some_tables_are_learnt_under_a_base() {
         for rules in [Rules::new(), Rules::eight()] {
             for players in 2..=4 {
                 for base in [1, 2] {
@@ -438,7 +445,7 @@ mod tests {
                         base: Some(base),
                         ..plain
                     };
-                    let own = (players, rules.threshold, base) == (4, 10, 1);
+                    let own = base == 1 && (players == 2 || rules.threshold == 10);
                     assert_eq!(Eval::of(&under).base(), own.then_some(1));
                     assert_eq!(Eval::of(&under) != Eval::of(&plain), own);
                 }

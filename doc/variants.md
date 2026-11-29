@@ -700,6 +700,34 @@ three players at 10 胡 under a 底 of 1 take four's table in `Eval::of`
 for both clients, one arm, and every table measured under the 底 is now
 one arm: `bot()` need not choose by client.
 
+Declared 2026-11-30, before their data: **the tables wired in at two and
+three.**  `Eval::of` gives a 底 of 1 three players at 10 胡 four's table
+(`src/eval-16-base.bin`, already compiled in), two at 10 胡
+`src/eval-16-2-base.bin` and two at 8 胡 `src/eval-16-2-8-base.bin`
+(`target/base-2/eval-10-16.bin` and `eval-8-16.bin`), each marked `under`
+its 底, for both clients.  The web takes the two new tables: decided by
+the user on 2026-11-28 ("OK for web.  Size is fine if it fits GitHub
+Pages"), as GitHub Pages allows 1 GB a site and the wasm was 1,709 KB, now
+put at 718 KB more; it is not rebuilt beside the queue, so its size is
+read later.  One pueue task from one frozen copy of the tree
+(`base-2-wired`, `target/base-2/wired.sh`), control the commit before the
+wiring, `RESHUFFLE=8`, clock seed bases, candidate `EXPECT=new` and
+control `BASELINE_EXPECT=new` at the same gate and depth:
+
+- **Zero deals part** at the tables the new arms are not for, 2,000 deals
+  each as the web's bot and 500 as the desktop's: on the web four, three
+  and two players at 10 胡 and four and two at 8 胡 without a 底; four
+  players at 10 and 8 胡 and three at 8 胡 under a 底 of 1; three and two
+  players at 10 胡 and two at 8 胡 under a 底 of 2.  On the desktop four
+  players without a 底, four under a 底 of 1, and two under a 底 of 2.
+- **The replays.**  The first 1,000 deals of `base-3-eval` (seed base
+  1795814816), `base-2-web-eval` (1795838870) and `base-2-8-web-eval`
+  (1795873065), control `7f0c316`, each once with `EXPECT=new` and once
+  with the table read from its file through `EVAL`: the output should be
+  the same word for word, the wired bot being the one measured.  The task
+  fails if any two differ.  The desktop's replays are not run: every arm
+  serves both clients, and `bot()` reads `Eval::of` for both.
+
 ## What 8 胡 lacks
 
 1. **The `Outlook` `ExpectBot` uses was measured at 10 胡.**  8 胡's table

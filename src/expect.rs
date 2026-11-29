@@ -819,8 +819,9 @@ impl ExpectBot {
             // ponytail: a shallow graph pays its wins as its leaves are
             // paid.  Tables learnt on the whole 胡 have it clear the 底,
             // which is then read in the gate only; of `Eval::of`'s only
-            // four players' at 10 胡 and a 底 of 1 are learnt under one
-            // (`doc/variants.md`, "An `Eval` labelled under a 底").
+            // those for a 底 of 1 at 10 胡, and two players' at 8, are
+            // learnt under one (`doc/variants.md`, "An `Eval` labelled under
+            // a 底").
             rules.base = None;
         }
         let graph = Graph::new(&rules, live, &roots, prune);

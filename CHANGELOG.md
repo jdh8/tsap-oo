@@ -92,6 +92,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ships").  Against the desktop's bot h is 0.0576 and e 0.7365, so the
   desktop's is closed too: the `Outlook` of two stands as measured from
   `HeuristicBot`.  The 底's runs are below.
+
+- Under a 底 of 1 three players at 10 胡 play by four players' table
+  learnt under it, and two players at 10 and at 8 胡 by tables of their own
+  learnt under it, on the web and the desktop alike (`Eval::of`; each a
+  win, `doc/variants.md`, "A 底 at the tables of two and three").  The
+  wasm takes two tables more, some 718 KB.
+
 - The web's wasm with four players' table under a 底 of 1 is 1,709 KB,
   1,452 KB gzipped (from 1,344 KB and 1,116 KB).
 
