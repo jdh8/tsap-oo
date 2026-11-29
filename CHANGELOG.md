@@ -20,8 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BOT` says and a fresh `HeuristicBot` is asked the same question each
   time; `research/habits.py` makes the tables.  An eat's row says whether
   the card is the seat's own draw, and a lone card's how many the hand
-  holds of each family.  `overspend` takes `BOT` too, for its other three
-  seats.
+  holds of each family.  A discard from a hand with a 搭子 has a row too:
+  the kinds held (兵卒, 將士象 with the general, 車馬炮, 士象 without it),
+  which kind each bot broke, or whether it shed a lone card, a card beside
+  a pair or one from a meld, the lone cards held, and the unseen cards the
+  broken 搭子 waited on beside the fewest and the most of its kind held.
+  The book ranks the 搭子 and counts their live cards on runs of
+  `HeuristicBot` from before paired deals, two changes at a time.
+  `overspend` takes `BOT` too, for its other three seats.
 - An icon: the book's coin in white on the table's blue, on a rounded tile.
   The web page's favicon (`web/icon.svg`) fills its square with the tile;
   the desktop app's (`tauri/icons/icon.svg`, rendered to `icon.png`) keeps

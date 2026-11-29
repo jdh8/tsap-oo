@@ -16,6 +16,14 @@
 //!   no 搭子 with another loose card or a general.  The families held, and the family
 //!   each bot's discard is of, or `kept` for a card that is not lone.  Last,
 //!   the lone cards held of each of those families.
+//! - `partial`: the hand holds a 搭子, two loose cards one unseen card short
+//!   of a run, a lone general counting as loose: 兵卒, 將士象 with the
+//!   general held, 車馬炮, or 士象 without it.  The kinds held, and the kind
+//!   each bot's discard is of, or `lone` for a lone card, `beside` for a
+//!   card whose only mate is in a pair, `kept` for a card in a meld.  Last,
+//!   the lone cards held, then for each bot's discard the unseen cards its
+//!   搭子 waits on and the fewest and the most any card of that kind held
+//!   waits on (zeros if it broke no 搭子).
 //!
 //! ```sh
 //! BOT=desktop cargo run --release --example habits -- [rounds] [seed] > habits.csv
@@ -30,6 +38,21 @@ use tsap_oo::{
 mod common;
 
 const FAMILIES: [&str; 3] = ["士象", "車馬炮", "兵卒"];
+
+const KINDS: [&str; 4] = ["兵卒", "將士象", "車馬炮", "士象"];
+
+/// What a card is to the hand that might discard it
+#[derive(Clone, Copy)]
+enum Part {
+    /// In a meld, a pair among them
+    Kept,
+    /// Loose with nothing to go with, of this family
+    Lone(usize),
+    /// Loose with no mate but a pair's card
+    Beside,
+    /// In a 搭子 of this kind, waiting on this many unseen cards
+    Partial(usize, u8),
+}
 
 const fn family(rank: Rank) -> usize {
     match rank {
@@ -67,49 +90,65 @@ impl Logged {
         }
     }
 
-    /// The hand's lone cards of each family, and each card's family if lone
+    /// The hand's loose cards, and what each card is to the hand
     ///
     /// Lone as `HeuristicBot`'s `prospects` has it: loose, and no card
     /// outside the melds of three or more (a pair's, a lone general's) and
     /// no unseen third card would make a meld of its family with it.
-    fn lone(&mut self, view: &View<'_>) -> ([u8; 3], impl Fn(Card) -> Option<usize> + use<>) {
+    fn parts(&mut self, view: &View<'_>) -> (Hand, impl Fn(Card) -> Part + use<>) {
         let hand = view.hand();
         let layout = self.tight.layout(hand).expect("loose cards are allowed");
-        let (loose, free) = (
-            layout.loose,
-            layout
-                .melds
-                .iter()
-                .filter(|meld| meld.size() >= 3)
-                .fold(hand, |rest, meld| rest - meld.cards()),
-        );
+        let outside = |size| {
+            let melds = layout.melds.iter().filter(|meld| meld.size() >= size);
+            melds.fold(hand, |rest, meld| rest - meld.cards())
+        };
+        let (loose, free, core) = (layout.loose, outside(3), outside(2));
         let live = Seat::ALL
             .into_iter()
             .flat_map(|seat| view.exposed(seat))
             .flat_map(|meld| meld.cards())
             .chain(view.discards().iter().map(|&(_, card)| card))
             .fold(Hand::FULL - hand, Hand::without);
-        let alone = move |card: Card| {
+        // The unseen cards that make a meld of `card` and a mate in `pool`
+        let outs = move |card: Card, pool: Hand| -> u8 {
             let mate = |other: Card| {
                 other != card
                     && family(other.rank) == family(card.rank)
                     && (card.rank == Rank::Soldier || other.color == card.color)
                     && hand.count(other) < 3
             };
-            loose.contains(card)
-                && !Hand::FULL.distinct().any(|(third, _)| {
+            Hand::FULL
+                .distinct()
+                .filter(|&(third, _)| {
                     mate(third)
-                        && live.contains(third)
-                        && free
+                        && pool
                             .distinct()
                             .any(|(other, _)| other != third && mate(other))
                 })
+                .map(|(third, _)| live.count(third))
+                .sum()
         };
-        let mut held = [0; 3];
-        for (card, n) in loose.distinct().filter(|&(card, _)| alone(card)) {
-            held[family(card.rank)] += n;
-        }
-        (held, move |card| alone(card).then(|| family(card.rank)))
+        let part = move |card: Card| {
+            let general =
+                |(other, _): (Card, u8)| other.rank == Rank::General && other.color == card.color;
+            let kind = match family(card.rank) {
+                2 => 0,
+                1 => 2,
+                _ if core.distinct().any(general) => 1,
+                _ => 3,
+            };
+            if !loose.contains(card) {
+                Part::Kept
+            } else if outs(card, free) == 0 {
+                Part::Lone(family(card.rank))
+            } else {
+                match outs(card, core) {
+                    0 => Part::Beside,
+                    live => Part::Partial(kind, live),
+                }
+            }
+        };
+        (loose, part)
     }
 
     fn row(&self, view: &View<'_>, kind: &str, rest: &str) {
@@ -154,10 +193,22 @@ impl Strategy for Logged {
             let row = format!("{most},{},{},", waits(played), waits(heuristic));
             self.row(view, "wait", &row);
         }
-        let (held, alone) = self.lone(view);
+        let (loose, part) = self.parts(view);
+        let mut held = [0; 3];
+        let mut partials = Vec::new();
+        for (card, n) in loose.distinct() {
+            match part(card) {
+                Part::Lone(family) => held[family] += n,
+                Part::Partial(kind, live) => partials.push((kind, live)),
+                Part::Kept | Part::Beside => {}
+            }
+        }
         let families: Vec<_> = (0..3).filter(|&f| held[f] > 0).collect();
         if families.len() >= 2 {
-            let name = |card| alone(card).map_or("kept", |f| FAMILIES[f]);
+            let name = |card| match part(card) {
+                Part::Lone(family) => FAMILIES[family],
+                _ => "kept",
+            };
             let join = |each: &dyn Fn(usize) -> String| {
                 let parts: Vec<_> = families.iter().map(|&f| each(f)).collect();
                 parts.join("+")
@@ -170,6 +221,36 @@ impl Strategy for Logged {
                 join(&|f| held[f].to_string())
             );
             self.row(view, "lone", &row);
+        }
+        if !partials.is_empty() {
+            let kinds: Vec<_> = (0..KINDS.len())
+                .filter(|&kind| partials.iter().any(|&(k, _)| k == kind))
+                .map(|kind| KINDS[kind])
+                .collect();
+            let name = |card| match part(card) {
+                Part::Kept => "kept",
+                Part::Lone(_) => "lone",
+                Part::Beside => "beside",
+                Part::Partial(kind, _) => KINDS[kind],
+            };
+            let span = |card| match part(card) {
+                Part::Partial(kind, live) => {
+                    let of = || partials.iter().filter(|&&(k, _)| k == kind).map(|p| p.1);
+                    let (least, most) = (of().min().unwrap_or(live), of().max().unwrap_or(live));
+                    format!("{live}+{least}+{most}")
+                }
+                _ => "0+0+0".into(),
+            };
+            let row = format!(
+                "{},{},{},{}+{}+{}",
+                kinds.join("+"),
+                name(played),
+                name(heuristic),
+                held.iter().sum::<u8>(),
+                span(played),
+                span(heuristic)
+            );
+            self.row(view, "partial", &row);
         }
         played
     }

@@ -51,3 +51,31 @@ for f in families:
     held = [dict(zip(names, map(int, r["more"].split("+")))) for r in group]
     cells = [f"{100 * sum(h.get(a, 0) / sum(h.values()) for h in held) / len(held):.1f}%" for a in ("兵卒", "士象", "車馬炮")]
     print(f"| {f} | " + " | ".join(cells) + " |")
+
+partial = rows["partial"]
+kinds = ["兵卒", "將士象", "車馬炮", "士象"]
+
+
+def more(r):
+    return [int(n) for n in r["more"].split("+")]
+
+
+shares("Discards from a hand with a 搭子, by whether it holds a lone card",
+       [("a lone card held", [r for r in partial if more(r)[0] > 0]),
+        ("no lone card", [r for r in partial if more(r)[0] == 0])],
+       ["lone"] + kinds + ["beside", "kept"])
+
+tight = [r for r in partial if "+" in r["spot"] and more(r)[0] == 0]
+held = sorted({r["spot"] for r in tight}, key=lambda s: (s.count("+"), s))
+shares("Discards with 搭子 of two kinds or more and no lone card, by the kinds held",
+       [(s, [r for r in tight if r["spot"] == s]) for s in held], kinds + ["beside", "kept"])
+
+print("\nDiscards that break a 搭子 of a kind held with more and with fewer unseen cards to wait on\n")
+print("| | Kind | Spots | The fewest | The most |\n|---|---|---:|---:|---:|")
+for who, at in (("played", 1), ("heuristic", 4)):
+    for kind in kinds:
+        spans = [more(r)[at:at + 3] for r in partial if r[who] == kind]
+        spans = [s for s in spans if s[1] < s[2]]
+        if spans:
+            fewest, most = (sum(s[0] == s[i] for s in spans) for i in (1, 2))
+            print(f"| {who} | {kind} | {len(spans)} | {100 * fewest / len(spans):.1f}% | {100 * most / len(spans):.1f}% |")
