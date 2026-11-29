@@ -688,6 +688,18 @@ The standard error was put near 0.010 and the run took 2.9 hours.  As at
 10 胡, the desktop's win is below the web's (+0.088).  So the table of two
 at 8 胡 goes into `Eval::of` for both clients, one arm.
 
+Read 2026-11-29.  **`base-3-desktop-eval` is a win: as the desktop's
+bot, three players play better by four's table learnt under the 底.**
+Seed base 1795900744, control `7f0c316`.  Over 10,000 deals it parts on
+6,284 (among them a mean of +0.138, a standard deviation of 4.52 within
+a deal and 0.79 between), +0.087 ± 0.014 points a deal, 95% CI [+0.059,
++0.115]; its seat wins 33.20% of the deals against the control's 33.17%.
+The standard error was put near 0.014 and the run took 3.9 hours.  As at
+two and four players, the desktop's win is below the web's (+0.112).  So
+three players at 10 胡 under a 底 of 1 take four's table in `Eval::of`
+for both clients, one arm, and every table measured under the 底 is now
+one arm: `bot()` need not choose by client.
+
 ## What 8 胡 lacks
 
 1. **The `Outlook` `ExpectBot` uses was measured at 10 胡.**  8 胡's table
