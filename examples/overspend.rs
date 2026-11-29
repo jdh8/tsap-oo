@@ -1,9 +1,10 @@
 //! Every pair the desktop [`ExpectBot`] may eat, by what the eat does to the
 //! hand's [`ceiling`] with no general from outside and with one, and what
-//! the bot makes of it.  Seat 1 plays it among three [`HeuristicBot`]s, the
-//! A/B table.  One CSV row a decision on stdout, and on stderr one for each
-//! hand a discard leaves waiting: what it waits on, the DP's chance to win
-//! and whether it won.
+//! the bot makes of it.  Seat 1 plays it among three `HeuristicBot`s, the
+//! A/B table, or with `BOT=desktop` among three more of itself.  One CSV
+//! row a decision on stdout, and on stderr one for each hand a discard
+//! leaves waiting: what it waits on, the DP's chance to win and whether it
+//! won.
 //!
 //! ```sh
 //! cargo run --release --example overspend -- [rounds] [seed base] > pairs.csv 2> waiting.csv
@@ -16,9 +17,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use tsap_oo::susik::{Card, Hand, Meld, Rank, Solver, locked_completions};
 use tsap_oo::{
-    Claim, ClaimOptions, Eval, ExpectBot, Graph, HeuristicBot, Outlook, Payoff, Prune, Round,
-    Rules, Seat, Step, Strategy, Table, View, ceiling, discardable,
+    Claim, ClaimOptions, Eval, ExpectBot, Graph, Outlook, Payoff, Prune, Round, Rules, Seat, Step,
+    Strategy, Table, View, ceiling, discardable,
 };
+
+mod common;
 
 struct Logged {
     bot: ExpectBot,
@@ -183,8 +186,7 @@ fn play(seed: u64) -> (Vec<String>, Vec<String>) {
     let round = Round::deal(rules, Seat::ALL[(seed % 4) as usize], &mut rng);
     let log = Rc::<RefCell<Vec<String>>>::default();
     let waiting = Rc::<RefCell<Vec<String>>>::default();
-    let mut seats =
-        Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
+    let mut seats = Seat::ALL.map(|_| Some(common::bot(&rules)));
     seats[1] = Some(Box::new(Logged {
         bot: ExpectBot::new(&rules)
             .gated(14)
