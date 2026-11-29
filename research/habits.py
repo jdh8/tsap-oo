@@ -26,7 +26,10 @@ def shares(title, groups, acts):
 
 eat = rows["eat"]
 shares("Offers with an eat, by whether one is a swap (an eat into a meld already held)",
-       [("a swap on offer", [r for r in eat if r["spot"] == "1"]), ("no swap", [r for r in eat if r["spot"] == "0"])],
+       [("a swap on offer", [r for r in eat if r["spot"] == "1"]),
+        ("a swap on the seat before's card", [r for r in eat if r["spot"] == "1" and r["more"] == "0"]),
+        ("a swap on the seat's own draw", [r for r in eat if r["spot"] == "1" and r["more"] == "1"]),
+        ("no swap", [r for r in eat if r["spot"] == "0"])],
        ["swap", "eat", "pair", "pong", "pass"])
 
 wait = rows["wait"]
@@ -41,3 +44,10 @@ lone = rows["lone"]
 families = sorted({r["spot"] for r in lone}, key=lambda s: (s.count("+"), s))
 shares("Discards with lone cards of two families or more, by the families held",
        [(f, [r for r in lone if r["spot"] == f]) for f in families], ["兵卒", "士象", "車馬炮", "kept"])
+
+print("\nThe lone cards held at those discards, by family\n\n| | 兵卒 | 士象 | 車馬炮 |\n|---|---:|---:|---:|")
+for f in families:
+    group, names = [r for r in lone if r["spot"] == f], f.split("+")
+    held = [dict(zip(names, map(int, r["more"].split("+")))) for r in group]
+    cells = [f"{100 * sum(h.get(a, 0) / sum(h.values()) for h in held) / len(held):.1f}%" for a in ("兵卒", "士象", "車馬炮")]
+    print(f"| {f} | " + " | ".join(cells) + " |")

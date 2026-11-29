@@ -18,8 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   into a meld the hand already holds, a discard that could leave the hand
   waiting, and lone cards of two families or more.  Every seat plays as
   `BOT` says and a fresh `HeuristicBot` is asked the same question each
-  time; `research/habits.py` makes the tables.  `overspend` takes `BOT`
-  too, for its other three seats.
+  time; `research/habits.py` makes the tables.  An eat's row says whether
+  the card is the seat's own draw, and a lone card's how many the hand
+  holds of each family.  `overspend` takes `BOT` too, for its other three
+  seats.
 - An icon: the book's coin in white on the table's blue, on a rounded tile.
   The web page's favicon (`web/icon.svg`) fills its square with the tile;
   the desktop app's (`tauri/icons/icon.svg`, rendered to `icon.png`) keeps

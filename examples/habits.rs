@@ -6,14 +6,16 @@
 //!
 //! - `eat`: an eat is on offer.  `swap` is an eat into a meld the hand
 //!   already holds, its one copy of the card left loose (the book's 吃進已成
-//!   組的牌); `pair` an eat into a pair.
+//!   組的牌); `pair` an eat into a pair.  Last, whether the card is the seat's
+//!   own draw rather than the draw or discard of the seat before it.
 //! - `wait`: some discard leaves the hand waiting, by `HeuristicBot`'s
 //!   [`Terms::waits`]: the most unseen cards a discard waits on, and what
 //!   each bot's discard waits on.
 //! - `lone`: the hand holds cards that go with nothing (孤張) of two
 //!   families or more: loose in the layout with the fewest loose cards and
 //!   no 搭子 with another loose card or a general.  The families held, and the family
-//!   each bot's discard is of, or `kept` for a card that is not lone.
+//!   each bot's discard is of, or `kept` for a card that is not lone.  Last,
+//!   the lone cards held of each of those families.
 //!
 //! ```sh
 //! BOT=desktop cargo run --release --example habits -- [rounds] [seed] > habits.csv
@@ -65,12 +67,12 @@ impl Logged {
         }
     }
 
-    /// The families of the hand's lone cards, and each card's family if lone
+    /// The hand's lone cards of each family, and each card's family if lone
     ///
     /// Lone as `HeuristicBot`'s `prospects` has it: loose, and no card
     /// outside the melds of three or more (a pair's, a lone general's) and
     /// no unseen third card would make a meld of its family with it.
-    fn lone(&mut self, view: &View<'_>) -> (u8, impl Fn(Card) -> Option<usize> + use<>) {
+    fn lone(&mut self, view: &View<'_>) -> ([u8; 3], impl Fn(Card) -> Option<usize> + use<>) {
         let hand = view.hand();
         let layout = self.tight.layout(hand).expect("loose cards are allowed");
         let (loose, free) = (
@@ -103,11 +105,11 @@ impl Logged {
                             .any(|(other, _)| other != third && mate(other))
                 })
         };
-        let families = loose
-            .distinct()
-            .filter(|&(card, _)| alone(card))
-            .fold(0, |set, (card, _)| set | 1 << family(card.rank));
-        (families, move |card| alone(card).then(|| family(card.rank)))
+        let mut held = [0; 3];
+        for (card, n) in loose.distinct().filter(|&(card, _)| alone(card)) {
+            held[family(card.rank)] += n;
+        }
+        (held, move |card| alone(card).then(|| family(card.rank)))
     }
 
     fn row(&self, view: &View<'_>, kind: &str, rest: &str) {
@@ -131,7 +133,9 @@ impl Strategy for Logged {
             .iter()
             .any(|&meld| self.act(view, Claim::Eat(meld)) == "swap");
         let (a, b) = (self.act(view, played), self.act(view, heuristic));
-        self.row(view, "eat", &format!("{},{a},{b}", u8::from(swap)));
+        let own = view.offer().expect("an offer").source == view.seat();
+        let row = format!("{},{a},{b},{}", u8::from(swap), u8::from(own));
+        self.row(view, "eat", &row);
         played
     }
 
@@ -147,17 +151,24 @@ impl Strategy for Logged {
             .max()
             .unwrap_or(0);
         if most > 0 {
-            let row = format!("{most},{},{}", waits(played), waits(heuristic));
+            let row = format!("{most},{},{},", waits(played), waits(heuristic));
             self.row(view, "wait", &row);
         }
-        let (families, alone) = self.lone(view);
-        if families.count_ones() >= 2 {
+        let (held, alone) = self.lone(view);
+        let families: Vec<_> = (0..3).filter(|&f| held[f] > 0).collect();
+        if families.len() >= 2 {
             let name = |card| alone(card).map_or("kept", |f| FAMILIES[f]);
-            let held: Vec<_> = (0..3)
-                .filter(|f| families & 1 << f != 0)
-                .map(|f| FAMILIES[f])
-                .collect();
-            let row = format!("{},{},{}", held.join("+"), name(played), name(heuristic));
+            let join = |each: &dyn Fn(usize) -> String| {
+                let parts: Vec<_> = families.iter().map(|&f| each(f)).collect();
+                parts.join("+")
+            };
+            let row = format!(
+                "{},{},{},{}",
+                join(&|f| FAMILIES[f].into()),
+                name(played),
+                name(heuristic),
+                join(&|f| held[f].to_string())
+            );
             self.row(view, "lone", &row);
         }
         played
@@ -185,7 +196,7 @@ fn main() {
         drop(table);
         log.take()
     });
-    println!("round,kind,cards,draws,spot,played,heuristic");
+    println!("round,kind,cards,draws,spot,played,heuristic,more");
     for (i, round) in rows.iter().enumerate() {
         for row in round {
             println!("{i},{row}");
