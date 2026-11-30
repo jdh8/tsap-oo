@@ -913,6 +913,18 @@ the gate together, as said above.  So `eight-base-desktop-eval` and
 `eight-3-base-web-eval` run, and the table is owed to `Eval::of` for the
 web at least.
 
+Read 2026-12-01.  **`eight-3-web-eval` is a win: as the web's bot, three
+players at 8 胡 play better by four's 8-胡 `Outlook` and four's tables
+learnt under it.**  Seed base 1796032739, control `a6fb4c3`.  Over 30,000
+deals it parts on 21,407 (among them a mean of +0.184, a standard
+deviation of 15.22 within a deal and 2.72 between), +0.131 ± 0.029 points
+a deal, 95% CI [+0.074, +0.189]; its seat wins 34.00% of the deals against
+the control's 33.21%.  The standard error was put near 0.03; the run took
+2.1 hours, not 1.3.  The gain is under half of four's +0.293, by four's
+`Outlook` and bytes at a table of three.  So `eight-3-desktop-eval` runs,
+and three players at 8 胡 are owed four's table in `Eval::of` for the web
+at least.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

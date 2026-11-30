@@ -158,7 +158,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.013, 95% CI [+0.033, +0.083], 8,000 deals, seed base 1795877472, 4,441
   part, win (`base-2-8-desktop-eval`).
 
-- Measured, not wired in yet: four players at 8 胡 with 8 胡's `Outlook`
+- Measured, not wired in yet: four and three players at 8 胡, four with 8 胡's `Outlook`
   (h × 1.5) and tables learnt under it (`THRESHOLD=8 EXPECT=1.5 eval label
   2000 1806300000`, width 16, held-out RMSE 0.488 points), as the web's bot
   against `a6fb4c3`, which plays by 10 胡's `Outlook` and tables,
@@ -169,6 +169,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the 底's points), as the web's bot against `a6fb4c3`, which reads the 底
   in its gate alone: +0.032 ± 0.014, 95% CI [+0.004, +0.061], 30,000
   deals, seed base 1796026401, 19,165 part, win (`eight-base-web-eval`).
+  Three players at 8 胡 with four's `Outlook` and table of the whole 胡
+  (`PLAYERS=3 FOUR=1`), as the web's bot against `a6fb4c3`: +0.131 ±
+  0.029, 95% CI [+0.074, +0.189], 30,000 deals, seed base 1796032739,
+  21,407 part, win (`eight-3-web-eval`).
 
 - `doc/opponents.md` plans reading the opponent at a table of two: an
   oracle for each channel before any inference is written.  `ORACLE=live`,
