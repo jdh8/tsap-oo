@@ -158,6 +158,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.013, 95% CI [+0.033, +0.083], 8,000 deals, seed base 1795877472, 4,441
   part, win (`base-2-8-desktop-eval`).
 
+- Measured, not wired in yet: four players at 8 胡 with 8 胡's `Outlook`
+  (h × 1.5) and tables learnt under it (`THRESHOLD=8 EXPECT=1.5 eval label
+  2000 1806300000`, width 16, held-out RMSE 0.488 points), as the web's bot
+  against `a6fb4c3`, which plays by 10 胡's `Outlook` and tables,
+  `RESHUFFLE=8`: +0.293 ± 0.032 points a deal, 95% CI [+0.231, +0.355],
+  40,000 deals, seed base 1796004646, 27,279 part, win (`doc/variants.md`,
+  `eight-web-eval`).  No code changes.
+
 - `doc/opponents.md` plans reading the opponent at a table of two: an
   oracle for each channel before any inference is written.  `ORACLE=live`,
   `waits` or `danger` in `ab/` seats `ExpectBot` as it ships with one input
