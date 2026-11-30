@@ -543,6 +543,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The page shows the cards left to draw, 「可摸 N 張」, in place of the pile
+  and its dead cards, 「牌堆 N 張（尾 6 張廢牌）」, and shows it above the
+  discards, where the first discard no longer pushes it down.
 - The bots keep what they work out from one decision, and one round, to the
   next, and play as before.  Cards meld only within nine blocks (each
   colour's 將士象 and 車馬炮, and the soldiers), so a hand's layouts are its

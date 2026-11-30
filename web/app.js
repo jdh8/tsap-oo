@@ -265,7 +265,7 @@ function render() {
   const discards = id('discards');
   discards.replaceChildren();
   for (const d of state.discards) discards.append(cardEl(d.card));
-  id('pile').textContent = `牌堆 ${state.pile} 張（尾 ${state.dead} 張廢牌）`;
+  id('pile').textContent = `可摸 ${state.pile - state.dead} 張`;
 
   // You.
   const me = state.seats[state.human];

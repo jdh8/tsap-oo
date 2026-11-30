@@ -117,7 +117,8 @@ main {
   --card-w: var(--small-w); --card-h: var(--small-h); font-size: var(--small-font);
 }
 
-/* Centre of the table: the card on offer, the discard pile, the draw pile. */
+/* Centre of the table: the card on offer, the draw pile, then the discards,
+   last so the rows they grow by move nothing above them. */
 .table {
   display: flex;
   flex-direction: column;
