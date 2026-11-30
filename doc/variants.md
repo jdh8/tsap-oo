@@ -899,6 +899,20 @@ D = 16 is the smallest again, and the table judged as declared
 the root's values, 0.212 one claim deep and 0.229 two.  The labelling
 took 3.7 hours.
 
+Read 2026-11-30.  **`eight-base-web-eval` is a win: as the web's bot,
+four players at 8 胡 under a 底 of 1 play better by 8 胡's `Outlook` and
+tables learnt under the 底.**  Seed base 1796026401, control `a6fb4c3`.
+Over 30,000 deals it parts on 19,165 (among them a mean of +0.051, a
+standard deviation of 7.61 within a deal and 1.61 between), +0.032 ±
+0.014 points a deal, 95% CI [+0.004, +0.061]; its seat wins 24.84% of the
+deals against the control's 24.49%.  The standard error was put at 0.015;
+the run took 1.8 hours, not 1.2.  The CI clears 0 by little, and the gain
+is a third of four's +0.089 at 10 胡.  The win is over the bot that reads
+the 底 in its gate alone, and of the `Outlook`, the table and the 底 past
+the gate together, as said above.  So `eight-base-desktop-eval` and
+`eight-3-base-web-eval` run, and the table is owed to `Eval::of` for the
+web at least.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

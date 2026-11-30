@@ -164,7 +164,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   against `a6fb4c3`, which plays by 10 胡's `Outlook` and tables,
   `RESHUFFLE=8`: +0.293 ± 0.032 points a deal, 95% CI [+0.231, +0.355],
   40,000 deals, seed base 1796004646, 27,279 part, win (`doc/variants.md`,
-  `eight-web-eval`).  No code changes.
+  `eight-web-eval`).  No code changes.  Under a 底 of 1, with tables
+  learnt under it (`BASE=1`, seed base 1806400000, held-out RMSE 0.219 of
+  the 底's points), as the web's bot against `a6fb4c3`, which reads the 底
+  in its gate alone: +0.032 ± 0.014, 95% CI [+0.004, +0.061], 30,000
+  deals, seed base 1796026401, 19,165 part, win (`eight-base-web-eval`).
 
 - `doc/opponents.md` plans reading the opponent at a table of two: an
   oracle for each channel before any inference is written.  `ORACLE=live`,
