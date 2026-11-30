@@ -108,7 +108,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   learnt under it, and two players at 10 and at 8 胡 by tables of their own
   learnt under it, on the web and the desktop alike (`Eval::of`; each a
   win, `doc/variants.md`, "A 底 at the tables of two and three").  The
-  wasm takes two tables more, some 718 KB.
+  wasm takes two tables more, some 718 KB.  Wired as declared: against
+  `adb28dc` no deal parts at the tables the new arms are not for (eleven
+  runs of 2,000 deals as the web's bot, three of 500 as the desktop's),
+  and the first 1,000 deals of each of the three web runs replay the same
+  word for word, wired and from the file (`base-2-wired`).
 
 - The web's wasm with four players' table under a 底 of 1 is 1,709 KB,
   1,452 KB gzipped (from 1,344 KB and 1,116 KB).
@@ -158,8 +162,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.013, 95% CI [+0.033, +0.083], 8,000 deals, seed base 1795877472, 4,441
   part, win (`base-2-8-desktop-eval`).
 
-- Measured, not wired in yet: four and three players at 8 胡, four with 8 胡's `Outlook`
-  (h × 1.5) and tables learnt under it (`THRESHOLD=8 EXPECT=1.5 eval label
+- Measured, not wired in yet: four and three players at 8 胡, four with
+  8 胡's `Outlook` (h × 1.5) and tables learnt under it (`THRESHOLD=8 EXPECT=1.5 eval label
   2000 1806300000`, width 16, held-out RMSE 0.488 points), as the web's bot
   against `a6fb4c3`, which plays by 10 胡's `Outlook` and tables,
   `RESHUFFLE=8`: +0.293 ± 0.032 points a deal, 95% CI [+0.231, +0.355],

@@ -728,6 +728,36 @@ control `BASELINE_EXPECT=new` at the same gate and depth:
   fails if any two differ.  The desktop's replays are not run: every arm
   serves both clients, and `bot()` reads `Eval::of` for both.
 
+Read 2026-12-01.  **The tables wired in are as declared** (`base-2-wired`,
+wiring `8db1b43`, control `adb28dc`).  No deal parts in any of the
+fourteen runs:
+
+| Setting | Table | 底 | Deals | Seed base | Part |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Web | Four, 10 胡 | None | 2,000 | 1796040278 | 0 |
+| Web | Three, 10 胡 | None | 2,000 | 1796040401 | 0 |
+| Web | Two, 10 胡 | None | 2,000 | 1796040517 | 0 |
+| Web | Four, 8 胡 | None | 2,000 | 1796040642 | 0 |
+| Web | Two, 8 胡 | None | 2,000 | 1796040751 | 0 |
+| Web | Four, 10 胡 | 1 | 2,000 | 1796040872 | 0 |
+| Web | Four, 8 胡 | 1 | 2,000 | 1796040980 | 0 |
+| Web | Three, 8 胡 | 1 | 2,000 | 1796041088 | 0 |
+| Web | Three, 10 胡 | 2 | 2,000 | 1796041199 | 0 |
+| Web | Two, 10 胡 | 2 | 2,000 | 1796041308 | 0 |
+| Web | Two, 8 胡 | 2 | 2,000 | 1796041440 | 0 |
+| Desktop | Four, 10 胡 | None | 500 | 1796041566 | 0 |
+| Desktop | Four, 10 胡 | 1 | 500 | 1796041701 | 0 |
+| Desktop | Two, 10 胡 | 2 | 500 | 1796041843 | 0 |
+
+The three replays are the same word for word, wired and from the file:
+three players at 10 胡 part on 751 of the 1,000 deals, +0.119 ± 0.052; two
+at 10 胡 on 760, +0.063 ± 0.029; two at 8 胡 on 673, +0.048 ± 0.042.  The
+task's first try stopped at the first replay on a path of the script's
+(`EVAL` relative to the tree, where `ab/run.sh` runs from `ab/`); the
+script was mended and the whole task run again, and these are the second
+try's numbers.  The wasm's size is still owed: it is not rebuilt beside
+the queue.
+
 ## What 8 胡 lacks
 
 1. **The `Outlook` `ExpectBot` uses was measured at 10 胡.**  8 胡's table
