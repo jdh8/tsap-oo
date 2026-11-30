@@ -852,6 +852,24 @@ play by four's at 10 胡.
   three players' own at 8 胡, any 底 but 1, and `HeuristicBot`'s weights
   (item 4).
 
+Read 2026-11-30.  **The labels and the tables of four at 8 胡, the whole
+胡** (`eight-label`).  `eval label` took 12,733 seconds for its 2,000
+rounds, seed base 1806300000: 13,542 graphs, 1,907,151 nodes and
+67,259,125 values, of which 198,821 nodes were held out and 60,241,383
+values fitted.  The mean by public cards to come has a held-out RMSE of
+2.866 points.
+
+| D | Train RMSE | Held-out RMSE |
+| ---: | ---: | ---: |
+| 1 | 1.871 | 1.978 |
+| 4 | 0.624 | 0.749 |
+| 16 | 0.323 | 0.488 |
+
+D = 16 is the smallest again, and the table judged as declared
+(`target/eight/eval-whole-16.bin`, 359 KB); by depth its RMSE is 0.417 at
+the root's values, 0.481 one claim deep and 0.507 two.  The labelling
+took 3.5 hours.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can
