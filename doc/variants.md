@@ -881,6 +881,24 @@ hours, not 1.6.  The win is of the `Outlook` and the table together, as
 said above.  So `eight-desktop-eval` and `eight-3-web-eval` run, and the
 table is owed to `Eval::of` for the web at least.
 
+Read 2026-11-30.  **The labels and the tables of four at 8 胡 under a 底
+of 1** (`eight-base-label`).  `eval label` took 13,288 seconds for its
+2,000 rounds, seed base 1806400000: 13,665 graphs, 1,922,132 nodes and
+67,274,067 values, of which 196,338 nodes were held out and 60,309,042
+values fitted.  The mean by public cards to come has a held-out RMSE of
+1.153 of the 底's points.
+
+| D | Train RMSE | Held-out RMSE |
+| ---: | ---: | ---: |
+| 1 | 0.782 | 0.810 |
+| 4 | 0.338 | 0.394 |
+| 16 | 0.094 | 0.219 |
+
+D = 16 is the smallest again, and the table judged as declared
+(`target/eight/eval-base-16.bin`, 359 KB); by depth its RMSE is 0.199 at
+the root's values, 0.212 one claim deep and 0.229 two.  The labelling
+took 3.7 hours.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can
