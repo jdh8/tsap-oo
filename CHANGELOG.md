@@ -531,6 +531,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The bots keep what they work out from one decision, and one round, to the
+  next, and play as before.  Cards meld only within nine blocks (each
+  colour's 將士象 and 車馬炮, and the soldiers), so a hand's layouts are its
+  blocks' side by side: `HeuristicBot` keeps each block's layouts and wins,
+  an `ExpectBot`'s graphs each block's wins and claims, and the ceiling
+  (`ceiling`, `reach`) the table of each block by its cards held and live
+  and of each two tables laid side by side, where each decision solved
+  every hand whole.  `web/` and `tauri/` seat their bots for the whole game
+  and `ab/` one control `HeuristicBot` a thread.  Release builds, before and
+  after: the desktop's bot 62.1 → 7.06 ms a decision (`expect_time 300 1000
+  14 17`; slowest 1.4 s → 0.26 s), the web's as wasm 18.0 → 0.73 ms
+  (`expect_time 2000 1000 10 0`; slowest 1.1 s → 21 ms), `HeuristicBot`
+  self-play 213.7 → 10.2 CPU seconds (`arena 3000 0 77`), the same games to
+  the byte.  It costs memory: some 40 MB live at a table of the desktop's
+  bot and three `HeuristicBot`s after 3,000 decisions, and the web's five
+  bots peak at 77 MB over 1,000 rounds where they took 16
+  (`doc/expectation.md`, "What a bot keeps").  `examples/expect_time`
+  seats its bots for every round, as the clients do.  Against `d2aeff1`,
+  `RESHUFFLE=8`, clock seed bases 1796043587 to 1796044709, zero deals
+  part in each of fifteen runs: `HeuristicBot` over 20,000 deals at four
+  players and 5,000 each at three, at two and at 8 胡; the web's
+  `ExpectBot` over 2,000 each at four, three and two players, at four and
+  two at 8 胡, and at four and two under a 底 of 1; the desktop's over 500
+  each at four, at four under a 底 of 1 and at two at 8 胡; and
+  `MonteCarloBot` over 300 (`RESHUFFLE=0 SAMPLES=16`, 0 differ).  Play is
+  unchanged (`memo-zero`).
 - The `?` help sheet (`web/index.html`, `web/style.css`, `web/app.js`) is
   reorganised into five short sections — 怎麼胡牌, 每回合流程, 將帥與相公,
   牌型與胡數 and 結算與流局 — so the goal, the turn loop, who may eat a

@@ -7,7 +7,9 @@
 //! is an upper bound on the 胡 the hand ends at.
 
 use crate::rules::Rules;
-use susik::{Card, Color, Hand, Meld, Rank, Values, completions};
+use core::hash::{BuildHasherDefault, Hasher};
+use std::collections::HashMap;
+use susik::{Card, Hand, Meld, Rank, Values, completions};
 
 /// The most 胡 `hand` can win with beside `exposed`, if every card in
 /// `live` came when wanted and at most `generals` generals came from
@@ -41,63 +43,281 @@ pub(crate) fn reach(
     live: Hand,
     generals: usize,
 ) -> Option<u32> {
-    let mut acc = Table::new(generals);
-    acc.raise(0, 0, 0);
-    for block in blocks() {
-        let mut table = Table::new(generals);
-        let mut lay = Lay {
+    Reach::new(rules).get(shown, hand, live, generals)
+}
+
+/// The nine sets of cards that only meld among themselves, as the bits of a
+/// [`Hand`]: each colour's 將士象 and 車馬炮, and the soldiers
+pub(crate) const BLOCKS: [u128; 9] = {
+    let mut blocks = [0; 9];
+    let mut color = 0;
+    while color < 4 {
+        blocks[2 * color] = 0xFFF << (28 * color);
+        blocks[2 * color + 1] = 0xFFF << (28 * color + 12);
+        blocks[8] |= 0xF << (28 * color + 24);
+        color += 1;
+    }
+    blocks
+};
+
+/// How many cards a block of [`BLOCKS`] has: four soldiers, or three
+pub(crate) const fn members(block: usize) -> usize {
+    if block < 8 { 3 } else { 4 }
+}
+
+/// The [`Card::index`] of the `i`th card of a block of [`BLOCKS`]
+pub(crate) const fn member(block: usize, i: usize) -> usize {
+    if block < 8 {
+        7 * (block / 2) + 3 * (block % 2) + i
+    } else {
+        7 * i + 6
+    }
+}
+
+/// Where the cards of `hand` in a block sit in a table of every block's:
+/// 125 slots a block, the counts of its cards in base 5, and the soldiers'
+/// 625 last, [`SLOTS`] in all
+pub(crate) fn slot(block: usize, hand: Hand) -> usize {
+    let count = |i| (hand.to_bits() >> (4 * member(block, i))) as usize & 0xF;
+    125 * block
+        + (0..members(block))
+            .rev()
+            .fold(0, |slot, i| 5 * slot + count(i))
+}
+
+/// How many [`slot`]s there are
+pub(crate) const SLOTS: usize = 125 * 8 + 625;
+
+/// The block of `card` and its place there: [`member`]'s inverse
+pub(crate) const fn place(card: Card) -> (usize, usize) {
+    let (color, rank) = (card.color as usize, card.rank as usize);
+    match rank {
+        0..3 => (2 * color, rank),
+        3..6 => (2 * color + 1, rank - 3),
+        _ => (8, color),
+    }
+}
+
+/// A hash map for the memos, whose keys are hands and small numbers
+pub(crate) type Memo<K, V> = HashMap<K, V, BuildHasherDefault<Mix>>;
+
+/// A multiply and a rotation a word, where SipHash was most of a lookup;
+/// the memos are only ever looked up, so their order shows nowhere
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Mix(u64);
+
+impl Hasher for Mix {
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.write_u64(u64::from_le_bytes(word));
+        }
+    }
+
+    fn write_u64(&mut self, word: u64) {
+        self.0 = self
+            .0
+            .wrapping_add(word)
+            .wrapping_mul(0xf135_7aea_2e62_a9c5);
+    }
+
+    fn write_u128(&mut self, words: u128) {
+        self.write_u64(words as u64);
+        self.write_u64((words >> 64) as u64);
+    }
+
+    fn write_u32(&mut self, word: u32) {
+        self.write_u64(word.into());
+    }
+
+    fn write_usize(&mut self, word: usize) {
+        self.write_u64(word as u64);
+    }
+
+    /// The product's high bits are its best, and a table reads the low
+    fn finish(&self) -> u64 {
+        self.0.rotate_left(26)
+    }
+}
+
+/// The tables kept before a [`Reach`] forgets them all
+// ponytail: a flush, some 50 MB a bot at most.  The tables are kept by what
+// they hold and few differ: 100 rounds leave some 4,000 (3 MB) and 5,000
+// rounds 30,000.  Evict by age if a long run minds the refill.
+const TABLES: usize = 1 << 16;
+
+/// [`reach`] with a memo that outlives the call
+///
+/// A block's table follows from its cards held and live, and the table of
+/// blocks laid side by side from theirs, so each is worked out once: a hand
+/// changes by a card or two from one decision to the next, the hands one
+/// decision weighs differ by as little, and blocks that hold different
+/// cards often come to the same table.  The memo holds for any hand, round
+/// and seat under the same rules.
+#[derive(Debug, Clone)]
+pub(crate) struct Reach {
+    concealed: Values,
+    exposed: Values,
+    /// The most outside generals the tables count
+    generals: usize,
+    /// Every table worked out, each once
+    tables: Vec<Table>,
+    ids: Memo<Table, u32>,
+    /// The table of a block, by its cards held and live.  The blocks share
+    /// the memo: two can hold the same cards only by holding none.
+    blocks: Memo<(Hand, Hand), u32>,
+    /// The table of two laid side by side
+    pairs: Memo<(u32, u32), u32>,
+    /// Where a table is worked out
+    grid: Grid,
+}
+
+impl Reach {
+    pub(crate) fn new(rules: &Rules) -> Self {
+        Self {
             concealed: rules.concealed,
             exposed: rules.exposed,
-            out: &mut table,
-        };
-        lay.lay(
-            within(hand, block),
-            Hand::EMPTY,
-            within(live, block),
-            0,
-            0,
-            0,
-        );
-        acc = acc.merge(&table);
+            generals: 0,
+            tables: Vec::new(),
+            ids: Memo::default(),
+            blocks: Memo::default(),
+            pairs: Memo::default(),
+            grid: Grid::new(0),
+        }
     }
-    // Discards less outside cards: what brings the count to 21.
-    let target = i32::try_from(hand.len() + shown).ok()? - 21;
-    (0..=generals).filter_map(|g| acc.get(target, g)).max()
-}
 
-/// The nine sets of cards that only meld among themselves: each colour's
-/// 將士象 and 車馬炮, and the soldiers
-fn blocks() -> impl Iterator<Item = Hand> {
-    const COURT: [Rank; 3] = [Rank::General, Rank::Advisor, Rank::Elephant];
-    const FIELD: [Rank; 3] = [Rank::Chariot, Rank::Horse, Rank::Cannon];
-    let full = |cards: Vec<Card>| -> Hand { cards.into_iter().flat_map(|c| [c; 4]).collect() };
-    Color::ALL
-        .into_iter()
-        .flat_map(move |color| {
-            [COURT, FIELD].map(|ranks| full(ranks.map(|rank| Card::new(color, rank)).to_vec()))
-        })
-        .chain([full(
-            Color::ALL
-                .map(|color| Card::new(color, Rank::Soldier))
-                .to_vec(),
-        )])
-}
+    /// [`reach`] under the rules this was made for
+    pub(crate) fn get(
+        &mut self,
+        shown: usize,
+        hand: Hand,
+        live: Hand,
+        generals: usize,
+    ) -> Option<u32> {
+        if generals > self.generals || self.tables.len() > TABLES {
+            // A table holds every count of generals up to its own.
+            self.generals = self.generals.max(generals);
+            self.tables.clear();
+            self.ids.clear();
+            self.blocks.clear();
+            self.pairs.clear();
+            self.grid = Grid::new(self.generals);
+        }
+        // Discards less outside cards: what brings the count to 21.
+        let target = i32::try_from(hand.len() + shown).ok()? - 21;
+        let block: [u32; 9] = std::array::from_fn(|i| self.block(i, hand, live));
+        // Any order gives the same table; this one has a change to one
+        // block leave most of the pairs as they were.
+        let colors: [u32; 4] = std::array::from_fn(|i| self.pair(block[2 * i], block[2 * i + 1]));
+        let a = self.pair(colors[0], colors[1]);
+        let b = self.pair(colors[2], colors[3]);
+        let a = self.pair(a, block[8]);
+        // The last pair is only read, at the rows that sum to the target.
+        let width = self.generals + 1;
+        let (a, b) = (&self.tables[a as usize], &self.tables[b as usize]);
+        let mut best = None;
+        for (i, row) in a.cells.chunks_exact(width).enumerate() {
+            let other = usize::try_from(target - a.lo - i as i32 - b.lo)
+                .ok()
+                .filter(|_| target.abs() <= SPAN)
+                .and_then(|j| b.cells.chunks_exact(width).nth(j));
+            for (g1, hu1) in row.iter().enumerate() {
+                let most = (generals + 1).saturating_sub(g1);
+                for hu2 in other.into_iter().flatten().take(most) {
+                    if let (Some(hu1), Some(hu2)) = (hu1, hu2) {
+                        best = best.max(Some(hu1 + hu2));
+                    }
+                }
+            }
+        }
+        best
+    }
 
-/// The cards of `hand` in `block`
-fn within(hand: Hand, block: Hand) -> Hand {
-    hand.iter().filter(|&card| block.contains(card)).collect()
+    /// The table of block `block` of `hand` while `live` cards are unseen
+    fn block(&mut self, block: usize, hand: Hand, live: Hand) -> u32 {
+        let within = |hand: Hand| Hand::from_bits_retain(hand.to_bits() & BLOCKS[block]);
+        let key = (within(hand), within(live));
+        if let Some(&table) = self.blocks.get(&key) {
+            return table;
+        }
+        self.grid.cells.fill(None);
+        let mut lay = Lay {
+            concealed: self.concealed,
+            exposed: self.exposed,
+            out: &mut self.grid,
+        };
+        lay.lay(key.0, Hand::EMPTY, key.1, 0, 0, 0);
+        let table = self.keep();
+        self.blocks.insert(key, table);
+        table
+    }
+
+    /// The table of two laid side by side
+    fn pair(&mut self, a: u32, b: u32) -> u32 {
+        if let Some(&table) = self.pairs.get(&(a, b)) {
+            return table;
+        }
+        self.grid.cells.fill(None);
+        let width = self.generals + 1;
+        let (left, right) = (&self.tables[a as usize], &self.tables[b as usize]);
+        for (i, hu1) in left.cells.iter().enumerate() {
+            for (j, hu2) in right.cells.iter().enumerate() {
+                if let (Some(hu1), Some(hu2)) = (hu1, hu2) {
+                    let dm = left.lo + (i / width) as i32 + right.lo + (j / width) as i32;
+                    self.grid.raise(dm, i % width + j % width, hu1 + hu2);
+                }
+            }
+        }
+        let table = self.keep();
+        self.pairs.insert((a, b), table);
+        table
+    }
+
+    /// The table in the grid, kept once
+    fn keep(&mut self) -> u32 {
+        let width = self.generals + 1;
+        let mut rows = self.grid.cells.chunks_exact(width);
+        let first = rows.position(|row| row.iter().any(Option::is_some));
+        let table = first.map_or(Table::default(), |first| {
+            let last = first
+                + rows
+                    .rposition(|row| row.iter().any(Option::is_some))
+                    .map_or(0, |n| n + 1);
+            Table {
+                lo: first as i32 - SPAN,
+                cells: self.grid.cells[first * width..(last + 1) * width].to_vec(),
+            }
+        });
+        if let Some(&id) = self.ids.get(&table) {
+            return id;
+        }
+        let id = u32::try_from(self.tables.len()).expect("tables fit in u32");
+        self.tables.push(table.clone());
+        self.ids.insert(table, id);
+        id
+    }
 }
 
 /// How far discards less outside cards may run either way
 const SPAN: i32 = 32;
 
-/// The most 胡 by (discards − outside cards, outside generals used)
+/// The most 胡 by (discards − outside cards, outside generals used), over
+/// the rows that hold any: the first is `lo`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 struct Table {
+    lo: i32,
+    cells: Vec<Option<u32>>,
+}
+
+/// A [`Table`] of every row, to fill
+#[derive(Debug, Clone)]
+struct Grid {
     generals: usize,
     cells: Vec<Option<u32>>,
 }
 
-impl Table {
+impl Grid {
     fn new(generals: usize) -> Self {
         Self {
             generals,
@@ -105,42 +325,17 @@ impl Table {
         }
     }
 
-    fn index(&self, dm: i32, g: usize) -> Option<usize> {
-        let row = usize::try_from(dm + SPAN)
-            .ok()
-            .filter(|&row| row <= 2 * SPAN as usize)?;
-        (g <= self.generals).then(|| row * (self.generals + 1) + g)
-    }
-
-    fn get(&self, dm: i32, g: usize) -> Option<u32> {
-        self.cells[self.index(dm, g)?]
-    }
-
     /// Record `hu` at the cell if it beats what is there
     fn raise(&mut self, dm: i32, g: usize, hu: u32) {
-        if let Some(i) = self.index(dm, g)
-            && self.cells[i].is_none_or(|best| hu > best)
+        let row = usize::try_from(dm + SPAN)
+            .ok()
+            .filter(|&row| row <= 2 * SPAN as usize);
+        if let Some(row) = row
+            && g <= self.generals
         {
-            self.cells[i] = Some(hu);
+            let cell = &mut self.cells[row * (self.generals + 1) + g];
+            *cell = Some(cell.map_or(hu, |best| best.max(hu)));
         }
-    }
-
-    /// Lay another block beside this one
-    fn merge(&self, other: &Self) -> Self {
-        let mut out = Self::new(self.generals);
-        let cells = |t: &Self| {
-            (-SPAN..=SPAN)
-                .flat_map(|dm| (0..=t.generals).map(move |g| (dm, g)))
-                .filter_map(|(dm, g)| t.get(dm, g).map(|hu| (dm, g, hu)))
-                .collect::<Vec<_>>()
-        };
-        let others = cells(other);
-        for (dm1, g1, hu1) in cells(self) {
-            for &(dm2, g2, hu2) in &others {
-                out.raise(dm1 + dm2, g1 + g2, hu1 + hu2);
-            }
-        }
-        out
     }
 }
 
@@ -148,7 +343,7 @@ impl Table {
 struct Lay<'a> {
     concealed: Values,
     exposed: Values,
-    out: &'a mut Table,
+    out: &'a mut Grid,
 }
 
 impl Lay<'_> {
@@ -247,6 +442,7 @@ impl Lay<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use susik::Color;
 
     fn hand(s: &str) -> Hand {
         s.parse().unwrap()
@@ -373,6 +569,45 @@ mod tests {
         let white = Card::new(White, Rank::Soldier);
         let none = (0..4).fold(live, |h, _| h.without(white));
         assert_eq!(top("兵.兵.卒.車馬", none), Some(9));
+    }
+
+    /// A memo that has answered for other hands, and been made over for
+    /// more generals, answers as a new one
+    #[test]
+    fn a_memo_answers_as_a_new_one() {
+        let rules = Rules::new();
+        let mut memo = Reach::new(&rules);
+        // xorshift64, so that the test needs no `rand`
+        let mut state = 0x1234_5678_9abc_def1_u64;
+        let mut below = |n: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % n as u64) as usize
+        };
+        let deal = |from: Hand, n: usize, below: &mut dyn FnMut(usize) -> usize| -> Hand {
+            let mut cards: Vec<Card> = from.iter().collect();
+            (0..n.min(cards.len()))
+                .map(|_| cards.swap_remove(below(cards.len())))
+                .collect()
+        };
+        let mut reached = 0;
+        for _ in 0..4000 {
+            let n = below(22);
+            let hand = deal(Hand::FULL, n, &mut below);
+            let m = below(92);
+            let live = deal(Hand::FULL - hand, m, &mut below);
+            let shown = 20_usize.saturating_sub(n) + below(2);
+            let generals = [0, 1, 1, 1, 2, 5][below(6)];
+            let new = reach(&rules, shown, hand, live, generals);
+            assert_eq!(
+                memo.get(shown, hand, live, generals),
+                new,
+                "{hand}, live {live}"
+            );
+            reached += usize::from(new.is_some());
+        }
+        assert!(reached > 500, "only {reached} hands have a layout");
     }
 
     #[test]

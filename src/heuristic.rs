@@ -1,12 +1,11 @@
 //! A greedy bot.
 
 use crate::Seat;
-use crate::ceiling::{ceiling, reach};
+use crate::ceiling::{BLOCKS, Reach, SLOTS, ceiling, member, members, slot};
 use crate::round::{Claim, ClaimOptions, Phase, discardable, options};
 use crate::rules::Rules;
 use crate::strategy::Strategy;
 use crate::view::View;
-use std::collections::HashMap;
 use susik::{Card, Hand, Layout, Meld, Rank, Solver, Values, locked_completions};
 
 /// What a loose card, or a 胡 short of the threshold, costs a hand.
@@ -113,8 +112,32 @@ pub struct HeuristicBot {
     rules: Rules,
     /// Cards in the seat's exposed melds, with those of the claim weighed
     shown: usize,
-    /// Memo of [`reach`] by hand and `shown`, for one decision
-    reach: HashMap<(Hand, usize), Option<u32>>,
+    /// Memo of the [`ceiling`]'s tables, kept for good
+    reach: Reach,
+    /// What the layouts of each block say, whatever is live, by [`slot`]:
+    /// a hand is laid out block by block, and a block is mostly the one it
+    /// was a decision ago, so these are kept for good
+    blocks: Vec<Option<Block>>,
+}
+
+/// The layouts of a hand, or of its cards in one block, as far as a grade
+/// reads them
+#[derive(Debug, Clone, Copy)]
+struct Laid {
+    /// The score of the layout for `surplus`
+    surplus: i32,
+    /// Of the layout at each of [`COSTS`]: its score, its loose cards, and
+    /// the cards outside its melds of three cards or more
+    layouts: [(i32, Hand, Hand); 2],
+}
+
+/// What the cards of a hand in one block say
+#[derive(Debug, Clone, Copy)]
+struct Block {
+    laid: Laid,
+    /// The most 胡 they make with each card of the block and no card loose,
+    /// by [`member`]
+    wins: [Option<i32>; 4],
 }
 
 impl HeuristicBot {
@@ -136,15 +159,13 @@ impl HeuristicBot {
             live: Hand::EMPTY,
             rules: *rules,
             shown: 0,
-            reach: HashMap::new(),
+            reach: Reach::new(rules),
+            blocks: vec![None; SLOTS],
         }
     }
 
-    /// Forget the memos and count the 胡 the seat still needs from its hand
+    /// Count the unseen cards and the 胡 the seat still needs from its hand
     fn start(&mut self, view: &View<'_>) -> i32 {
-        for solver in self.solvers.iter_mut().chain([&mut self.surplus]) {
-            solver.clear();
-        }
         let shown = Seat::ALL
             .into_iter()
             .flat_map(|seat| view.exposed(seat))
@@ -154,7 +175,6 @@ impl HeuristicBot {
         self.live = shown.fold(Hand::FULL - view.hand(), Hand::without);
         let mine = view.exposed(view.seat());
         self.shown = mine.iter().map(Meld::size).sum();
-        self.reach.clear();
         let have: u32 = mine.iter().map(|meld| self.exposed.score(meld)).sum();
         to_i32(self.threshold) - to_i32(have)
     }
@@ -169,12 +189,62 @@ impl HeuristicBot {
     /// and stay so, or win.  Only the melds worth more than a general a card
     /// — a concealed quad, soldiers of four colours — are worth keeping
     /// through that, which is what `surplus` counts.
-    fn dead(&mut self, hand: Hand, need: i32) -> bool {
-        let surplus = self
-            .surplus
-            .layout(hand)
-            .expect("layouts with loose cards always exist");
-        (to_i32(hand.len()) + 1) * self.general + surplus.score < need
+    fn dead(&self, hand: Hand, laid: &Laid, need: i32) -> bool {
+        (to_i32(hand.len()) + 1) * self.general + laid.surplus < need
+    }
+
+    /// The layouts of `hand`: those of its blocks side by side, since no
+    /// meld spans two
+    fn laid(&mut self, hand: Hand) -> Laid {
+        let mut laid = self.block(0, hand).laid;
+        for block in 1..BLOCKS.len() {
+            let part = self.block(block, hand).laid;
+            laid.surplus += part.surplus;
+            for (sum, layout) in laid.layouts.iter_mut().zip(part.layouts) {
+                // Blocks share no card, so their cards add as bits; `+`
+                // checks every count.
+                let join = |a: Hand, b: Hand| Hand::from_bits_retain(a.to_bits() | b.to_bits());
+                *sum = (
+                    sum.0 + layout.0,
+                    join(sum.1, layout.1),
+                    join(sum.2, layout.2),
+                );
+            }
+        }
+        laid
+    }
+
+    /// The layouts of the cards of `hand` in one block of [`BLOCKS`]
+    fn block(&mut self, block: usize, hand: Hand) -> Block {
+        let slot = slot(block, hand);
+        if let Some(laid) = self.blocks[slot] {
+            return laid;
+        }
+        let part = Hand::from_bits_retain(hand.to_bits() & BLOCKS[block]);
+        let exists = "layouts with loose cards always exist";
+        let surplus = self.surplus.best(part).expect(exists);
+        let layouts = [0, 1].map(|i| {
+            let layout = self.solvers[i].layout(part).expect(exists);
+            (layout.score, layout.loose, free(part, &layout))
+        });
+        let wins = std::array::from_fn(|i| {
+            let card = Card::from_index(member(block, i % members(block)));
+            locked_completions(part, card)
+                .into_iter()
+                .filter_map(|meld| {
+                    // At 16 a loose card, a layout without any comes first.
+                    let layout = self.solvers[1].layout(part - meld.cards().without(card))?;
+                    let hu = to_i32(self.exposed.score(&meld)) + layout.score;
+                    layout.loose.is_empty().then_some(hu)
+                })
+                .max()
+        });
+        let block = Block {
+            laid: Laid { surplus, layouts },
+            wins,
+        };
+        self.blocks[slot] = Some(block);
+        block
     }
 
     /// Grade `hand` when its melds must be worth `need` to win
@@ -187,22 +257,26 @@ impl HeuristicBot {
     /// win, unless it is dead: of its two layouts, the one that grades
     /// higher
     fn terms_of(&mut self, hand: Hand, need: i32) -> Option<Terms> {
-        if self.dead(hand, need) {
+        let laid = self.laid(hand);
+        if self.dead(hand, &laid, need) {
             return None;
         }
-        let waits = self.waits(hand, need);
+        // The winning card melds with at most two others, so a hand that
+        // cannot be laid out with two loose cards or fewer waits on nothing.
+        let waits = if laid.layouts[1].1.len() > 2 {
+            0
+        } else {
+            self.waits(hand, need)
+        };
         let short = (2 * (need - self.reach(hand))).max(0);
-        self.solvers
-            .iter_mut()
+        laid.layouts
+            .into_iter()
             .zip(COSTS)
-            .map(|(solver, cost)| {
-                let layout = solver
-                    .layout(hand)
-                    .expect("layouts with loose cards always exist");
-                let loose = to_i32(layout.loose.len());
-                let hu = layout.score + to_i32(cost) * loose;
+            .map(|((score, cards, free), cost)| {
+                let loose = to_i32(cards.len());
+                let hu = score + to_i32(cost) * loose;
                 let [own, kept, lonely, hope] =
-                    prospects(hand, &layout, self.live, self.eaten, self.general);
+                    prospects(hand, cards, free, self.live, self.eaten, self.general);
                 Terms {
                     hu,
                     loose,
@@ -219,31 +293,17 @@ impl HeuristicBot {
     /// The 胡 `hand` can reach beside the seat's melds with at most one
     /// general from outside, 0 when no layout exists
     fn reach(&mut self, hand: Hand) -> i32 {
-        let key = (hand, self.shown);
-        let hu = match self.reach.get(&key) {
-            Some(&hu) => hu,
-            None => {
-                let hu = reach(&self.rules, self.shown, hand, self.live, 1);
-                self.reach.insert(key, hu);
-                hu
-            }
-        };
-        hu.map_or(0, to_i32)
+        self.reach
+            .get(self.shown, hand, self.live, 1)
+            .map_or(0, to_i32)
     }
 
     /// How many unseen cards `hand` would win on
     fn waits(&mut self, hand: Hand, need: i32) -> i32 {
-        // The winning card melds with at most two others, so a hand that
-        // cannot be laid out with two loose cards or fewer waits on nothing.
-        let loose = self.solvers[1]
-            .layout(hand)
-            .map_or(usize::MAX, |layout| layout.loose.len());
-        if loose > 2 {
-            return 0;
-        }
-        let live = self.live;
-        live.distinct()
-            .filter(|&(card, _)| self.win(hand, card, need).is_some())
+        let wins = self.wins(hand);
+        self.live
+            .distinct()
+            .filter(|&(card, _)| wins[card.index()].is_some_and(|hu| hu >= need))
             .map(|(_, n)| i32::from(n))
             .sum()
     }
@@ -271,15 +331,30 @@ impl HeuristicBot {
     /// The grade of winning on `card`, if the hand does: its 胡, as a hand
     /// with no loose card and nothing short grades
     fn win(&mut self, hand: Hand, card: Card, need: i32) -> Option<i32> {
-        locked_completions(hand, card)
-            .into_iter()
-            .filter_map(|meld| {
-                // At 16 a loose card, a layout without any comes first.
-                let layout = self.solvers[1].layout(hand - meld.cards().without(card))?;
-                let hu = to_i32(self.exposed.score(&meld)) + layout.score;
-                (layout.loose.is_empty() && hu >= need).then_some(SCALE * hu)
-            })
-            .max()
+        self.wins(hand)[card.index()]
+            .filter(|&hu| hu >= need)
+            .map(|hu| SCALE * hu)
+    }
+
+    /// The most 胡 `hand` and each card make with no card loose, by
+    /// [`Card::index`]: what the card's block makes with it beside the
+    /// other blocks, none of which may hold a loose card either
+    fn wins(&mut self, hand: Hand) -> [Option<i32>; 28] {
+        let parts: [Block; 9] = std::array::from_fn(|block| self.block(block, hand));
+        let score = |part: &Block| part.laid.layouts[1].0;
+        let open = |part: &Block| usize::from(!part.laid.layouts[1].1.is_empty());
+        let hu: i32 = parts.iter().map(score).sum();
+        let others: usize = parts.iter().map(open).sum();
+        let mut wins = [None; 28];
+        for (block, part) in parts.iter().enumerate() {
+            if others > open(part) {
+                continue;
+            }
+            for i in 0..members(block) {
+                wins[member(block, i)] = part.wins[i].map(|win| win + hu - score(part));
+            }
+        }
+        wins
     }
 
     /// What `hand` is worth with a draw to come, when leaving the drawn
@@ -291,12 +366,12 @@ impl HeuristicBot {
     // ponytail: the draw is taken for certain, though a pong of the card
     // passed takes it away and a pile down to its dead cards has none.
     fn draw(&mut self, hand: Hand, need: i32, pass: i32) -> i32 {
-        let live = self.live;
+        let (live, wins) = (self.live, self.wins(hand));
         let total: i32 = live
             .distinct()
             .map(|(card, n)| {
-                let grade = if let Some(win) = self.win(hand, card, need) {
-                    win
+                let grade = if let Some(hu) = wins[card.index()].filter(|&hu| hu >= need) {
+                    SCALE * hu
                 } else if hand.count(card) == 3 {
                     self.take(hand, Meld::Quad(card), card, need)
                 } else {
@@ -371,32 +446,37 @@ const fn family(rank: Rank) -> usize {
 /// seat ever discards one, so they are graded as if a single card were left
 /// to finish them, and a general is worth `general` alone, so the 士象 add
 /// only the rest of the meld.
-fn prospects(hand: Hand, layout: &Layout, live: Hand, eaten: [i32; 3], general: i32) -> [i32; 4] {
-    let free = layout
-        .melds
-        .iter()
-        .filter(|meld| meld.size() >= 3)
-        .fold(hand, |rest, meld| rest - meld.cards());
-    layout
-        .loose
+fn prospects(
+    hand: Hand,
+    loose: Hand,
+    free: Hand,
+    live: Hand,
+    eaten: [i32; 3],
+    general: i32,
+) -> [i32; 4] {
+    loose
         .iter()
         .map(|card| {
             let kin = family(card.rank);
-            let mate = |other: Card| {
-                other != card
-                    && family(other.rank) == kin
-                    && (card.rank == Rank::Soldier || other.color == card.color)
-                    && hand.count(other) < 3
-            };
-            let finishers: i32 = Hand::FULL
-                .distinct()
-                .filter(|&(third, _)| {
+            // The cards of its meld: the ranks of its family in its colour,
+            // itself among them, or the soldiers of the other colours
+            let kins: [Card; 3] = std::array::from_fn(|i| {
+                if card.rank == Rank::Soldier {
+                    Card::from_index((card.index() + 7 * (i + 1)) % 28)
+                } else {
+                    Card::new(card.color, Rank::ALL[3 * kin + i])
+                }
+            });
+            let mate = |other: Card| other != card && hand.count(other) < 3;
+            let finishers: i32 = kins
+                .into_iter()
+                .filter(|&third| {
                     mate(third)
-                        && free
-                            .distinct()
-                            .any(|(other, _)| other != third && mate(other))
+                        && kins
+                            .into_iter()
+                            .any(|other| other != third && mate(other) && free.contains(other))
                 })
-                .map(|(third, _)| i32::from(live.count(third)))
+                .map(|third| i32::from(live.count(third)))
                 .sum();
             let own = i32::from(live.count(card));
             if finishers == 0 {
@@ -411,6 +491,16 @@ fn prospects(hand: Hand, layout: &Layout, live: Hand, eaten: [i32; 3], general: 
         .fold([0; 4], |sum, card| {
             std::array::from_fn(|i| sum[i] + card[i])
         })
+}
+
+/// `hand` less the melds of three cards or more of `layout`: the cards a
+/// loose one may still meld with
+fn free(hand: Hand, layout: &Layout) -> Hand {
+    layout
+        .melds
+        .iter()
+        .filter(|meld| meld.size() >= 3)
+        .fold(hand, |rest, meld| rest - meld.cards())
 }
 
 /// What each meld is worth beyond a general for every card in it
@@ -560,10 +650,9 @@ impl HeuristicBot {
     fn away(&mut self, hand: Hand, need: i32, live: Hand, limit: u32) -> Option<u32> {
         // A claim melds two cards of the hand at most beyond those already
         // in a meld and sheds one more, and the winning card melds two.
-        let loose = self.solvers[1]
-            .layout(hand)
-            .map_or(usize::MAX, |layout| layout.loose.len());
-        if loose > 2 + 3 * limit as usize || self.dead(hand, need) {
+        let laid = self.laid(hand);
+        let loose = laid.layouts[1].1.len();
+        if loose > 2 + 3 * limit as usize || self.dead(hand, &laid, need) {
             return None;
         }
         if loose <= 2
@@ -692,8 +781,13 @@ mod tests {
             ("帥兵兵兵兵...", 10), // and a concealed quad
         ] {
             let hand: Hand = hand.parse().unwrap();
-            assert!(!bot.dead(hand, most), "{hand} can make {most}");
-            assert!(bot.dead(hand, most + 1), "{hand} cannot make {}", most + 1);
+            let laid = bot.laid(hand);
+            assert!(!bot.dead(hand, &laid, most), "{hand} can make {most}");
+            assert!(
+                bot.dead(hand, &laid, most + 1),
+                "{hand} cannot make {}",
+                most + 1
+            );
         }
     }
 
@@ -797,6 +891,60 @@ mod tests {
         assert!(seen.iter().all(|&n| n > 0), "{seen:?}");
     }
 
+    /// A hand's layouts are its blocks' side by side, and it wins on the
+    /// cards its blocks say: as the solvers lay the whole hand out
+    #[test]
+    fn blocks_lay_a_hand_out() {
+        let rules = Rules::new();
+        let mut bot = HeuristicBot::new(&rules);
+        let mut solvers = COSTS.map(|cost| Solver::new(rules.concealed, Some(cost)).locked());
+        let mut over = Solver::new(surplus(rules.concealed), Some(0)).locked();
+        // xorshift64, so that the test needs no `rand`
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut below = |n: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % n as u64) as usize
+        };
+        let mut waiting = 0;
+        for i in 0..1500 {
+            // Every other hand from ten cards only, where melds are thick
+            let mut cards: Vec<Card> = Hand::FULL.iter().collect();
+            if i % 2 == 1 {
+                let start = below(28);
+                cards.retain(|card| (card.index() + start) % 28 < 10);
+            }
+            let hand: Hand = (0..=below(21))
+                .map(|_| cards.swap_remove(below(cards.len())))
+                .collect();
+            let laid = bot.laid(hand);
+            assert_eq!(laid.surplus, over.layout(hand).unwrap().score, "{hand}");
+            for (solver, got) in solvers.iter_mut().zip(laid.layouts) {
+                let layout = solver.layout(hand).unwrap();
+                assert_eq!(
+                    got,
+                    (layout.score, layout.loose, free(hand, &layout)),
+                    "{hand}"
+                );
+            }
+            let wins = bot.wins(hand);
+            for card in Card::ALL {
+                let want = locked_completions(hand, card)
+                    .into_iter()
+                    .filter_map(|meld| {
+                        let layout = solvers[1].layout(hand - meld.cards().without(card))?;
+                        let hu = to_i32(rules.exposed.score(&meld)) + layout.score;
+                        layout.loose.is_empty().then_some(hu)
+                    })
+                    .max();
+                assert_eq!(wins[card.index()], want, "{hand} on {card}");
+                waiting += usize::from(want.is_some());
+            }
+        }
+        assert!(waiting > 100, "only {waiting} waits");
+    }
+
     #[test]
     fn loose_cards() {
         let rules = Rules::new();
@@ -806,8 +954,9 @@ mod tests {
             let hand: Hand = hand.parse().unwrap();
             let live = Hand::FULL - hand - seen.parse().unwrap();
             let layout = solver.layout(hand).unwrap();
+            let free = free(hand, &layout);
             let [own, kept, lonely, hope] =
-                super::prospects(hand, &layout, live, bot.eaten, bot.general);
+                super::prospects(hand, layout.loose, free, live, bot.eaten, bot.general);
             (OWN * own + kept - lonely, hope)
         };
         // (hand, its grade, the half-胡 it hopes for) with nothing else seen

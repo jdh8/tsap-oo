@@ -70,16 +70,26 @@ fn main() {
     let rules = Rules::new();
     let log = Rc::<RefCell<Vec<Decision>>>::default();
 
+    // The bots sit through every round, as a client's do, and keep what
+    // they have worked out about the hands they met.
+    let mut seats =
+        Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
+    seats[1] = Some(Box::new(Timed {
+        bot,
+        log: Rc::clone(&log),
+    }));
+    let mut table: Option<Table> = None;
     for seed in base..base + rounds {
         let mut rng = SmallRng::seed_from_u64(seed);
         let round = Round::deal(rules, Seat::ALL[(seed % 4) as usize], &mut rng);
-        let mut seats =
-            Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
-        seats[1] = Some(Box::new(Timed {
-            bot: bot.clone(),
-            log: Rc::clone(&log),
-        }));
-        assert_eq!(Table::new(round, seats).run(), Ok(Step::Finished));
+        let table = match &mut table {
+            Some(table) => {
+                *table.round_mut() = round;
+                table
+            }
+            None => table.insert(Table::new(round, std::mem::take(&mut seats))),
+        };
+        assert_eq!(table.run(), Ok(Step::Finished));
     }
 
     println!("seed base {base}, {rounds} rounds");

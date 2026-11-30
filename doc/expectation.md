@@ -578,13 +578,86 @@ and how to measure it.  When the core has to give another kind of output,
 first see whether it can be written as another payoff (`Payoff`); if so the
 core need not change.
 
+## What a bot keeps
+
+Added 2026-11-30.  A `Graph` is still built afresh for each decision, but
+most of the work of building one, and of `HeuristicBot`'s grades, either does
+not depend on `live` or depends on it a block at a time.  Cards meld only
+within nine blocks, each colour's 將士象 and 車馬炮 and the soldiers, so:
+
+- **Layouts.**  A hand's layout is its blocks' layouts side by side, and a
+  block holds one of 125 sets of cards (the soldiers 625).  `HeuristicBot`
+  keeps, for each, its two layouts, its surplus and the 胡 it wins with on
+  each of its cards; an `ExpectBot`'s graphs keep its exact 胡, its wins and
+  the claims of each card.  A table has 1,625 slots, each filled once.
+- **The ceiling.**  `reach` lays the nine blocks side by side.  A block's
+  table follows from its cards held and live.  Equal tables are kept once,
+  and so is the table of each two laid side by side, so a hand that differs
+  from an earlier one in one block reuses the rest.  The memo is flushed at
+  65,536 tables; 100 rounds leave some 4,000.
+
+Nothing kept depends on the round or the seat, so a bot sits through a game
+(`web/` and `tauri/` keep theirs from round to round, and `ab/` one control
+`HeuristicBot` a thread) and plays as one that has just sat down:
+`a_bot_that_stays_plays_as_a_new_one`.  The memos' maps hash with a multiply
+a word (`ceiling::Mix`) and are only ever looked up, so their order shows
+nowhere.
+
+Timing, release builds on one machine, before (`d2aeff1`) and after:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Desktop's bot, native: `expect_time 300 1000 14 17`, ms a decision | 62.1 | 7.06 |
+| p95 | 230 | 27.0 |
+| slowest | 1,400 | 260 |
+| at 14 cards, the gate | 180 | 32.8 |
+| Web's bot, wasm under V8: `expect_time 2000 1000 10 0`, ms a decision | 18.0 | 0.73 |
+| p95 | 54.6 | 2.00 |
+| slowest | 1,100 | 21 |
+| `HeuristicBot` self-play: `arena 3000 0 77`, CPU seconds | 213.7 | 10.2 |
+| Desktop's bot self-play: `BOT=desktop arena 40`, CPU seconds | 127.3 | 11.8 |
+
+The first two "before" columns are `eval.md`'s of 2026-11-19; the same day
+as "after" 100 and 500 of their rounds came to 67.2 and 17.7 ms.  The two
+self-play runs print the same games before and after, to the byte.  What it
+costs is memory: a desktop bot among three `HeuristicBot`s holds some 40 MB
+live between them after 3,000 decisions, and the web's five bots peak at
+77 MB over 1,000 rounds where they took 16.
+
+Read 2026-12-01.  **Play is as it was: no deal parts in any of the fifteen
+runs** (`memo-zero`, `target/memo/zero.sh`, declared 2026-11-30 before its
+data), the tree with the memos against `d2aeff1`, `RESHUFFLE=8`, clock
+seed bases.  The web's and the desktop's bots are `EXPECT=new` on both
+sides at their gates and depths.
+
+| Bot | Table | Deals | Seed base | Part |
+| --- | --- | ---: | ---: | ---: |
+| `HeuristicBot` | Four, 10 胡 | 20,000 | 1796043587 | 0 |
+| `HeuristicBot` | Three, 10 胡 | 5,000 | 1796043809 | 0 |
+| `HeuristicBot` | Two, 10 胡 | 5,000 | 1796043856 | 0 |
+| `HeuristicBot` | Four, 8 胡 | 5,000 | 1796043893 | 0 |
+| Web's `ExpectBot` | Four, 10 胡 | 2,000 | 1796043944 | 0 |
+| Web's `ExpectBot` | Three, 10 胡 | 2,000 | 1796044013 | 0 |
+| Web's `ExpectBot` | Two, 10 胡 | 2,000 | 1796044086 | 0 |
+| Web's `ExpectBot` | Four, 8 胡 | 2,000 | 1796044161 | 0 |
+| Web's `ExpectBot` | Two, 8 胡 | 2,000 | 1796044234 | 0 |
+| Web's `ExpectBot` | Four, 10 胡, 底 1 | 2,000 | 1796044308 | 0 |
+| Web's `ExpectBot` | Two, 10 胡, 底 1 | 2,000 | 1796044379 | 0 |
+| Desktop's `ExpectBot` | Four, 10 胡 | 500 | 1796044458 | 0 |
+| Desktop's `ExpectBot` | Four, 10 胡, 底 1 | 500 | 1796044536 | 0 |
+| Desktop's `ExpectBot` | Two, 8 胡 | 500 | 1796044615 | 0 |
+| `MonteCarloBot` (`RESHUFFLE=0 SAMPLES=16 GATE_CARDS=10`) | Four, 10 胡 | 300 | 1796044709 | 0 differ |
+
+The fifteen took 19 minutes, the control still without the memos.
+
 ## Non-goals
 
 - **Hands of 20 cards.**  7 × 10⁵ nodes and 22 seconds, measured.  Past the
   gate it is `HeuristicBot`.
 - **Putting `live` or the turn order in the state.**  Not in the first
   version; only once calibration or an A/B shows it is the bottleneck.
-- **A cache across decisions.**  See above.
+- **Reusing a `Graph` across decisions.**  See above.  What does not hang
+  on `live` as a whole is kept: "What a bot keeps".
 - **A multiplayer game tree.**  This is the single-player expectation; the
   other seats are four constants.
 

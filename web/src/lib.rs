@@ -19,8 +19,9 @@ const HUMAN: Seat = Seat::ALL[0];
 
 /// The hint's bot, and with `search` the opponents' too.  It plays by the DP
 /// with 10 concealed cards or fewer as wasm, where a decision must fit a
-/// frame or so, and 14 as the desktop's native code, some 190 ms a decision
-/// there (`doc/expectation.md`, batch 3 and D).  Past the gate it plays by a
+/// frame or so, and 14 as the desktop's native code, some 33 ms a decision
+/// there (`doc/expectation.md`, batch 3, D and "What a bot keeps"; the
+/// gates were set at 190 ms).  Past the gate it plays by a
 /// graph one claim deep, two to 17 cards on the desktop (`doc/eval.md`,
 /// batch 4), its leaves read from the tables of that table.
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
@@ -482,8 +483,10 @@ struct Core {
     game: Game,
     table: Table,
     rng: StdRng,
-    /// Whether the opponents search: the desktop client's, too slow as wasm
-    search: bool,
+    /// The hint's bot.  It and the opponents sit through the whole game: a
+    /// bot keeps what it worked out about the hands it has met, and a hand
+    /// is mostly the one it was a decision ago.
+    hint: ExpectBot,
 }
 
 impl Core {
@@ -496,7 +499,7 @@ impl Core {
             game,
             table,
             rng,
-            search,
+            hint: bot(&rules, search),
         }
     }
 
@@ -546,9 +549,9 @@ impl Core {
 
     /// How [`ExpectBot`] rates every move in the human's place, its own pick
     /// first; empty when it is not the human's decision
-    fn hint(&self) -> Vec<HintJson> {
+    fn hint(&mut self) -> Vec<HintJson> {
         let round = self.table.round();
-        let mut bot = bot(self.game.rules(), self.search);
+        let bot = &mut self.hint;
         let view = View::new(round, HUMAN);
         let discarding = matches!(round.phase(), Phase::Discard(_));
         let points = bot.searches(&view, round.hand(HUMAN).len() - usize::from(discarding));
@@ -595,7 +598,7 @@ impl Core {
             return;
         };
         self.game.settle(result);
-        self.table = Self::seat(&self.game, &mut self.rng, self.search);
+        *self.table.round_mut() = self.game.deal(&mut self.rng);
     }
 }
 
@@ -665,7 +668,7 @@ impl WebGame {
     /// that leaves the hand dead (short of the 胡 to win however the cards
     /// come); empty when it is not your decision
     #[must_use]
-    pub fn hint(&self) -> String {
+    pub fn hint(&mut self) -> String {
         serde_json::to_string(&self.core.hint()).expect("hints serialize")
     }
 
@@ -680,8 +683,8 @@ impl WebGame {
     /// [`WebGame::new`] with opponents that search: an [`ExpectBot`] that
     /// plays by the single-player DP with 14 concealed cards or fewer and by
     /// a shallow graph before, and the hint by the same.  For the desktop
-    /// client, as plain Rust: a decision at the gate takes some 190 ms of
-    /// native code, 1.4 s at worst.
+    /// client, as plain Rust: a decision at the gate takes some 33 ms of
+    /// native code, 0.26 s at worst.
     #[must_use]
     pub fn searching(seed: &str, settings: &str) -> Self {
         Self {

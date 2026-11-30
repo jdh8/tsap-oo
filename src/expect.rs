@@ -11,12 +11,11 @@
 //! roots, once a decision; [`Graph::values`] then sweeps it once per public
 //! card to come.
 
-use crate::ceiling::reach;
+use crate::ceiling::{BLOCKS, Memo, Reach, SLOTS, member, members, place, slot};
 use crate::{
     Claim, ClaimOptions, Eval, Giveaway, HeuristicBot, Rules, Seat, Strategy, View, discardable,
 };
-use std::collections::HashMap;
-use susik::{Card, Hand, Meld, Rank, Solver, locked_completions};
+use susik::{Card, Hand, Meld, Rank, Solver, Values, locked_completions};
 
 /// The table as one seat models it
 ///
@@ -365,13 +364,25 @@ impl Graph {
     /// often than it remains.
     #[must_use]
     pub fn new(rules: &Rules, live: Hand, roots: &[(Hand, u32)], prune: Prune) -> Self {
+        Self::with(&mut Kept::new(rules), rules, live, roots, prune)
+    }
+
+    /// [`Graph::new`] with what earlier graphs under `rules`' melds worked
+    /// out
+    fn with(
+        kept: &mut Kept,
+        rules: &Rules,
+        live: Hand,
+        roots: &[(Hand, u32)],
+        prune: Prune,
+    ) -> Self {
         let mut build = Build {
+            kept,
             rules,
             live,
             prune,
-            win: Solver::new(rules.concealed, None).locked(),
             layouts: [1, 16].map(|cost| Solver::new(rules.concealed, Some(cost)).locked()),
-            index: HashMap::new(),
+            index: Memo::default(),
             depth: 0,
             graph: Self {
                 rules: *rules,
@@ -642,6 +653,8 @@ pub struct ExpectBot {
     gone: Hand,
     /// Whether a discard is worth less by its [`Giveaway::cost`]
     wary: bool,
+    /// What its graphs worked out that holds for the next
+    kept: Kept,
 }
 
 impl ExpectBot {
@@ -679,6 +692,7 @@ impl ExpectBot {
             shallow: None,
             gone: Hand::EMPTY,
             wary: false,
+            kept: Kept::new(rules),
         }
     }
 
@@ -802,7 +816,7 @@ impl ExpectBot {
     // ponytail: a drawn offer counts one public card fewer than is left;
     // `Graph::values` takes draws, not cards.
     fn values(
-        &self,
+        &mut self,
         view: &View<'_>,
         live: Hand,
         groups: &[Vec<(Hand, u32)>],
@@ -824,7 +838,7 @@ impl ExpectBot {
             // a 底").
             rules.base = None;
         }
-        let graph = Graph::new(&rules, live, &roots, prune);
+        let graph = Graph::with(&mut self.kept, &rules, live, &roots, prune);
         let draws = Self::draws(view);
         let curves: Vec<_> = graph
             .leaves()
@@ -951,15 +965,102 @@ impl Strategy for ExpectBot {
     }
 }
 
+/// One way to claim a card: the meld, the 胡 it exposes, and the cards it
+/// takes from the hand
+type Take = (Meld, u32, Hand);
+
+/// What the cards of a hand in one block do, whatever is beside them
+#[derive(Debug, Clone)]
+struct Moves {
+    /// Their 胡 laid out with none left over, if they can be
+    exact: Option<u32>,
+    /// With each card of the block, by [`place`]: the most 胡 they make
+    /// laid out with it and none left over, and the claims of it in the
+    /// order a node lists them
+    cards: [(Option<u32>, Vec<Take>); 4],
+}
+
+/// What a graph works out that holds for any other under the same melds:
+/// an [`ExpectBot`] keeps it from one decision, and one round, to the next,
+/// since the hands of one graph are mostly those of the last
+#[derive(Debug, Clone)]
+struct Kept {
+    reach: Reach,
+    exposed: Values,
+    /// Exact partitions, for the win
+    win: Solver,
+    /// The moves of each block's cards, by [`slot`]
+    blocks: Vec<Option<Moves>>,
+}
+
+impl Kept {
+    fn new(rules: &Rules) -> Self {
+        Self {
+            reach: Reach::new(rules),
+            exposed: rules.exposed,
+            win: Solver::new(rules.concealed, None).locked(),
+            blocks: vec![None; SLOTS],
+        }
+    }
+
+    /// The slot of the moves of `hand`'s cards in a block, worked out if
+    /// new
+    fn block(&mut self, block: usize, hand: Hand) -> usize {
+        let slot = slot(block, hand);
+        if self.blocks[slot].is_none() {
+            let part = Hand::from_bits_retain(hand.to_bits() & BLOCKS[block]);
+            let mut exact = |part| u32::try_from(self.win.best(part)?).ok();
+            let cards = std::array::from_fn(|i| {
+                let card = Card::from_index(member(block, i % members(block)));
+                let melds = locked_completions(part, card);
+                // As `Round::win`: the card into a meld, the rest whole
+                let win = melds
+                    .iter()
+                    .filter_map(|meld| {
+                        let rest = exact(part - meld.cards().without(card))?;
+                        Some(self.exposed.score(meld) + rest)
+                    })
+                    .max();
+                let set = |meld: &Meld| matches!(meld, Meld::Triplet(_) | Meld::Quad(_));
+                let claims: Vec<Meld> = match part.count(card) {
+                    // A kong
+                    3 => vec![Meld::Quad(card)],
+                    // A general is eaten alone or into 將士象
+                    _ if card.rank == Rank::General => melds
+                        .into_iter()
+                        .filter(|meld| matches!(meld, Meld::Single(_) | Meld::Court(_)))
+                        .collect(),
+                    // The pong first, then the eats
+                    held => (held == 2)
+                        .then_some(Meld::Triplet(card))
+                        .into_iter()
+                        .chain(melds.into_iter().filter(|meld| !set(meld)))
+                        .collect(),
+                };
+                let takes = claims
+                    .into_iter()
+                    .map(|meld| (meld, self.exposed.score(&meld), meld.cards().without(card)));
+                (win, takes.collect())
+            });
+            let exact = exact(part);
+            self.blocks[slot] = Some(Moves { exact, cards });
+        }
+        slot
+    }
+
+    fn moves(&self, slot: usize) -> &Moves {
+        self.blocks[slot].as_ref().expect("a slot `block` gave")
+    }
+}
+
 struct Build<'a> {
+    kept: &'a mut Kept,
     rules: &'a Rules,
     live: Hand,
     prune: Prune,
-    /// Exact partitions, for the win
-    win: Solver,
     /// `HeuristicBot`'s two layouts, for [`Discards`]
     layouts: [Solver; 2],
-    index: HashMap<(Hand, u32), u32>,
+    index: Memo<(Hand, u32), u32>,
     /// The depth of the nodes being added
     depth: u32,
     graph: Graph,
@@ -972,7 +1073,9 @@ impl Build<'_> {
             return node;
         }
         let reaches = self.prune.generals.is_none_or(|generals| {
-            reach(self.rules, 20 - hand.len(), hand, self.live, generals)
+            self.kept
+                .reach
+                .get(20 - hand.len(), hand, self.live, generals)
                 .is_some_and(|hu| hu + base >= self.rules.threshold)
         });
         let node = if reaches {
@@ -987,27 +1090,20 @@ impl Build<'_> {
         node
     }
 
-    /// The 胡 `hand` wins at on `card` beside `base`, if it reaches the
-    /// threshold, as [`Round::win`](crate::Round::win)
-    fn wins(&mut self, hand: Hand, base: u32, card: Card) -> Option<u32> {
-        locked_completions(hand, card)
-            .iter()
-            .filter_map(|meld| {
-                let rest = self.win.best(hand - meld.cards().without(card))?;
-                Some(base + self.rules.exposed.score(meld) + u32::try_from(rest).ok()?)
-            })
-            .max()
-            .filter(|&hu| hu >= self.rules.threshold)
-    }
-
-    /// Add the group of nodes that claiming `card` into `meld` and
-    /// discarding leads to, unless it has none
-    fn group(&mut self, hand: Hand, base: u32, card: Card, meld: Meld) -> bool {
-        let rest = hand - meld.cards().without(card);
-        let base = base + self.rules.exposed.score(&meld);
+    /// Add the group of nodes that claiming `card` with the cards `taken`
+    /// from `hand` and discarding leads to, beside `base` with the meld's
+    /// 胡, unless it has none
+    fn group(&mut self, hand: Hand, base: u32, card: Card, taken: Hand) -> bool {
+        // `taken` is held; `-` would check every count.
+        let rest = Hand::from_bits_retain(hand.to_bits() - taken.to_bits());
         let start = self.graph.children.len();
-        for (discard, _) in self.discards(rest, card).distinct() {
-            let child = self.node(rest.without(discard), base);
+        // The distinct discards in card order, read off the counts' bits
+        let mut discards = self.discards(rest, card).to_bits();
+        while discards != 0 {
+            let index = discards.trailing_zeros() / 4;
+            discards &= !(0xF << (4 * index));
+            let left = Hand::from_bits_retain(rest.to_bits() - (1 << (4 * index)));
+            let child = self.node(left, base);
             self.graph.children.push(child);
         }
         let added = self.graph.children.len() > start;
@@ -1019,29 +1115,38 @@ impl Build<'_> {
 
     fn expand(&mut self, node: usize) {
         let (hand, base) = self.graph.state(node);
+        let slots: [usize; 9] = std::array::from_fn(|block| self.kept.block(block, hand));
+        // A hand is laid out block by block, since no meld spans two: it
+        // wins on a card when the card's block does with it and every other
+        // block is whole.
+        let exact = slots.map(|slot| self.kept.moves(slot).exact);
+        let whole: u32 = exact.iter().flatten().sum();
+        let open = exact.iter().filter(|hu| hu.is_none()).count();
         for (card, count) in self.live.distinct() {
             let first = self.graph.groups.len() as u32;
-            let kind = if let Some(hu) = self.wins(hand, base, card) {
+            let (block, i) = place(card);
+            let (slot, own) = (slots[block], exact[block]);
+            let win = self.kept.moves(slot).cards[i]
+                .0
+                .filter(|_| open == usize::from(own.is_none()))
+                .map(|hu| base + hu + whole - own.unwrap_or(0))
+                .filter(|&hu| hu >= self.rules.threshold);
+            let kind = if let Some(hu) = win {
                 Some(Kind::Win(hu))
-            } else if hand.count(card) == 3 {
-                self.group(hand, base, card, Meld::Quad(card));
-                Some(Kind::Kong)
-            } else if card.rank == Rank::General {
-                for meld in locked_completions(hand, card) {
-                    if matches!(meld, Meld::Single(_) | Meld::Court(_)) {
-                        self.group(hand, base, card, meld);
-                    }
-                }
-                Some(Kind::General)
             } else {
-                let pong =
-                    hand.count(card) == 2 && self.group(hand, base, card, Meld::Triplet(card));
-                for meld in locked_completions(hand, card) {
-                    if !matches!(meld, Meld::Triplet(_) | Meld::Quad(_)) {
-                        self.group(hand, base, card, meld);
-                    }
+                let mut pong = false;
+                for take in 0..self.kept.moves(slot).cards[i].1.len() {
+                    let (meld, gain, taken) = self.kept.moves(slot).cards[i].1[take];
+                    let added = self.group(hand, base + gain, card, taken);
+                    pong |= added && matches!(meld, Meld::Triplet(_));
                 }
-                (self.graph.groups.len() as u32 > first).then_some(Kind::Claim { pong })
+                if hand.count(card) == 3 {
+                    Some(Kind::Kong)
+                } else if card.rank == Rank::General {
+                    Some(Kind::General)
+                } else {
+                    (self.graph.groups.len() as u32 > first).then_some(Kind::Claim { pong })
+                }
             };
             if let Some(kind) = kind {
                 self.graph.entries.push(Entry {
@@ -1106,6 +1211,7 @@ pub(crate) fn mates(a: Card, b: Card) -> bool {
 mod tests {
     use super::*;
     use crate::round::options;
+    use std::collections::HashMap;
     use susik::Color;
 
     /// xorshift64, so that the tests need no `rand`
@@ -1259,6 +1365,49 @@ mod tests {
                 assert!(biases[..rows].iter().all(|&b| b != 0.0), "{players}");
             }
         }
+    }
+
+    /// A bot that has sat through the rounds, in every seat, ranks each
+    /// answer as one that has just sat down: what it keeps is only what it
+    /// would work out again
+    #[test]
+    fn a_bot_that_stays_plays_as_a_new_one() {
+        let rules = Rules::new();
+        // The DP to 10 cards, two claims deep to 12 and one beyond
+        let new = ExpectBot::new(&rules).shallow(Eval::of(&rules), 12);
+        let (mut stays, mut greedy) = (new.clone(), HeuristicBot::new(&rules));
+        let mut rng = Rng(0x0bad_cafe_dead_beef);
+        let mut decisions = 0;
+        for dealer in 0..8 {
+            let mut pile: Vec<Card> = Hand::FULL.iter().collect();
+            for i in (1..pile.len()).rev() {
+                pile.swap(i, rng.below(i + 1));
+            }
+            let mut round = crate::Round::from_pile(rules, Seat::ALL[dealer % 4], pile).unwrap();
+            loop {
+                match round.phase() {
+                    crate::Phase::Claim(seat) => {
+                        let (view, options) = (View::new(&round, seat), round.claim_options(seat));
+                        let ranked = stays.claims(&view, &options);
+                        assert_eq!(ranked, new.clone().claims(&view, &options));
+                        let graded = HeuristicBot::new(&rules).claims(&view, &options);
+                        assert_eq!(greedy.claims(&view, &options), graded);
+                        round.claim(seat, ranked[0].0).unwrap();
+                    }
+                    crate::Phase::Discard(seat) => {
+                        let view = View::new(&round, seat);
+                        let ranked = stays.discards(&view);
+                        assert_eq!(ranked, new.clone().discards(&view));
+                        let graded = HeuristicBot::new(&rules).discards(&view);
+                        assert_eq!(greedy.discards(&view), graded);
+                        round.discard(seat, ranked[0].0).unwrap();
+                    }
+                    crate::Phase::Finished => break,
+                }
+                decisions += 1;
+            }
+        }
+        assert!(decisions > 150, "only {decisions} decisions");
     }
 
     #[test]

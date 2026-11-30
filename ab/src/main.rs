@@ -61,6 +61,7 @@ use new::susik::Card;
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use rand::seq::SliceRandom as _;
+use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::sync::{Mutex, OnceLock};
@@ -234,10 +235,39 @@ fn play(
     candidate: bool,
     split: bool,
 ) -> Outcome {
+    thread_local! {
+        /// The control's `HeuristicBot`, one a thread for every seat and
+        /// deal: it carries nothing from one decision to the next but what
+        /// it has worked out about the hands it met, which is most of its
+        /// work once it keeps it.
+        static CONTROL: RefCell<Option<old::HeuristicBot>> = const { RefCell::new(None) };
+    }
     let (mut nr, mut or) = (new::Rules::new(), old::Rules::new());
     (nr.players, or.players) = (players(), players());
     (nr.threshold, or.threshold) = (threshold(), threshold());
     (nr.base, or.base) = (base(), base());
+    CONTROL.with_borrow_mut(|heuristic| {
+        let heuristic = heuristic.get_or_insert_with(|| old::HeuristicBot::new(&or));
+        play_with(
+            heuristic, nr, or, deck, seed, dealer, script, candidate, split,
+        )
+    })
+}
+
+/// [`play`] under the two crates' rules, the control's seats played by
+/// `heuristic`
+#[allow(clippy::too_many_arguments)]
+fn play_with(
+    heuristic: &mut old::HeuristicBot,
+    nr: new::Rules,
+    or: old::Rules,
+    deck: &[Card],
+    seed: u64,
+    dealer: usize,
+    script: &[Act],
+    candidate: bool,
+    split: bool,
+) -> Outcome {
     let mut a = new::Round::from_pile(nr, new::Seat::ALL[dealer], deck.to_vec()).unwrap();
     let mut b = old::Round::from_pile(or, old::Seat::ALL[dealer], deck.to_vec()).unwrap();
     let mut bot = candidate_bot(&nr, seed);
@@ -253,13 +283,9 @@ fn play(
         assert_eq!(s.index(), t.index());
         let mut control = || {
             let view = old::View::new(&b, t);
-            let mut heuristic;
             let bot: &mut dyn old::Strategy = match baseline.as_deref_mut() {
                 Some(bot) if s.index() == CANDIDATE => bot,
-                _ => {
-                    heuristic = old::HeuristicBot::new(&or);
-                    &mut heuristic
-                }
+                _ => &mut *heuristic,
             };
             if claim {
                 Act::Claim(to_new(bot.claim(&view, &b.claim_options(t))))

@@ -221,9 +221,10 @@ pub enum RoundError {
 /// Everything but `locked` and the generals.
 #[must_use]
 pub fn discardable(hand: Hand, locked: Option<Card>) -> Hand {
-    hand.iter()
-        .filter(|&card| Some(card) != locked && card.rank != Rank::General)
-        .collect()
+    /// Every count of a general: the first card of each colour
+    const GENERALS: u128 = 0xF | 0xF << 28 | 0xF << 56 | 0xF << 84;
+    let locked = locked.map_or(0, |card| 0xF << (4 * card.index()));
+    Hand::from_bits_retain(hand.to_bits() & !GENERALS & !locked)
 }
 
 /// What a seat holding `hand` may do with `card`, which it may eat only as
