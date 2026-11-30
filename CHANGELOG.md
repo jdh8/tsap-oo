@@ -836,6 +836,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The GitHub Pages site had no tab icon: the deploy staged `index.html`,
+  `app.js`, `style.css` and `pkg/` but not `icon.svg`.
 - `expect_time` with a gate of 20 printed its first row and panicked on
   the empty one for the decisions past the gate; it skips a row with no
   decision.  `doc/expectation.md`, D3, declares the A/B of a desktop gate
