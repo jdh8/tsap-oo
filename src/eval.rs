@@ -122,8 +122,11 @@ impl Eval {
     /// from `BASE=1 EXPECT=1 eval label 2000 1806000000` (0.25 of its
     /// points), and two theirs from `PLAYERS=2 BASE=1 EXPECT=1.3 eval label
     /// 2000 1806100000` at 10 胡 (0.18) and `PLAYERS=2 THRESHOLD=8 BASE=1
-    /// EXPECT=1.3 eval label 2000 1806200000` at 8 (0.22); any other table
-    /// has [`Eval::default`]
+    /// EXPECT=1.3 eval label 2000 1806200000` at 8 (0.22); four and three at
+    /// 8 胡 have four's, learnt from `THRESHOLD=8 EXPECT=1.5 eval label 2000
+    /// 1806300000` (0.49 points) and under a 底 of 1 from the same with
+    /// `BASE=1` and 1806400000 (0.22 of its points); any other table has
+    /// [`Eval::default`]
     ///
     /// The two players' tables go with the outlook
     /// [`ExpectBot::new`](crate::ExpectBot::new) gives them, which counts 36
@@ -133,13 +136,17 @@ impl Eval {
     // the four-player ones (`doc/eval.md`, "Tables for two and three
     // players"), so they stay out of the binary.  Under a 底 four players'
     // table serves three too (`doc/variants.md`, "A 底 at the tables of two
-    // and three"); four and three at 8 胡 and any 底 but 1 have none.
+    // and three"), as four's at 8 胡 do ("Tables for four and three players
+    // at 8 胡"); any 底 but 1 has none, and at four and three at 8 胡 it
+    // keeps 10 胡's, which is the play measured there.
     #[must_use]
     pub fn of(rules: &crate::Rules) -> Self {
         let (bytes, learnt): (&[u8], _) = match (rules.players, rules.threshold, rules.base) {
             (3 | 4, 10, Some(1)) => (include_bytes!("eval-16-base.bin"), rules.base),
             (2, 10, Some(1)) => (include_bytes!("eval-16-2-base.bin"), rules.base),
             (2, 8, Some(1)) => (include_bytes!("eval-16-2-8-base.bin"), rules.base),
+            (3 | 4, 8, Some(1)) => (include_bytes!("eval-16-8-base.bin"), rules.base),
+            (3 | 4, 8, None) => (include_bytes!("eval-16-8.bin"), None),
             (2, 10, _) => (include_bytes!("eval-16-2.bin"), None),
             (2, 8, _) => (include_bytes!("eval-16-2-8.bin"), None),
             _ => return Self::default(),
@@ -412,17 +419,26 @@ mod tests {
         assert_eq!(Eval::default().dim(), 16);
     }
 
-    /// Only two players have tables of their own, one for each threshold
+    /// Two players have tables of their own, one for each threshold, and
+    /// four and three share one at 8 胡
     #[test]
-    fn two_have_their_own_tables() {
+    fn two_and_eight_have_their_own_tables() {
         for rules in [Rules::new(), Rules::eight()] {
             for players in 2..=4 {
                 let mut rules = rules;
                 rules.players = players;
-                assert_eq!(Eval::of(&rules) != Eval::default(), players == 2);
+                let own = players == 2 || rules.threshold == 8;
+                assert_eq!(Eval::of(&rules) != Eval::default(), own);
                 assert_eq!(Eval::of(&rules).dim(), 16);
             }
         }
+        let eight = |players| {
+            Eval::of(&Rules {
+                players,
+                ..Rules::eight()
+            })
+        };
+        assert!(eight(3) == eight(4));
         let two = |rules: Rules| {
             Eval::of(&Rules {
                 players: 2,
@@ -432,9 +448,9 @@ mod tests {
         assert!(two(Rules::new()) != two(Rules::eight()));
     }
 
-    /// Under a 底 of 1 four and three players at 10 胡 and two at either
-    /// threshold have tables learnt under it; every other table keeps the
-    /// ones it has without
+    /// Under a 底 of 1 every table has tables learnt under it; under
+    /// another it keeps the ones it has without, but four and three at 8 胡,
+    /// which keep 10 胡's
     #[test]
     fn some_tables_are_learnt_under_a_base() {
         for rules in [Rules::new(), Rules::eight()] {
@@ -445,9 +461,13 @@ mod tests {
                         base: Some(base),
                         ..plain
                     };
-                    let own = base == 1 && (players == 2 || rules.threshold == 10);
+                    let own = base == 1;
                     assert_eq!(Eval::of(&under).base(), own.then_some(1));
-                    assert_eq!(Eval::of(&under) != Eval::of(&plain), own);
+                    if own || players == 2 || rules.threshold == 10 {
+                        assert_eq!(Eval::of(&under) != Eval::of(&plain), own);
+                    } else {
+                        assert!(Eval::of(&under) == Eval::default());
+                    }
                 }
             }
         }

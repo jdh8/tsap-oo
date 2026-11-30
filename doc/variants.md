@@ -791,6 +791,10 @@ the queue.
    `Rules::new()` and must be made to take a threshold before 8 胡 can be
    measured.
 
+Items 1 to 3 are closed on the web, on the whole 胡 and under a 底 of 1,
+by the tables below; the desktop waits on its runs, and any other 底
+keeps the play described here.
+
 ### Tables for four and three players at 8 胡
 
 Declared 2026-11-30, before any data, base `05aaee3`, whose bots are
@@ -967,6 +971,43 @@ put at 0.012; the run took 1.7 hours, not 2.2.  The gain is above four's
 `eight-3-base-desktop-eval` runs, and three players at 8 胡 under a 底 of
 1 are owed four's table in `Eval::of` for the web at least: all four web
 runs are wins.
+
+Declared 2026-12-01, before their data: **the 8-胡 tables wired in for
+the web.**  At four and three players and 8 胡, on the whole 胡 and under
+a 底 of 1, `ExpectBot::new` takes four's `Outlook::new` at 8 胡, h × 1.5
+and its cards drawn evenly, and `Eval::of` four's table
+(`src/eval-16-8.bin` and, marked `under` its 底, `src/eval-16-8-base.bin`:
+`target/eight/eval-whole-16.bin` and `eval-base-16.bin`).  Under any other
+底 both keep what they had, 10 胡's, the 底 read in the gate alone: nothing
+else is measured there.  The four desktop runs are not read, so the
+desktop is held at the play they are measured against: `bot()` in `web/`
+gives a bot that searches 10 胡's `Outlook`, its cards drawn evenly and h
+× 1.5, and `Eval::default` at these tables, and drops that for a table
+once its desktop run wins.  `ab/` does not see `bot()`; a test of `web/`
+holds it (`the_desktop_waits_for_its_verdict_at_eight`).  The web takes
+the two tables, 718 KB, at the user's word of 2026-12-01 ("Go wiring 8
+胡") under the bound of 2026-11-28 (GitHub Pages' 1 GB); the wasm is not
+rebuilt beside the queue, so its size is read later.  One pueue task from
+one frozen copy of the tree (`eight-wired`, `target/eight/wired.sh`),
+control the commit before the wiring, `116311d`, `RESHUFFLE=8`, clock seed
+bases, candidate `EXPECT=new` and control `BASELINE_EXPECT=new` at the
+same gate and depth:
+
+- **Zero deals part** at the tables the new arms are not for, 2,000 deals
+  each as the web's bot and 500 as the desktop's.  On the web: four,
+  three and two players at 10 胡 and two at 8 胡, each without a 底 and
+  under a 底 of 1; four and three players at 8 胡 under a 底 of 2, the arm
+  left as it was; two at 8 胡 and four at 10 胡 under a 底 of 2.  On the
+  desktop: four at 10 胡 and two at 8 胡 without a 底, and four at 8 胡
+  under a 底 of 2.
+- **The replays.**  The first 1,000 deals of `eight-web-eval` (seed base
+  1796004646), `eight-base-web-eval` (1796026401), `eight-3-web-eval`
+  (1796032739) and `eight-3-base-web-eval` (1796044733), control
+  `a6fb4c3`, each once with `EXPECT=new` and once as it was measured
+  (`EXPECT=1.5`, `FOUR=1` at three, the table from its file through
+  `EVAL`): the output should be the same word for word, the wired bot
+  being the one measured, `Outlook` and table.  The task fails if any two
+  differ.
 
 ## What tables of two and three lack
 

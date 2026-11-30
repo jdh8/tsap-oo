@@ -8,10 +8,11 @@
 use rand::rngs::StdRng;
 use rand::{RngExt as _, SeedableRng as _};
 use serde::{Deserialize, Serialize};
+use tsap_oo::expect::END_SCALE;
 use tsap_oo::susik::{Card, Color, Hand, Meld, Rank, Solver};
 use tsap_oo::{
-    Claim, Eval, Event, ExpectBot, Game, HeuristicBot, Phase, Round, Rules, Seat, Strategy, Table,
-    View, discardable,
+    Claim, Eval, Event, ExpectBot, Game, HeuristicBot, Outlook, Phase, Round, Rules, Seat,
+    Strategy, Table, View, discardable,
 };
 use wasm_bindgen::prelude::*;
 
@@ -26,9 +27,23 @@ const HUMAN: Seat = Seat::ALL[0];
 /// batch 4), its leaves read from the tables of that table.
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let (gate, deep) = if search { (14, 17) } else { (10, 0) };
-    ExpectBot::new(rules)
-        .gated(gate)
-        .shallow(Eval::of(rules), deep)
+    let bot = ExpectBot::new(rules).gated(gate);
+    // ponytail: four and three at 8 胡 play by 8 胡's `Outlook` and tables
+    // on the web only, where they won.  The desktop's runs are not read
+    // yet (`doc/variants.md`, "Tables for four and three players at 8 胡"),
+    // so it keeps the play they are measured against: 10 胡's `Outlook`,
+    // its cards drawn evenly, and 10 胡's tables.  Drop this for a table
+    // once its desktop run wins.
+    if search && rules.threshold == 8 && rules.players > 2 {
+        let mut ten = Outlook {
+            drawn: vec![[1.0; 7]],
+            discarded: vec![[1.0; 7]],
+            ..Outlook::default()
+        };
+        ten.end.iter_mut().for_each(|h| *h *= END_SCALE);
+        return bot.with_outlook(ten).shallow(Eval::default(), deep);
+    }
+    bot.shallow(Eval::of(rules), deep)
 }
 
 /// What the human calls each seat at a table of `players`, counting on from
@@ -699,6 +714,22 @@ mod tests {
     use tsap_oo::Step;
 
     /// The settings JSON picks the table; junk and absent fields default.
+    /// At four and three at 8 胡 the desktop keeps the outlook every table
+    /// but four's at 10 胡 had, a table of three's at 10 胡 still, and the
+    /// web has 8 胡's
+    #[test]
+    fn the_desktop_waits_for_its_verdict_at_eight() {
+        let mut ten = Rules::new();
+        ten.players = 3;
+        let old = ExpectBot::new(&ten).outlook_mut().clone();
+        for players in [3, 4] {
+            let mut rules = Rules::eight();
+            rules.players = players;
+            assert_eq!(*bot(&rules, true).outlook_mut(), old);
+            assert_ne!(*bot(&rules, false).outlook_mut(), old);
+        }
+    }
+
     #[test]
     fn settings_pick_the_threshold() {
         assert_eq!(Settings::parse("junk").threshold, 10);

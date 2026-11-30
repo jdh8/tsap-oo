@@ -181,6 +181,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   30,000 deals, seed base 1796044733, 20,021 part, win
   (`eight-3-base-web-eval`).
 
+- On the web four and three players at 8 胡 play by 8 胡's `Outlook` (four's,
+  h × 1.5) and four's tables learnt under it, on the whole 胡 and under a
+  底 of 1 (`ExpectBot::new`, `Eval::of`; the four wins above).  The hint's
+  points past the gate are now expected scores at 8 胡.  The desktop keeps
+  its play until its own runs are read, and any other 底 keeps 10 胡's.
+  The wasm takes two tables more, some 718 KB.  The runs of zero deals at
+  the other tables and the four replays are declared in `doc/variants.md`
+  and queued as `eight-wired` against `116311d`; not read yet.
+
 - `doc/opponents.md` plans reading the opponent at a table of two: an
   oracle for each channel before any inference is written.  `ORACLE=live`,
   `waits` or `danger` in `ab/` seats `ExpectBot` as it ships with one input

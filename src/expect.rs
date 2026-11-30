@@ -661,20 +661,32 @@ impl ExpectBot {
     /// A bot for `rules` gated at 10 cards, with [`Outlook::default`] at
     /// four players and 10 胡, and elsewhere with its h scaled by
     /// [`END_SCALE`] and its cards drawn evenly; two players play by
-    /// [`Outlook::new`], its h scaled by 1.3, which [`Eval::of`]'s tables
-    /// for them are learnt with
+    /// [`Outlook::new`], its h scaled by 1.3, and four and three at 8 胡,
+    /// on the whole 胡 or under a 底 of 1, by four's [`Outlook::new`] there,
+    /// which [`Eval::of`]'s tables for them are learnt with
     #[must_use]
     pub fn new(rules: &Rules) -> Self {
-        // ponytail: the four-player 10-胡 tables at four players' 8 胡 and
-        // at a table of three too.  `Outlook::new`'s measured insufficient
-        // data against them at four and, with tables of their own, at three
-        // (`doc/eval.md`, "Tables for two and three players").
-        let (mut outlook, scale) = match (rules.players, rules.threshold) {
-            (2, 8 | 10) => (Outlook::new(rules), 1.3),
+        // ponytail: the four-player 10-胡 tables at a table of three at 10
+        // 胡, where `Outlook::new`'s with tables of their own measured
+        // insufficient data against them (`doc/eval.md`, "Tables for two
+        // and three players"), and at four and three at 8 胡 under a 底
+        // but 1, where nothing else is measured.
+        let (mut outlook, scale) = match (rules.players, rules.threshold, rules.base) {
+            (2, 8 | 10, _) => (Outlook::new(rules), 1.3),
             // The ranks' rates are measured at four players and 10 胡
             // only, and with them the measured h calibrates unscaled
             // (`doc/generals.md`, batch 2b).
-            (Seat::COUNT, 10) => (Outlook::default(), 1.0),
+            (Seat::COUNT, 10, _) => (Outlook::default(), 1.0),
+            // Four's table at a table of three too: a win only together
+            // with `Eval::of`'s tables (`doc/variants.md`, "Tables for
+            // four and three players at 8 胡").
+            (3 | Seat::COUNT, 8, None | Some(1)) => {
+                let four = Rules {
+                    players: Seat::COUNT,
+                    ..*rules
+                };
+                (Outlook::new(&four), END_SCALE)
+            }
             _ => {
                 let even = Outlook {
                     drawn: vec![[1.0; 7]],
@@ -833,9 +845,8 @@ impl ExpectBot {
             // ponytail: a shallow graph pays its wins as its leaves are
             // paid.  Tables learnt on the whole 胡 have it clear the 底,
             // which is then read in the gate only; of `Eval::of`'s only
-            // those for a 底 of 1 at 10 胡, and two players' at 8, are
-            // learnt under one (`doc/variants.md`, "An `Eval` labelled under
-            // a 底").
+            // those for a 底 of 1 are learnt under one (`doc/variants.md`,
+            // "An `Eval` labelled under a 底").
             rules.base = None;
         }
         let graph = Graph::with(&mut self.kept, &rules, live, &roots, prune);
@@ -1313,13 +1324,18 @@ mod tests {
     }
 
     /// Two players play by their own table of that threshold, h × 1.3,
-    /// and every other table by the table of four, its cards drawn evenly:
-    /// the only ones whose own won their A/Bs
+    /// four and three at 8 胡 by four's there, h × 1.5, unless under a 底
+    /// but 1, and every other table by the table of four at 10 胡, its
+    /// cards drawn evenly: the only ones that won their A/Bs
     #[test]
-    fn only_two_play_by_their_own_outlook() {
+    fn a_table_plays_by_the_outlook_that_won() {
         let four = ExpectBot::new(&Rules::new()).outlook;
         assert_eq!(four, Outlook::default());
-        for rules in [Rules::new(), Rules::eight()] {
+        let two = Rules {
+            base: Some(2),
+            ..Rules::eight()
+        };
+        for rules in [Rules::new(), Rules::eight(), two] {
             for players in 2..=4 {
                 let mut rules = rules;
                 rules.players = players;
@@ -1330,6 +1346,10 @@ mod tests {
                     assert_eq!(outlook, own);
                 } else if (players, rules.threshold) == (4, 10) {
                     assert_eq!(outlook, four);
+                } else if (rules.threshold, rules.base) == (8, None) {
+                    let mut eight = Outlook::new(&Rules::eight());
+                    eight.end.iter_mut().for_each(|h| *h *= END_SCALE);
+                    assert_eq!(outlook, eight);
                 } else {
                     let mut plain = Outlook {
                         drawn: vec![[1.0; 7]],
@@ -1351,7 +1371,11 @@ mod tests {
             base: Some(1),
             ..Rules::new()
         };
-        for rules in [Rules::new(), Rules::eight(), base] {
+        let eight = Rules {
+            base: Some(1),
+            ..Rules::eight()
+        };
+        for rules in [Rules::new(), Rules::eight(), base, eight] {
             for players in 2..=4 {
                 let mut rules = rules;
                 rules.players = players;
