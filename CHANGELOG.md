@@ -836,6 +836,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A general's coin came out jagged, its hole off centre and its rim
+  uneven, most at a display scale of 125 to 175%: it was a box turned 45°
+  with a hard-edged gradient for the hole.  It is now the book's coin drawn
+  as a vector mask, its box snapped to whole pixels, on the web and the
+  desktop alike.  Its rim follows the book's, a little heavier than before.
 - The GitHub Pages site had no tab icon: the deploy staged `index.html`,
   `app.js`, `style.css` and `pkg/` but not `icon.svg`.
 - `expect_time` with a gate of 20 printed its first row and panicked on

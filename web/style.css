@@ -199,21 +199,20 @@ section.me { display: flex; flex-direction: column; align-items: center; gap: 0.
   content: "";
   position: absolute;
   /* near the end of the strip; on a short card, midway between the piece
-     and the end */
-  --coin: 0.5em;
-  --inset: min(0.3em, 25% - 0.25em - var(--coin) / 2);
-  left: 50%;
+     and the end.  Box snapped to whole pixels, even across so it centres
+     on one, or the coin smears over pixel edges. */
+  --coin: round(0.5em, 2px);
+  --inset: round(min(0.3em, 25% - 0.25em - var(--coin) / 2), 1px);
+  left: round(50% - var(--coin) / 2, 1px);
   width: var(--coin);
   height: var(--coin);
-  translate: -50% 0;
-  rotate: 45deg;
-  box-sizing: border-box;
-  /* the coin of the book's figures (../tsap-oo-book/fig.py): 14.5 across,
-     a rim of 1.5, and a square hole 6 from corner to corner, standing on
-     one */
-  border: calc(var(--coin) * 3 / 29) solid currentColor;
-  border-radius: 50%;
-  background: linear-gradient(currentColor, currentColor) center / 37% 37% no-repeat;
+  /* the coin of the book's figures (../tsap-oo-book/fig.py), drawn as a
+     vector: a box turned 45° with a hard-edged gradient for the hole came
+     out jagged */
+  --coin-svg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 16 16'><circle r='7' fill='none' stroke='black' stroke-width='2'/><path d='M0,-3l3,3-3,3-3-3z'/></svg>");
+  background: currentColor;
+  -webkit-mask: var(--coin-svg) center / contain no-repeat;
+  mask: var(--coin-svg) center / contain no-repeat;
   pointer-events: none;
 }
 .card[data-code$="K"]::before { top: var(--inset); }
@@ -221,7 +220,7 @@ section.me { display: flex; flex-direction: column; align-items: center; gap: 0.
 /* The cards you only read have less room past the piece: a smaller coin,
    nearer the end, leaves them the air a full strip has. */
 .card[data-code$="K"]:not(:is(.hand, .exposed, .offer) *)::before,
-.card[data-code$="K"]:not(:is(.hand, .exposed, .offer) *)::after { --coin: 0.4em; --inset: 0.2em; }
+.card[data-code$="K"]:not(:is(.hand, .exposed, .offer) *)::after { --coin: round(0.4em, 2px); --inset: round(0.2em, 1px); }
 .card.red { background: var(--red); }
 .card.yellow { background: var(--yellow); }
 .card.green { background: var(--green); }
