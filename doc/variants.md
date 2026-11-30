@@ -955,6 +955,19 @@ the control's 33.21%.  The standard error was put near 0.03; the run took
 and three players at 8 胡 are owed four's table in `Eval::of` for the web
 at least.
 
+Read 2026-12-01.  **`eight-3-base-web-eval` is a win: as the web's bot,
+three players at 8 胡 under a 底 of 1 play better by four's 8-胡 `Outlook`
+and four's tables learnt under the 底.**  Seed base 1796044733, control
+`a6fb4c3`.  Over 30,000 deals it parts on 20,021 (among them a mean of
++0.087, a standard deviation of 6.11 within a deal and 1.08 between),
++0.058 ± 0.011 points a deal, 95% CI [+0.036, +0.081]; its seat wins
+33.62% of the deals against the control's 33.12%.  The standard error was
+put at 0.012; the run took 1.7 hours, not 2.2.  The gain is above four's
++0.032 under the 底, though the two intervals overlap.  So
+`eight-3-base-desktop-eval` runs, and three players at 8 胡 under a 底 of
+1 are owed four's table in `Eval::of` for the web at least: all four web
+runs are wins.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

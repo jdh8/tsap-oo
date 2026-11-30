@@ -176,7 +176,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Three players at 8 胡 with four's `Outlook` and table of the whole 胡
   (`PLAYERS=3 FOUR=1`), as the web's bot against `a6fb4c3`: +0.131 ±
   0.029, 95% CI [+0.074, +0.189], 30,000 deals, seed base 1796032739,
-  21,407 part, win (`eight-3-web-eval`).
+  21,407 part, win (`eight-3-web-eval`).  The same under a 底 of 1 with
+  four's table learnt under it: +0.058 ± 0.011, 95% CI [+0.036, +0.081],
+  30,000 deals, seed base 1796044733, 20,021 part, win
+  (`eight-3-base-web-eval`).
 
 - `doc/opponents.md` plans reading the opponent at a table of two: an
   oracle for each channel before any inference is written.  `ORACLE=live`,
