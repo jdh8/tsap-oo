@@ -112,6 +112,10 @@ fn main() {
             .collect();
         micros.sort_unstable();
         let n = micros.len();
+        // A gate of 20 leaves no decision past it
+        if n == 0 {
+            continue;
+        }
         let ms = |q: f64| micros[((n as f64 * q) as usize).min(n - 1)] as f64 / 1e3;
         let mean = micros.iter().sum::<u128>() as f64 / n as f64 / 1e3;
         println!(

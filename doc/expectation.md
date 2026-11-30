@@ -30,7 +30,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The core: graph, sweep, tests, timing | No, and zero deals that part must be measured | All tests pass; 10 cards average within 50 ms | Done: 14 ms |
 | 2 | The table model's four constants, measured from self-play | No | The predicted win rate matches the actual (see "Calibration") | Done: high, explained by h |
 | 3 | `ExpectBot`, a 10-card gate, A/B | Candidate | Commit only on a win | Done: win, +0.076 |
-| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped |
+| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, declared |
 
 Batch 1's 50 ms was declared beforehand: the census takes 11 ms at 10 cards,
 and a core more than five times slower would mean the cost estimates below
@@ -341,6 +341,7 @@ with the deal count and the seed base fixed before the run.
 | C | The web page's hint and opponents | A, compiled to wasm | Yes | A is a win; timing in wasm | Not started |
 | D | The desktop's gate opened to 14 cards | A | Candidate | A is a win | Done: win, +0.132 |
 | D2 | 15 to 17 cards, with `Discards::Live` in the graph | A, `Prune` | Candidate | D is a win | Stopped: too slow, no need to measure whether it wins |
+| D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Declared; the deal count waits on its trial run |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Not started |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
@@ -527,6 +528,80 @@ no verdict.
 The code was not kept.  To reproduce it: when `ExpectBot::values` builds the
 graph, a hand past the gate uses
 `Prune { discards: Discards::Live, ..Prune::default() }` instead.
+
+### D3: the desktop's gate opened to 19 cards
+
+Declared 2026-12-01, before any deal of it is played.  Not queued yet.
+
+"What a bot keeps" made the exact graph several times cheaper, so the gate
+that D2 could not afford is asked again, this time with nothing pruned: the
+DP with 19 concealed cards or fewer, and the graph one claim deep with the
+tables at its leaves only at 20.
+
+Timing (2026-12-01, `expect_time 100 1000 19`, native, the binary of "What a
+bot keeps", single-threaded beside a queued A/B, so rough; in milliseconds).
+Past this gate the example plays as `HeuristicBot`, not by the graph:
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Max |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 820 | 143 | 8.52 | 737 | 1,807 | 3,531 |
+| 19 or fewer | 645 | 182 | 27.1 | 870 | 1,990 | 3,531 |
+| 14 | 79 | 28.0 | 14.0 | 126 | 185 | 185 |
+| 15 | 90 | 66.6 | 45.6 | 233 | 324 | 324 |
+| 16 | 28 | 140 | 76.0 | 503 | 945 | 945 |
+| 17 | 152 | 428 | 281 | 1,548 | 2,007 | 2,255 |
+| 18 | 61 | 524 | 370 | 1,308 | 3,531 | 3,531 |
+| 19 | 5 | 1,438 | 1,232 | 3,132 | 3,132 | 3,132 |
+
+The process peaked at 3.0 GB.  A gate of 20 is not a candidate: 10 rounds
+of `expect_time 10 1000 20` averaged 642 ms over all 88 decisions, took 12.6
+seconds at the slowest and peaked at 3.9 GB.
+
+No timing gate is set.  The mean inside the gate, 182 ms, is D's 186 ms of
+14 cards; the slowest move, 3.5 seconds, is 2.5 times D's 1.4 and half of
+the 6.5 that stopped D2.  Whether that is worth shipping is asked only if
+the run is a win.
+
+**The prize is small by the model's own count.**  The loss table of
+`eval.md` batch 3 has what the graph that ships gives up against the exact
+values: Σ N · R̂ over 15 to 19 cards, k = 2 to 17 and k = 1 at 18 and 19, is
+0.034 points a round, and ρ = 0.132 / 0.271 makes that **+0.017 points a
+deal**.  Batch 4 of `eval.md` came in at three quarters of its prediction.
+The labels behind that table prune the discards at 18 cards or more
+(`Loose`), which this candidate does not, so the 18 and 19 rows are not its
+exact values.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底.  Every other table keeps its
+  gate of 14 whatever this reads: each was measured with it.
+- **Candidate:** `EXPECT=new GATE_CARDS=19 SHALLOW=17`, the bot that ships
+  with its gate at 19.
+- **Control:** `BASELINE_EXPECT=new BASELINE_GATE=14 BASELINE_SHALLOW=17`,
+  the bot that ships, from the commit that carries this declaration.  The
+  other three seats are `HeuristicBot`.
+- **`RESHUFFLE=8`,** as D.  The seed base is the clock when the run starts.
+- **The deal count is fixed by a trial run, before the counted run starts.**
+  The trial is 400 deals at seed base 1, not counted, through the queue
+  like any run, under `/usr/bin/time -l`.  It reads the CPU seconds a deal,
+  the share of deals that part, the standard error and the peak memory.
+  The counted run then has the fewest deals, in whole tens of thousands,
+  that bring the standard error to 0.007 by the trial's, so that +0.017 is
+  2.4 standard errors.  That count is written here before the run is
+  queued.
+- **If that count is more than 72 hours of the machine, the run is not
+  queued,** and that is written here instead: the experiment cannot answer
+  at a cost worth paying.  For scale, D's 100,000 deals had a standard error
+  of 0.014 with 27% parting, which would put 0.007 at 400,000 deals.
+- **Memory.**  `ab/` runs one thread a core, and a graph at 18 or 19 cards
+  can hold gigabytes.  If the trial's peak is more than 12 GB of this
+  machine's 16, `ab/` first gets a cap on its threads, checked at zero
+  deals that part, and the trial is run again under it.
+
+How to read it: on a win, the timing above is weighed against the gain
+before `gate` in `web/src/lib.rs` goes to 19; on insufficient data or a
+loss the desktop stays at 14, and on a loss the deals that moved the most
+are traced first.
 
 ### E: the chance to win and the expected 胡
 
