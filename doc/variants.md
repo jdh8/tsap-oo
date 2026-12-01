@@ -1055,9 +1055,9 @@ parts on 10,952 (among them a mean of +0.032, a standard deviation of
 CI [−0.015, +0.050]; its seat wins 25.39% of the deals against the
 control's 25.16%.  The standard error was put at 0.016; the run took 0.8
 hours, not 6.7.  The web's gain under the 底 was +0.032; to clear 0, a
-gain of the +0.018 seen here would need some 70,000 deals at this spread.  So the desktop keeps
-its hold-back at four players and 8 胡 under a 底 of 1, playing as it
-does.
+gain of the +0.018 seen here would need some 70,000 deals at this
+spread.  So the desktop keeps its hold-back at four players and 8 胡
+under a 底 of 1, playing as it does.
 
 Read 2026-12-01.  **`eight-3-desktop-eval` is a win: as the desktop's
 bot, three players at 8 胡 play better by four's 8-胡 `Outlook` and four's
@@ -1077,9 +1077,10 @@ deviation of 6.18 within a deal and 1.16 between), +0.036 ± 0.019 points
 a deal, 95% CI [−0.000, +0.073]; its seat wins 33.72% of the deals
 against the control's 33.35%.  The standard error was put at 0.018; the
 run took 0.45 hours, not 3.9.  The CI touches 0 from above, and the
-web's gain was +0.058; still, a CI that straddles 0 is no win.  So the desktop keeps its hold-back at three players and 8
-胡 under a 底 of 1.  Of the four desktop runs two win, both on the whole
-胡, and both under the 底 are insufficient data.
+web's gain was +0.058; still, a CI that straddles 0 is no win.  So the
+desktop keeps its hold-back at three players and 8 胡 under a 底 of 1.
+Of the four desktop runs two win, both on the whole 胡, and both under
+the 底 are insufficient data.
 
 ## What tables of two and three lack
 

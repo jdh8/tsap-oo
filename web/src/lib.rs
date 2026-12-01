@@ -28,13 +28,14 @@ const HUMAN: Seat = Seat::ALL[0];
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let (gate, deep) = if search { (14, 17) } else { (10, 0) };
     let bot = ExpectBot::new(rules).gated(gate);
-    // ponytail: four and three at 8 胡 play by 8 胡's `Outlook` and tables
-    // on the web only, where they won.  The desktop's runs are not read
-    // yet (`doc/variants.md`, "Tables for four and three players at 8 胡"),
-    // so it keeps the play they are measured against: 10 胡's `Outlook`,
-    // its cards drawn evenly, and 10 胡's tables.  Drop this for a table
-    // once its desktop run wins.
-    if search && rules.threshold == 8 && rules.players > 2 {
+    // ponytail: under a 底, four and three at 8 胡 play by 8 胡's `Outlook`
+    // and tables on the web only.  The desktop's runs on the whole 胡 won,
+    // those under a 底 of 1 were insufficient data (`doc/variants.md`,
+    // "Tables for four and three players at 8 胡"), so under a 底 it keeps
+    // the play they were measured against: 10 胡's `Outlook`, its cards
+    // drawn evenly, and 10 胡's tables.  Drop this once a desktop run under
+    // the 底 wins.
+    if search && rules.threshold == 8 && rules.players > 2 && rules.base.is_some() {
         let mut ten = Outlook {
             drawn: vec![[1.0; 7]],
             discarded: vec![[1.0; 7]],
@@ -713,23 +714,26 @@ mod tests {
     use super::*;
     use tsap_oo::Step;
 
-    /// The settings JSON picks the table; junk and absent fields default.
-    /// At four and three at 8 胡 the desktop keeps the outlook every table
-    /// but four's at 10 胡 had, a table of three's at 10 胡 still, and the
-    /// web has 8 胡's
+    /// At four and three at 8 胡 under a 底 the desktop keeps the outlook
+    /// every table but four's at 10 胡 had, a table of three's at 10 胡
+    /// still, and the web has 8 胡's; on the whole 胡 both have 8 胡's
     #[test]
-    fn the_desktop_waits_for_its_verdict_at_eight() {
+    fn the_desktop_waits_for_its_verdict_under_a_base_at_eight() {
         let mut ten = Rules::new();
         ten.players = 3;
         let old = ExpectBot::new(&ten).outlook_mut().clone();
         for players in [3, 4] {
             let mut rules = Rules::eight();
             rules.players = players;
+            assert_ne!(*bot(&rules, true).outlook_mut(), old);
+            assert_ne!(*bot(&rules, false).outlook_mut(), old);
+            rules.base = Some(1);
             assert_eq!(*bot(&rules, true).outlook_mut(), old);
             assert_ne!(*bot(&rules, false).outlook_mut(), old);
         }
     }
 
+    /// The settings JSON picks the table; junk and absent fields default.
     #[test]
     fn settings_pick_the_threshold() {
         assert_eq!(Settings::parse("junk").threshold, 10);

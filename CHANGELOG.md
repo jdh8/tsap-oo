@@ -193,8 +193,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the web four and three players at 8 胡 play by 8 胡's `Outlook` (four's,
   h × 1.5) and four's tables learnt under it, on the whole 胡 and under a
   底 of 1 (`ExpectBot::new`, `Eval::of`; the four wins above).  The hint's
-  points past the gate are now expected scores at 8 胡.  The desktop keeps
-  its play until its own runs are read, and any other 底 keeps 10 胡's.
+  points past the gate are now expected scores at 8 胡.  The desktop app
+  plays the same on the whole 胡, where its own runs won too; under a 底
+  it keeps its play, its runs there being insufficient data.  Any other 底
+  keeps 10 胡's.
   The wasm takes two tables more, some 718 KB.  The runs of zero deals at
   the other tables and the four replays are declared in `doc/variants.md`
   and run as `eight-wired` against `116311d`: zero deals part in each of
