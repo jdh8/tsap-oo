@@ -344,7 +344,7 @@ with the deal count and the seed base fixed before the run.
 | D2 | 15 to 17 cards, with `Discards::Live` in the graph | A, `Prune` | Candidate | D is a win | Stopped: too slow, no need to measure whether it wins |
 | D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Not run: the trial put 290,000 deals at 80 hours, over the 72 declared |
 | D4 | The web's gate opened to 15 cards | A, "What a bot keeps", in wasm | Candidate | C's timing in wasm | Done: win, +0.141 |
-| D5 | The web's gate opened to 16 cards | A, the shared groups, in wasm | Candidate | D4 is a win | Done: win, +0.018; not shipped, the web stays at 15; gates of 16 or more are the desktop's |
+| D5 | The web's gate opened to 16 cards | A, the shared groups, in wasm | Candidate | D4 is a win | Done: win, +0.018; not shipped, every client stays at 15 |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Not started |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
@@ -904,6 +904,29 @@ deep to 17 cards), since D5 measured the web's bot.  The rule that the desktop
 must not gate below the web still holds, and a desktop gate of 16 or more
 satisfies it.  The desktop's timing at a gate of 16 (`desktop-time-16`) is
 still queued and will be read below when it finishes.
+
+Read 2026-12-02: pueue task `desktop-time-16` (`expect_time 300 1000 16 17` at
+`a454347`, native release, alone in the queue, `nice -n19`, 36 s) timed the
+desktop's bot with its gate at 16 (the DP at 16 cards or fewer, past it the
+graph, two claims deep to 17 cards) among three `HeuristicBot`s.  Over every
+decision (2,444): mean 12.2 ms, slowest 833 ms.  At the gate of 15 as it ships
+the same figures are 9.01 ms and 222 ms (`dedup-time` at `bb73339`).  Inside
+the gate (1,325 decisions): mean 19.8 ms, p99 195 ms.  The 16-card row: 112
+decisions, mean 78.6 ms, p99 464 ms, slowest 833 ms.  The 15-card row of the
+same run: mean 40.2 ms, slowest 219 ms.  So a decision at 16 cards costs about
+twice one at 15 on average, and the desktop's slowest move would rise from
+0.22 s to 0.83 s, 3.75 times.
+
+Decided 2026-12-02 on the maintainer's call: **every client stays at a gate of
+15, both the web and the desktop, and no experiment with a gate of 16 cards or
+more is declared for either client.**  This replaces the paragraph above that
+left such gates to the desktop.  The reasons: the step from 15 to 16 about
+doubles the cost, which is not tolerable, and it buys less than the step from
+14 to 15 did.  On the second point, the loss table in the prize sections of D4
+and D5 above gives N · R̂ of 0.0101 points a round at 16 cards against 0.0170
+at 15; D5's measured +0.018 points a deal is the web's bot, and the desktop's
+bot at 16 was never run through an A/B.  Unchanged: the other web tables stay
+at a gate of 10, each its own run.
 
 ### J: the next deal
 

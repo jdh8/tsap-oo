@@ -18,8 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.028], a win.  As wasm under node (`expect_time 300 1000 16 0`) a decision
   takes 15.4 ms on average and 0.78 s at the slowest.  The web stays at 15
   on the maintainer's call, since the page is also the mobile client and
-  the hint blocks its main thread; gates of 16 cards or more are tried on
-  the desktop from here on.
+  the hint blocks its main thread; the desktop stays at 15 as well, where a
+  gate of 16 was timed natively at 12.2 ms a decision on average and 0.83 s at
+  the slowest (`expect_time 300 1000 16 17`), against 9.01 ms and 0.22 s at
+  15.
 - `ExpectBot::dealing` (off by default) makes the bot's DP, inside its gate,
   pay what the next deal is worth: a win pays `NEXT_DEAL` of the dealer more,
   another seat's win `NEXT_DEAL_LOST` of the seat's place, and an exhausted
