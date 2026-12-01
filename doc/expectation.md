@@ -348,6 +348,7 @@ with the deal count and the seed base fixed before the run.
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
 | H | Monte Carlo's playouts and leaves | The points of a choice | Candidate | A is a win | Not started |
 | I | Labels for long hands, to train an eval past the gate | The values of nodes | No | D is a win | Design: [`eval.md`](eval.md) |
+| J | The next deal: a win, a loss and an exhausted pile pay g of the place they leave | A, `research/dealer.md` | Candidate | D4 is a win | Declared |
 
 ### A: `ExpectBot` against `HeuristicBot`
 
@@ -779,6 +780,74 @@ past it, slowest 31 ms.  At its present gate of 14, the desktop took 7.06 ms
 on average and 0.26 s at the slowest (`expect_time 300 1000 14 17`, after
 "What a bot keeps").  A gate of 15 would thus raise its slowest move from
 0.26 s to 0.34 s.  It waits on the web's decision, since it follows the web.
+
+### J: the next deal
+
+Declared 2026-12-01, before any deal of it is played.
+
+The winner of a round deals the next, and an exhausted pile or a 相公
+leaves the dealer where it is (`Game::settle`).  `research/dealer.md`
+measured what that is worth: a seat's place after the dealer is a Markov
+chain, and from four `HeuristicBot`s over 400,000 rounds (`probe-dealer`,
+seed 1807000000) its differential value g by place (0 = the dealer) and
+L, the mean of g over the other seats' wins weighted by how often each
+place wins, are:
+
+| Place j | g(j) | L(j) |
+| ---: | ---: | ---: |
+| 0 | +3.423 | −1.218 |
+| 1 | +0.316 | −0.960 |
+| 2 | −1.493 | −1.104 |
+| 3 | −2.246 | −1.281 |
+
+The desktop's bots gave the same within error.
+
+**The change.**  The DP now scores a round alone: a win pays the 胡 times
+the seats that pay, another seat's win `Outlook::loss`, a 相公 the foul,
+an exhausted pile 0.  At the seat's place j in this round, it instead
+pays a win g(0) more, another seat's win L(j) more, an exhausted pile
+g(j) in place of 0 and a 相公 g(j) more.  Inside the gate only: past it
+the shallow graph's leaves are read from `Eval` tables learnt without g,
+so the shallow graph is left alone.  The four g and four L are constants
+written into the code, measured at this table only.
+
+**The A/B's score.**  `ab/` scores each deal through a fresh
+`Game::settle` and sees no next deal, so a bot that gives up points this
+round for the deal would read as a loss by construction.  Under the
+declared score, each arm's seat 1 is scored the deal's points plus g of
+its place in the next deal minus g of its place in this one (the same in
+both arms, so it changes no difference).  The plain score is printed
+beside it for the same deals; the verdict is on the score with g.
+Changing the A/B's score was the maintainer's call, made 2026-12-01.
+
+**The prize.**  No prediction.  The loss table of `eval.md` has no column
+for g, and g is under a tenth of what a win pays (about 36 points at
+12 胡 from three seats); the trial's mean is not a prediction either.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花, the table g was
+  measured at.  No other table until a win here and its own g.
+- **Candidate:** the web's bot as it ships at this table
+  (`EXPECT=new GATE_CARDS=15 SHALLOW=0`), paying g inside its gate.
+- **Control:** the same bot from `main` HEAD when the run is queued,
+  which pays no g
+  (`BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=0`).  The other
+  three seats are `HeuristicBot`.
+- **Score:** the deal plus g of the next place, as above, in both arms.
+- **`RESHUFFLE=8`.**  The seed base is the clock when the run starts.
+- **The deal count is fixed by a trial:** 400 deals at seed base 1, not
+  counted, through the queue.  The counted run has the fewest deals, in
+  whole tens of thousands, that bring the standard error to 0.010 by the
+  trial's; that count is written here before the run is queued.
+- **If that count is more than 72 hours of the machine, the run is not
+  queued,** and that is written here instead.
+
+How to read it: on a win, `ExpectBot` pays g at this table on the web and
+the desktop, and whether the page needs a "last game" setting, which
+would set g to 0 for a round with none after it, is asked then; on
+insufficient data or a loss the bots stay as they are, and on a loss the
+deals that moved the most are traced first.
 
 ### E: the chance to win and the expected 胡
 
