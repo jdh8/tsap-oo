@@ -738,9 +738,33 @@ D4's result (`web-gate-15`, control `425cec5`, seed base 1796124988,
 and 4.47 between deals), and seat 1 wins 25.65% against the control's
 25.30%; candidate minus control is **+0.141 ± 0.010 points a deal, 95% CI
 [+0.121, +0.161], a win**, six times the +0.023 predicted and 3.5 times
-the +0.040 the loss table gives.  The web's gate goes to 15 for four
-players at 10 胡 once the shallow graph's slowest move in wasm is timed
-again; the other tables stay at 10 until each is declared and run.
+the +0.040 the loss table gives.  The other tables stay at 10 until each
+is declared and run.
+
+Read 2026-12-01 (`web-time-15`, `expect_time 300 1000 15 0` at `e52f2e0`
+for `wasm32-wasip1` under node, pueue alone, `nice -n19`, 39 seconds): the
+web's bot at a gate of 15, timed in wasm as D4's "How to read it" requires
+before the gate ships, plays the exact DP at 15 cards or fewer and the graph
+one claim deep past it, among three `HeuristicBot`s (times below in
+milliseconds).  The declaration put a gate of 15 at 754 ms at the slowest,
+"under the 1.1 seconds the shallow graph already takes on the web at 20
+cards", timed before "What a bot keeps".  Re-timed, the shallow graph's
+slowest move is 20 ms, not 1.1 s (the web at its gate of 10 had a slowest
+move of 21 ms after "What a bot keeps": `expect_time 2000 1000 10 0`).  The
+premise that 15 "leaves the web's slowest move where it is" no longer holds:
+the slowest move rises from about 21 ms to 531 ms, and the mean over every
+decision from 0.73 ms (the gate of 10) to 14.1 ms.  **The gate of 15 won,
++0.141, but raises the web's slowest move from about 0.02 s to 0.53 s; D4's
+declaration did not say what to do then, so whether the web ships it is left
+to the maintainer.**  Nothing changes in `web/src/lib.rs` until then.
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Max |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 15 or fewer | 1,227 | 26.6 | 6.73 | 111 | 243 | 531 |
+| 14 | 287 | 43.6 | 28.1 | 150 | 196 | 459 |
+| 15 | 224 | 73.1 | 48.2 | 240 | 417 | 531 |
+| over 15 | 1,186 | 1.12 | 0.93 | 2.50 | 4.54 | 20.1 |
+| 20 | 450 | 1.65 | 1.41 | 3.42 | 5.49 | 20.1 |
 
 ### E: the chance to win and the expected 胡
 
