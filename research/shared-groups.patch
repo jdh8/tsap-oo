@@ -1,0 +1,195 @@
+diff --git a/examples/nodes.rs b/examples/nodes.rs
+index 2354f09..816b637 100644
+--- a/examples/nodes.rs
++++ b/examples/nodes.rs
+@@ -17,6 +17,7 @@
+ use rand::SeedableRng as _;
+ use rand::rngs::SmallRng;
+ use std::time::Instant;
++use tsap_oo::expect::Kept;
+ use tsap_oo::susik::Hand;
+ use tsap_oo::{
+     Discards, Game, Graph, HeuristicBot, Outlook, Payoff, Phase, Prune, Rules, Seat, Step,
+@@ -40,6 +41,11 @@ struct Row {
+     nodes: u64,
+     edges: u64,
+     leaves: u64,
++    /// Claims, each a list of the nodes its discards lead to
++    groups: u64,
++    /// The groups that differ, and their children
++    distinct: u64,
++    shared: u64,
+     most_nodes: u64,
+     build: f64,
+     sweep: f64,
+@@ -59,6 +65,9 @@ impl Row {
+         self.nodes += other.nodes;
+         self.edges += other.edges;
+         self.leaves += other.leaves;
++        self.groups += other.groups;
++        self.distinct += other.distinct;
++        self.shared += other.shared;
+         self.most_nodes = self.most_nodes.max(other.most_nodes);
+         self.build += other.build;
+         self.sweep += other.sweep;
+@@ -71,12 +80,15 @@ impl Row {
+     fn print(&self, label: &str, compare: bool) {
+         let per = |n: f64| n / self.decisions as f64;
+         print!(
+-            "{label:>5}  {:6}  {:5.1}  {:8.1}  {:9.1}  {:9.1}  {:9}  {:8.2}  {:8.2}",
++            "{label:>5}  {:6}  {:5.1}  {:8.1}  {:9.1}  {:9.1}  {:9.1}  {:9.1}  {:9.1}  {:9}  {:8.2}  {:8.2}",
+             self.decisions,
+             per(self.roots as f64),
+             per(self.nodes as f64),
+             per(self.edges as f64),
+             per(self.leaves as f64),
++            per(self.groups as f64),
++            per(self.distinct as f64),
++            per(self.shared as f64),
+             self.most_nodes,
+             per(self.build) * 1e3,
+             per(self.sweep) * 1e3,
+@@ -116,6 +128,8 @@ fn main() {
+     let outlook = Outlook::default();
+     let mut game = Game::new(rules, Seat::ALL[0]);
+     let mut rng = SmallRng::seed_from_u64(seed);
++    // What a bot keeps from graph to graph, as `ExpectBot` builds them
++    let mut kept = Kept::new(&rules);
+     // By cards in hand after the discard
+     let mut by_size: Vec<Row> = (0..21).map(|_| Row::default()).collect();
+ 
+@@ -148,7 +162,7 @@ fn main() {
+                     let draws = view.pile_len() - rules.dead();
+ 
+                     let start = Instant::now();
+-                    let graph = Graph::new(&rules, live, &roots, prune);
++                    let graph = Graph::with(&mut kept, &rules, live, &roots, prune);
+                     let built = start.elapsed().as_secs_f64();
+                     let zeros = vec![vec![0.0]; graph.leaves().len()];
+                     let values = graph.values_with(&outlook, draws, Payoff::Points, &zeros);
+@@ -158,6 +172,10 @@ fn main() {
+                     row.nodes += graph.len() as u64 - 1;
+                     row.edges += graph.edges() as u64;
+                     row.leaves += graph.leaves().len() as u64;
++                    let (groups, distinct, shared) = graph.sharing();
++                    row.groups += groups as u64;
++                    row.distinct += distinct as u64;
++                    row.shared += shared as u64;
+                     row.most_nodes = row.most_nodes.max(graph.len() as u64 - 1);
+                     row.build += built;
+                     row.sweep += start.elapsed().as_secs_f64() - built;
+@@ -185,7 +203,9 @@ fn main() {
+     println!(
+         "{rounds} rounds, seed {seed}, {discards:?} discards, depth {depth:?}: a graph from every discard of a decision"
+     );
+-    print!("\ncards  points  roots  nodes/pt   edges/pt  leaves/pt  max nodes  build ms  sweep ms");
++    print!(
++        "\ncards  points  roots  nodes/pt   edges/pt  leaves/pt  groups/pt  distinct  their edges  max nodes  build ms  sweep ms"
++    );
+     if compare {
+         print!("  changed  regret  max reg  bias");
+     }
+diff --git a/src/expect.rs b/src/expect.rs
+index cbaf730..244384a 100644
+--- a/src/expect.rs
++++ b/src/expect.rs
+@@ -354,9 +354,20 @@ pub struct Graph {
+     /// Each group's children end here in `children`
+     groups: Vec<u32>,
+     children: Vec<u32>,
++    /// Probe: the groups that differ in what is left after the claim, the
++    /// exposed 胡 or the discards tried, and the children of those
++    distinct: (usize, usize),
+ }
+ 
+ impl Graph {
++    /// Probe: how many groups, how many of them differ, and the children
++    /// of those that differ; [`edges`](Self::edges) is the children of all
++    #[doc(hidden)]
++    #[must_use]
++    pub fn sharing(&self) -> (usize, usize, usize) {
++        (self.groups.len(), self.distinct.0, self.distinct.1)
++    }
++
+     /// Every state reachable from `roots`, each a settled concealed hand
+     /// and its exposed 胡, while `live` cards are yet to be seen
+     ///
+@@ -369,7 +380,8 @@ impl Graph {
+ 
+     /// [`Graph::new`] with what earlier graphs under `rules`' melds worked
+     /// out
+-    fn with(
++    #[doc(hidden)]
++    pub fn with(
+         kept: &mut Kept,
+         rules: &Rules,
+         live: Hand,
+@@ -383,6 +395,7 @@ impl Graph {
+             prune,
+             layouts: [1, 16].map(|cost| Solver::new(rules.concealed, Some(cost)).locked()),
+             index: Memo::default(),
++            seen: Memo::default(),
+             depth: 0,
+             graph: Self {
+                 rules: *rules,
+@@ -400,6 +413,7 @@ impl Graph {
+                 entries: Vec::new(),
+                 groups: Vec::new(),
+                 children: Vec::new(),
++                distinct: (0, 0),
+             },
+         };
+         build.graph.roots = roots
+@@ -994,8 +1008,9 @@ struct Moves {
+ /// What a graph works out that holds for any other under the same melds:
+ /// an [`ExpectBot`] keeps it from one decision, and one round, to the next,
+ /// since the hands of one graph are mostly those of the last
++#[doc(hidden)]
+ #[derive(Debug, Clone)]
+-struct Kept {
++pub struct Kept {
+     reach: Reach,
+     exposed: Values,
+     /// Exact partitions, for the win
+@@ -1005,7 +1020,9 @@ struct Kept {
+ }
+ 
+ impl Kept {
+-    fn new(rules: &Rules) -> Self {
++    #[doc(hidden)]
++    #[must_use]
++    pub fn new(rules: &Rules) -> Self {
+         Self {
+             reach: Reach::new(rules),
+             exposed: rules.exposed,
+@@ -1072,6 +1089,8 @@ struct Build<'a> {
+     /// `HeuristicBot`'s two layouts, for [`Discards`]
+     layouts: [Solver; 2],
+     index: Memo<(Hand, u32), u32>,
++    /// Probe: the groups met, by what is left, the 胡 and the discards
++    seen: Memo<(Hand, u32, Hand), ()>,
+     /// The depth of the nodes being added
+     depth: u32,
+     graph: Graph,
+@@ -1109,7 +1128,9 @@ impl Build<'_> {
+         let rest = Hand::from_bits_retain(hand.to_bits() - taken.to_bits());
+         let start = self.graph.children.len();
+         // The distinct discards in card order, read off the counts' bits
+-        let mut discards = self.discards(rest, card).to_bits();
++        let tried = self.discards(rest, card);
++        let new = self.seen.insert((rest, base, tried), ()).is_none();
++        let mut discards = tried.to_bits();
+         while discards != 0 {
+             let index = discards.trailing_zeros() / 4;
+             discards &= !(0xF << (4 * index));
+@@ -1118,6 +1139,10 @@ impl Build<'_> {
+             self.graph.children.push(child);
+         }
+         let added = self.graph.children.len() > start;
++        if added && new {
++            self.graph.distinct.0 += 1;
++            self.graph.distinct.1 += self.graph.children.len() - start;
++        }
+         if added {
+             self.graph.groups.push(self.graph.children.len() as u32);
+         }

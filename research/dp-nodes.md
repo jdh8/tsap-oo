@@ -242,6 +242,66 @@ unpruned value less its pruned value (`nodes 200 2 13 p`):
 - At 6 cards or fewer not one decision changes: there the prunings find
   almost nothing to prune.
 
+### Groups that repeat
+
+A group is one claim from a node: the card taken into a meld, then one
+child for each discard tried after (`Build::group`).  Its children depend
+only on what is left after the claim, the exposed 胡 and the discards
+tried, so two groups that match on those three have the same children.
+`Graph::sweep` takes each group's maximum over its children once a step,
+for every group.
+
+Measured 2026-12-01 (base `425cec5`) with the unmerged probe
+`research/shared-groups.patch`, which counts the groups that differ while
+`Graph` is built.  `Graph::sharing` returns groups, distinct groups and
+the children (edges) of the distinct groups; "Edges" is the children of
+all groups.  The graph is built as `ExpectBot` builds it (`Graph::with`,
+one `Kept` carried from decision to decision) on `nodes 100 1807200000 20`
+(100 rounds of `HeuristicBot` self-play, seed 1807200000, 1,444 decisions
+with 20 cards or fewer after the discard, no discards pruned, swept by the
+measured `Outlook::default()`).  Run alone as Pueue task `probe-groups`,
+`nice -n19`: 17 minutes, peak memory footprint 9.7 GB (resident 7.1 GB).
+Build ms includes the probe's own counting memo; sweep ms does not.  Per
+decision, by cards after the discard:
+
+| Cards | Decisions | Groups | Distinct | ratio | Edges | Their edges | ratio | Build ms | Sweep ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 100 | 17,215,099 | 3,386,927 | 5.08 | 116,809,512 | 22,951,986 | 5.09 | 2,534 | 4,073 |
+| 19 | 20 | 8,274,170 | 1,513,634 | 5.47 | 52,970,383 | 9,716,283 | 5.45 | 1,168 | 1,610 |
+| 18 | 107 | 3,595,396 | 716,034 | 5.02 | 22,014,760 | 4,407,197 | 5.00 | 440 | 709 |
+| 17 | 268 | 1,838,214 | 363,035 | 5.06 | 10,572,035 | 2,099,577 | 5.04 | 207 | 350 |
+| 16 | 74 | 879,358 | 169,611 | 5.18 | 4,726,369 | 921,884 | 5.13 | 97.3 | 138.6 |
+| 15 | 126 | 361,302 | 74,817 | 4.83 | 1,836,173 | 382,941 | 4.79 | 36.0 | 55.2 |
+| 14 | 190 | 202,799 | 42,071 | 4.82 | 955,220 | 200,398 | 4.77 | 19.7 | 28.4 |
+| 13 | 79 | 73,723 | 15,095 | 4.88 | 309,402 | 64,405 | 4.80 | 7.3 | 8.3 |
+| 12 | 115 | 32,636 | 7,251 | 4.50 | 126,649 | 28,673 | 4.42 | 3.4 | 3.4 |
+| 11 | 124 | 17,713 | 4,075 | 4.35 | 64,265 | 15,119 | 4.25 | 1.7 | 1.8 |
+| 10 | 62 | 7,375 | 1,733 | 4.25 | 23,318 | 5,589 | 4.17 | 0.7 | 0.6 |
+
+- **Only about one group in five is new.**  At 14 to 20 cards, groups
+  repeat 4.8 to 5.5 to 1, growing from about 4 at 10 cards.  Edges share
+  in the same ratio.
+- **The sweep now costs more than the build.**  It takes 58% to 63% of a
+  decision's time from 14 cards up (at 20 cards 4.1 s against 2.5 s).  In
+  batch 1 above the sweep was 6% to 9% of the build; "What a bot keeps"
+  (the `Kept` carried across decisions) has since made the build several
+  times cheaper.
+- **The next speed-up is in the sweep, not the build.**  Give each group
+  the index of its first copy in `Build::group`, store the children of
+  distinct groups only, and take each distinct group's maximum once a step
+  in `Graph::sweep`.  The values stay bit-identical (a maximum over the
+  same children), so it owes zero deals that part in the A/B, not a win.
+  If the sweep's time follows its edges, it falls to about a fifth, and a
+  decision at 20 cards from 6.6 s to near 3.4 s; the children array
+  shrinks by the same factor.  A prediction, not measured.
+
+Reproduce:
+
+```sh
+git apply research/shared-groups.patch
+cargo run --release --example nodes -- 100 1807200000 20
+```
+
 ## Why the estimate was wrong
 
 Route 3 pictured the "reachable sub-hands" as a few thousand, but each step
