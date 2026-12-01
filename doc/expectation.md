@@ -845,6 +845,16 @@ on the same call, its slowest move timed first.  On insufficient data or a
 loss the web stays at 15; on a loss the deals that moved the most are traced
 first.
 
+Trial read 2026-12-02: **the counted run is 140,000 deals.**  The trial
+(`web-gate-16-trial`, control `88f09fa`, seed base 1, pueue alone with
+every core, `nice -n19`) played its 400 deals in about 29 seconds, 0.07 a
+deal.  It parted on 22, 5.5% (among them a mean of −1.051, a standard
+deviation of 18.50 within a deal and 8.89 between deals), for −0.058 ±
+0.127 points a deal.  A standard error of 0.007 by that takes
+400 × (0.127 / 0.007)² ≈ 131,700 deals, so 140,000, some 3 hours of the
+machine, under the 72 declared.  Twenty-two deals make that standard error
+a rough one; the count stands as declared.
+
 ### J: the next deal
 
 Declared 2026-12-01, before any deal of it is played.
