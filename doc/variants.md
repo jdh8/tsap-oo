@@ -1048,6 +1048,17 @@ hours, not 7.5, after the speed-up of `c5329e6`.  The gain is under a
 third of the web's +0.293.  So the desktop drops its hold-back at four
 players and 8 胡 on the whole 胡.
 
+Read 2026-12-01.  **`eight-base-desktop-eval` straddles 0: insufficient
+data.**  Seed base 1796091431, control `c5329e6`.  Over 20,000 deals it
+parts on 10,952 (among them a mean of +0.032, a standard deviation of
+7.72 within a deal and 1.58 between), +0.018 ± 0.017 points a deal, 95%
+CI [−0.015, +0.050]; its seat wins 25.39% of the deals against the
+control's 25.16%.  The standard error was put at 0.016; the run took 0.8
+hours, not 6.7.  The web's gain under the 底 was +0.032; to clear 0, a
+gain of the +0.018 seen here would need some 70,000 deals at this spread.  So the desktop keeps
+its hold-back at four players and 8 胡 under a 底 of 1, playing as it
+does.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

@@ -182,7 +182,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`eight-3-base-web-eval`).  As the desktop's bot (`GATE_CARDS=14
   SHALLOW=17`) against `c5329e6`, four players on the whole 胡: +0.085 ±
   0.033, 95% CI [+0.021, +0.149], 30,000 deals, seed base 1796086819,
-  17,446 part, win (`eight-desktop-eval`).
+  17,446 part, win (`eight-desktop-eval`).  Under a 底 of 1: +0.018 ±
+  0.017, [−0.015, +0.050], 20,000 deals, seed base 1796091431, 10,952
+  part, insufficient data (`eight-base-desktop-eval`).
 
 - On the web four and three players at 8 胡 play by 8 胡's `Outlook` (four's,
   h × 1.5) and four's tables learnt under it, on the whole 胡 and under a
