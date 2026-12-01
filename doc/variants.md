@@ -1059,6 +1059,17 @@ gain of the +0.018 seen here would need some 70,000 deals at this spread.  So th
 its hold-back at four players and 8 胡 under a 底 of 1, playing as it
 does.
 
+Read 2026-12-01.  **`eight-3-desktop-eval` is a win: as the desktop's
+bot, three players at 8 胡 play better by four's 8-胡 `Outlook` and four's
+tables learnt under it.**  Seed base 1796094395, control `c5329e6`.  Over
+15,000 deals it parts on 9,244 (among them a mean of +0.250, a standard
+deviation of 15.04 within a deal and 2.62 between), +0.154 ± 0.038 points
+a deal, 95% CI [+0.079, +0.228]; its seat wins 34.40% of the deals
+against the control's 33.60%.  The standard error was put near 0.04; the
+run took 0.7 hours, not 3.6.  Unlike four players, three gain on the
+desktop as much as on the web (+0.131).  So the desktop drops its
+hold-back at three players and 8 胡 on the whole 胡.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can
