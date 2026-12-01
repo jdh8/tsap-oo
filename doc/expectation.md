@@ -30,7 +30,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The core: graph, sweep, tests, timing | No, and zero deals that part must be measured | All tests pass; 10 cards average within 50 ms | Done: 14 ms |
 | 2 | The table model's four constants, measured from self-play | No | The predicted win rate matches the actual (see "Calibration") | Done: high, explained by h |
 | 3 | `ExpectBot`, a 10-card gate, A/B | Candidate | Commit only on a win | Done: win, +0.076 |
-| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours; D4, the web opened to 15 cards at four and 10 胡, win, +0.141 |
+| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours; D4, the web opened to 15 cards at four and 10 胡, win, +0.141; D5, the web opened to 16 cards, declared |
 
 Batch 1's 50 ms was declared beforehand: the census takes 11 ms at 10 cards,
 and a core more than five times slower would mean the cost estimates below
@@ -343,6 +343,7 @@ with the deal count and the seed base fixed before the run.
 | D2 | 15 to 17 cards, with `Discards::Live` in the graph | A, `Prune` | Candidate | D is a win | Stopped: too slow, no need to measure whether it wins |
 | D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Not run: the trial put 290,000 deals at 80 hours, over the 72 declared |
 | D4 | The web's gate opened to 15 cards | A, "What a bot keeps", in wasm | Candidate | C's timing in wasm | Done: win, +0.141 |
+| D5 | The web's gate opened to 16 cards | A, the shared groups, in wasm | Candidate | D4 is a win | Declared |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Not started |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
@@ -784,6 +785,65 @@ on average and 0.26 s at the slowest (`expect_time 300 1000 14 17`, after
 Shipped 2026-12-01 on the maintainer's call, the slower move accepted: the
 web at 15 at this table only, and the desktop from 14 to 15 at every table.
 The other web tables stay at 10, each its own run.
+
+### D5: the web's gate opened to 16 cards
+
+Declared 2026-12-02, before any deal of it is played.
+
+D4 opened the web's gate from 10 to 15 cards at four players at 10 胡 and
+won +0.141 ± 0.010 points a deal, 3.5 times the +0.040 the loss table gave.
+So the loss table is pessimistic about what the exact DP takes back from the
+graph one claim deep, and the next card count is asked.  Since then repeated
+claim groups are shared in the graph (`bb73339`), which made the desktop's
+slowest native move at a gate of 15 fall from 338 ms to 222 ms; it has not
+been timed in wasm.  One card wider is 16, not 17: in C's wasm timing of
+2026-12-01 (before the sharing) the slowest move at 17 cards was 6.75 seconds,
+against 1.34 seconds at 16 and 0.75 at 15.
+
+**The prize.**  By the loss table of `eval.md` batch 3, at 16 cards the
+graph one claim deep gives up R̂ points a decision over N decisions a round:
+
+| Cards | N | R̂ (D = 16, k = 1) | N · R̂ |
+| ---: | ---: | ---: | ---: |
+| 16 | 0.420 | 0.024 | 0.0101 |
+
+ρ = 0.132 / 0.271 makes that **+0.005 points a deal**.  D4 came in at 3.5
+times its loss-table figure, which would make it +0.017.  Decisions at 16
+cards are the scarcest of 15 to 17, so the prize is small either way; the
+count below is sized for +0.017.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花: the only table where the
+  web's gate is 15.  Every other table keeps its gate whatever this reads.
+- **Candidate:** `EXPECT=new GATE_CARDS=16 SHALLOW=0`, the web's bot with
+  its gate at 16.
+- **Control:** `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=0`,
+  the web's bot as it ships at this table, from the commit that carries this
+  declaration.  The other three seats are `HeuristicBot`.
+- **Score:** the plain score of the deal.  J's score with g is not used
+  here; `NEXT_DEAL` and `DEAL` stay unset.
+- **`RESHUFFLE=8`.**  The seed base is the clock when the run starts.
+- **Deal count:** fixed by a trial run before the counted run starts: 400
+  deals at seed base 1, not counted, through the queue (`web-gate-16-trial`).
+  It reads the wall clock a deal, the share of deals that part and the
+  standard error.  The counted run has the fewest deals, in whole tens of
+  thousands, that bring the standard error to 0.007 by the trial's, so that
+  +0.017 is 2.4 standard errors.  That count is written here before the run
+  is queued.  If that count is more than 72 hours of the machine, the run is
+  not queued, and that is written here instead.
+- **Timing:** the web's bot at a gate of 16 is timed in wasm at this commit
+  (`web-time-16`: `expect_time 300 1000 16 0` for `wasm32-wasip1` under
+  node, alone in the queue) and its table written here.  It gates nothing in
+  the run.
+
+How to read it: on a win, nothing ships by itself.  The win and the slowest
+move in wasm are put to the maintainer, as D4's were, and `bot` in
+`web/src/lib.rs` goes to 16 at this table only on that call.  The desktop
+must not gate below the web, so it would follow from 15 to 16 at every table
+on the same call, its slowest move timed first.  On insufficient data or a
+loss the web stays at 15; on a loss the deals that moved the most are traced
+first.
 
 ### J: the next deal
 
