@@ -1009,6 +1009,34 @@ same gate and depth:
   being the one measured, `Outlook` and table.  The task fails if any two
   differ.
 
+Read 2026-12-01.  **The 8-胡 tables wired in for the web are as declared**
+(`eight-wired`, wiring `a246cc1`, control `116311d`).  No deal parts in any
+of the fifteen runs:
+
+| Setting | Table | 底 | Deals | Seed base | Part |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Web | Four, 10 胡 | None | 2,000 | 1796082825 | 0 |
+| Web | Three, 10 胡 | None | 2,000 | 1796082834 | 0 |
+| Web | Two, 10 胡 | None | 2,000 | 1796082841 | 0 |
+| Web | Two, 8 胡 | None | 2,000 | 1796082848 | 0 |
+| Web | Four, 10 胡 | 1 | 2,000 | 1796082855 | 0 |
+| Web | Three, 10 胡 | 1 | 2,000 | 1796082861 | 0 |
+| Web | Two, 10 胡 | 1 | 2,000 | 1796082868 | 0 |
+| Web | Two, 8 胡 | 1 | 2,000 | 1796082875 | 0 |
+| Web | Four, 8 胡 | 2 | 2,000 | 1796082882 | 0 |
+| Web | Three, 8 胡 | 2 | 2,000 | 1796082889 | 0 |
+| Web | Two, 8 胡 | 2 | 2,000 | 1796082896 | 0 |
+| Web | Four, 10 胡 | 2 | 2,000 | 1796082903 | 0 |
+| Desktop | Four, 10 胡 | None | 500 | 1796082909 | 0 |
+| Desktop | Two, 8 胡 | None | 500 | 1796082926 | 0 |
+| Desktop | Four, 8 胡 | 2 | 500 | 1796082945 | 0 |
+
+The four replays are the same word for word, wired and as measured,
+against `a6fb4c3`: four players on the whole 胡 part on 691 of the 1,000
+deals, +0.020 ± 0.186; under a 底 of 1 on 643, −0.012 ± 0.087; three
+players on 719, +0.314 ± 0.161; three under a 底 of 1 on 680, +0.021 ±
+0.067.  The wasm's size is still owed: it is not rebuilt beside the queue.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

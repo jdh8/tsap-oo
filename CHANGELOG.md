@@ -188,7 +188,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its play until its own runs are read, and any other 底 keeps 10 胡's.
   The wasm takes two tables more, some 718 KB.  The runs of zero deals at
   the other tables and the four replays are declared in `doc/variants.md`
-  and queued as `eight-wired` against `116311d`; not read yet.
+  and run as `eight-wired` against `116311d`: zero deals part in each of
+  fifteen runs, 2,000 deals as the web's bot and 500 as the desktop's (seed
+  bases 1796082825 to 1796082945), and the wired bot replays the measured
+  one word for word on each web run's first 1,000 deals.
 
 - `doc/opponents.md` plans reading the opponent at a table of two: an
   oracle for each channel before any inference is written.  `ORACLE=live`,
