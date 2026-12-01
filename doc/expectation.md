@@ -913,6 +913,17 @@ would set g to 0 for a round with none after it, is asked then; on
 insufficient data or a loss the bots stay as they are, and on a loss the
 deals that moved the most are traced first.
 
+Trial read 2026-12-02: **the counted run is 100,000 deals.**  The trial
+(`j-trial`, candidate `88f09fa`, control `e38f1c5`, seed base 1, pueue
+alone with every core, `nice -n19`) played its 400 deals in about 17
+seconds, 0.04 a deal.  It parted on 45, 11% (among them a mean of −0.902
+with g, a standard deviation of 20.68 within a deal and 5.37 between
+deals); seat 1 won 22.47% against the control's 22.75%.  With g it read
+−0.101 ± 0.151 points a deal, the plain score −0.093 ± 0.140.  A standard
+error of 0.010 by that takes 400 × (0.151 / 0.010)² ≈ 91,200 deals, so
+100,000, some 1¼ hours of the machine, under the 72 declared.  The control
+stays `e38f1c5`, the code without g, as in the trial.
+
 ### E: the chance to win and the expected 胡
 
 Holding the play A chose fixed, sweep once more with the payoff changed to 1
