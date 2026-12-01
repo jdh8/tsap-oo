@@ -295,6 +295,23 @@ decision, by cards after the discard:
   decision at 20 cards from 6.6 s to near 3.4 s; the children array
   shrinks by the same factor.  A prediction, not measured.
 
+**The prediction was wrong: sharing repeated groups cut the sweep by about
+36%, not to a fifth.**  In `bb73339`, `Graph` keeps each claim's group and
+stores the children of distinct groups only; the sweep takes each group's
+maximum once a step.  Play is unchanged (zero deals part in four runs, see
+CHANGELOG).  On 2026-12-01, pueue task `dedup-nodes` ran the same
+`nodes 100 1807200000 20` at `bb73339` alone under `nice -n19` in 11
+minutes against the probe's 17.  Per decision (`425cec5` probe → `bb73339`):
+20 cards, build 2,534 → 1,615 ms, sweep 4,073 → 2,625 ms; 17 cards, build
+207 → 134, sweep 350 → 218; 14 cards, build 19.7 → 13.4, sweep 28.4 → 17.7.
+Over all 1,444 decisions: build 274 → 175, sweep 438 → 278.  Peak memory
+footprint 9.7 → 7.9 GB (resident 7.1 → 6.0 GB).  The probe's build included
+its own counting memo, so part of the build's fall is the probe's cost gone;
+the rest is the children a repeated group no longer looks up.  Sweep time
+does not follow the edges alone: every node still runs through each of its
+entries every step, and that loop, not the groups' maxima, is now most of
+the sweep.  The sweep is still about 60% of a decision at 14 cards and up.
+
 Reproduce:
 
 ```sh
