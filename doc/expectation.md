@@ -557,6 +557,29 @@ The process peaked at 3.0 GB.  A gate of 20 is not a candidate: 10 rounds
 of `expect_time 10 1000 20` averaged 642 ms over all 88 decisions, took 12.6
 seconds at the slowest and peaked at 3.9 GB.
 
+Read 2026-12-01 (`exact-time`, pueue alone, `expect_time 300 1000 20` at
+the same binary plus the fix to the empty row, `nice -n19`, 1,947 seconds).
+**A gate of 20 stays out, and 19 cards cost more than the five decisions
+above showed.**  Every count up to 20 plays the exact DP here:
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Max |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 2,432 | 800 | 68.0 | 4,201 | 9,883 | 26,011 |
+| 14 | 240 | 31.4 | 16.8 | 119 | 186 | 258 |
+| 15 | 229 | 60.9 | 39.7 | 204 | 298 | 334 |
+| 16 | 110 | 160 | 85.2 | 576 | 938 | 1,502 |
+| 17 | 427 | 383 | 250 | 1,166 | 2,044 | 2,656 |
+| 18 | 200 | 612 | 376 | 1,899 | 3,258 | 4,214 |
+| 19 | 26 | 2,061 | 1,227 | 6,857 | 8,721 | 8,721 |
+| 20 | 480 | 3,259 | 2,322 | 9,914 | 18,896 | 26,011 |
+
+The process peaked at 5.9 GB resident, 8.0 GB of footprint, on the graphs
+of 20 cards.  Up to 18 cards the rows agree with the run above; at 19 the
+slowest move is 8.7 seconds, not 3.1, over 26 decisions.  A gate of 19
+would then have a slowest move 6 times D's 1.4 seconds and above the 6.5
+that stopped D2; that is weighed with the trial's peak and, if it runs, the
+verdict.
+
 No timing gate is set.  The mean inside the gate, 182 ms, is D's 186 ms of
 14 cards; the slowest move, 3.5 seconds, is 2.5 times D's 1.4 and half of
 the 6.5 that stopped D2.  Whether that is worth shipping is asked only if
