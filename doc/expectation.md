@@ -30,7 +30,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The core: graph, sweep, tests, timing | No, and zero deals that part must be measured | All tests pass; 10 cards average within 50 ms | Done: 14 ms |
 | 2 | The table model's four constants, measured from self-play | No | The predicted win rate matches the actual (see "Calibration") | Done: high, explained by h |
 | 3 | `ExpectBot`, a 10-card gate, A/B | Candidate | Commit only on a win | Done: win, +0.076 |
-| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, declared |
+| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours |
 
 Batch 1's 50 ms was declared beforehand: the census takes 11 ms at 10 cards,
 and a core more than five times slower would mean the cost estimates below
@@ -341,7 +341,7 @@ with the deal count and the seed base fixed before the run.
 | C | The web page's hint and opponents | A, compiled to wasm | Yes | A is a win; timing in wasm | Not started |
 | D | The desktop's gate opened to 14 cards | A | Candidate | A is a win | Done: win, +0.132 |
 | D2 | 15 to 17 cards, with `Discards::Live` in the graph | A, `Prune` | Candidate | D is a win | Stopped: too slow, no need to measure whether it wins |
-| D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Declared; the deal count waits on its trial run |
+| D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Not run: the trial put 290,000 deals at 80 hours, over the 72 declared |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Not started |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
@@ -625,6 +625,21 @@ How to read it: on a win, the timing above is weighed against the gain
 before `gate` in `web/src/lib.rs` goes to 19; on insufficient data or a
 loss the desktop stays at 14, and on a loss the deals that moved the most
 are traced first.
+
+Read 2026-12-01.  **The counted run is not queued: by the trial it needs
+290,000 deals, some 80 hours of the machine, over the 72 declared.**  The
+trial (`gate-19-trial`, control `c188481`, seed base 1, pueue alone with
+every core, `nice -n19`) played its 400 deals in 405 seconds, 1.0 a deal,
+and 2,899 CPU seconds, 7.2 a deal.  It parted on 145, 36% against D's 27%
+(among them a mean of −0.522, a standard deviation of 16.07 within a deal
+and 2.39 between), −0.189 ± 0.186 points a deal, 95% CI [−0.553, +0.175],
+not counted.  A standard error of 0.007 then takes 400 × (0.186 /
+0.007)² = 282,000 deals, so 290,000: 80 hours by the trial's wall clock,
+and 58 even if all ten cores were busy throughout, which the trial
+managed only at 7.2.  The peak was 6.1 GB resident, 6.9 GB of footprint,
+under the 12 that would have capped `ab/`'s threads.  The desktop stays
+at 14; the gate is not asked again unless the prize or the cost changes,
+and with them the slowest move of 8.7 seconds at 19 cards (above).
 
 ### E: the chance to win and the expected 胡
 
