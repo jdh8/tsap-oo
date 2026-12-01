@@ -1,0 +1,114 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 26482f3..8f6d701 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -48,6 +48,10 @@ required-features = ["rand"]
+ name = "danger"
+ required-features = ["rand"]
+ 
++[[example]]
++name = "dealer"
++required-features = ["rand"]
++
+ [[example]]
+ name = "dealt"
+ required-features = ["rand"]
+diff --git a/examples/dealer.rs b/examples/dealer.rs
+new file mode 100644
+index 0000000..5a658a7
+--- /dev/null
++++ b/examples/dealer.rs
+@@ -0,0 +1,93 @@
++//! Probe: what the deal is worth.  The winner deals the next round and an
++//! exhausted pile or a foul leaves the dealer where it is (`Game::settle`),
++//! so a seat's place after the dealer is a Markov chain, and what a place
++//! is worth over the rounds to come, beyond a seat's average of 0, is the
++//! chain's differential value g:
++//!
++//! g(j) = r(j) + x · g(j) + Σ w(k) · g(j − k),
++//!
++//! r the mean score of a place, w(k) the chance the seat k places after the
++//! dealer wins, x the chance nobody does.  A DP that counts the rounds to
++//! come pays a win g(0) more, another seat's win at place k g(j − k) more,
++//! and an exhausted round g(j) in place of 0.
++//!
++//! ```sh
++//! cargo run --release --example dealer -- [rounds] [seed]
++//! ```
++//!
++//! `BOT=desktop` seats the desktop's `ExpectBot`s in place of `HeuristicBot`.
++use tsap_oo::{Game, Rules, Seat, Step, Table};
++
++mod common;
++
++fn main() {
++    let mut args = std::env::args().skip(1).map(|s| s.parse::<u64>().ok());
++    let rounds = args.next().flatten().unwrap_or(1000);
++    let seed = args.next().flatten().unwrap_or(0);
++    let rules = Rules::new();
++    let n = rules.players;
++    // Seat 1 deals every round, so a seat's index is its place
++    let played = common::deals(rules, rounds, seed, |round| {
++        let bots = Seat::ALL.map(|_| Some(common::bot(&rules)));
++        let mut table = Table::new(round, bots);
++        while table.step().expect("bots act legally") != Step::Finished {}
++        let result = table.round().result().expect("finished").clone();
++        let mut game = Game::new(rules, Seat::ALL[0]);
++        game.settle(&result);
++        (result.winner.map(Seat::index), result.hu, game.scores())
++    });
++
++    let total = played.len() as f64;
++    let (mut wins, mut hu) = ([0.0; Seat::COUNT], [0.0; Seat::COUNT]);
++    let (mut sum, mut squares) = ([0.0; Seat::COUNT], [0.0; Seat::COUNT]);
++    for (winner, won, scores) in played {
++        if let Some(k) = winner {
++            wins[k] += 1.0;
++            hu[k] += f64::from(won);
++        }
++        for j in 0..n {
++            let score = f64::from(scores[j]);
++            sum[j] += score;
++            squares[j] += score * score;
++        }
++    }
++    let w = wins.map(|k| k / total);
++    let r = sum.map(|s| s / total);
++    let stay = 1.0 - w.iter().sum::<f64>();
++
++    let mut g = [0.0; Seat::COUNT];
++    for _ in 0..10_000 {
++        let mut next = [0.0; Seat::COUNT];
++        for j in 0..n {
++            let moved: f64 = (0..n).map(|k| w[k] * g[(j + n - k) % n]).sum();
++            next[j] = r[j] + stay * g[j] + moved;
++        }
++        let mean = next[..n].iter().sum::<f64>() / n as f64;
++        for j in 0..n {
++            g[j] = next[j] - mean;
++        }
++    }
++
++    println!("{rounds} rounds, seed {seed}: nobody wins {:.4}", stay);
++    println!("\nplace  wins    胡 a win  score    se     g       win pays  loss pays  no win pays");
++    for j in 0..n {
++        let se = ((squares[j] / total - r[j] * r[j]) / total).sqrt();
++        // Another seat wins: the mean of where that leaves this one
++        let (mut lost, mut chance) = (0.0, 0.0);
++        for k in (0..n).filter(|&k| k != j) {
++            lost += w[k] * g[(j + n - k) % n];
++            chance += w[k];
++        }
++        println!(
++            "{j:>5}  {:.4}  {:8.2}  {:+7.3}  {:.3}  {:+7.3}  {:+8.3}  {:+9.3}  {:+11.3}",
++            w[j],
++            hu[j] / wins[j],
++            r[j],
++            se,
++            g[j],
++            g[0],
++            lost / chance,
++            g[j],
++        );
++    }
++}
