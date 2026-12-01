@@ -215,7 +215,8 @@ added, calibration numbers must say that this is where the model is off.
   the next card is the next seat's draw, and two cards go by before one I
   may eat.  The exact way is to put "whose card is next" into the time
   dimension, which makes the sweep four times as dear and leaves the build
-  as it is.
+  as it is.  Probed 2026-12-02 (`research/turn-order.md`): the predictions
+  show no period-4 swing in draws left, so it stays flattened.
 - **My discards have no consequences.**  A discard may deal in, or may be
   eaten or ponged and so add public cards.  The danger of dealing in did not
   make the bot stronger in two experiments (`stronger-bot.md`, route 1), and

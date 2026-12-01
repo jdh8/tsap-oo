@@ -1,0 +1,69 @@
+diff --git a/examples/outlook.rs b/examples/outlook.rs
+index bbfc668..362a21d 100644
+--- a/examples/outlook.rs
++++ b/examples/outlook.rs
+@@ -498,6 +498,9 @@ fn wilson(k: u64, n: u64) -> (f64, f64) {
+ 
+ fn calibrate(rules: &Rules, outlooks: &[(&str, Outlook)], rounds: u64, seed: u64) {
+     let mut bins = vec![[Bin::default(); 10]; outlooks.len()];
++    // Probe: the first outlook's predictions by draws left after the
++    // discard, the hands that wait on a card apart from the rest
++    let mut by_draws = [[Bin::default(); 26]; 2];
+     let played = common::deals(*rules, rounds, seed, |round| {
+         let bots = Seat::ALL.map(|_| Some(bot(rules)));
+         let mut table = Table::new(round, bots);
+@@ -539,10 +542,14 @@ fn calibrate(rules: &Rules, outlooks: &[(&str, Outlook)], rounds: u64, seed: u64
+                 let graph =
+                     Graph::new(rules, live, &[(hand.without(card), base)], Prune::default());
+                 let root = graph.roots()[0];
++                let left = hand.without(card);
++                let waits = live
++                    .distinct()
++                    .any(|(wanted, _)| table.round().win(seat, left, wanted).is_some());
+                 for (i, (_, outlook)) in outlooks.iter().enumerate() {
+                     let chance = graph.values(outlook, draws, Payoff::Win)[root];
+                     let points = graph.values(outlook, draws, Payoff::Points)[root];
+-                    predictions.push((seat, i, chance, points));
++                    predictions.push((seat, i, chance, points, draws, waits));
+                 }
+             }
+             let Step::Acted(_) = step else { break };
+@@ -553,7 +560,7 @@ fn calibrate(rules: &Rules, outlooks: &[(&str, Outlook)], rounds: u64, seed: u64
+         )
+     });
+     for (predictions, result) in played {
+-        for (seat, i, chance, points) in predictions {
++        for (seat, i, chance, points, draws, waits) in predictions {
+             let others = (rules.players - 1) as f64;
+             let scored = match (result.winner, result.foul) {
+                 (Some(winner), _) if winner == seat => others * f64::from(result.hu),
+@@ -569,6 +576,15 @@ fn calibrate(rules: &Rules, outlooks: &[(&str, Outlook)], rounds: u64, seed: u64
+             bin.points += points;
+             bin.scored += scored;
+             bin.scored2 += scored * scored;
++            if i == 0 {
++                let bin = &mut by_draws[usize::from(waits)][draws.min(25)];
++                bin.n += 1;
++                bin.chance += chance;
++                bin.wins += u64::from(result.winner == Some(seat));
++                bin.points += points;
++                bin.scored += scored;
++                bin.scored2 += scored * scored;
++            }
+         }
+     }
+ 
+@@ -588,6 +604,13 @@ fn calibrate(rules: &Rules, outlooks: &[(&str, Outlook)], rounds: u64, seed: u64
+         }
+         print_bin("all", &total);
+     }
++    for (name, bins) in ["not waiting", "waiting"].iter().zip(&by_draws) {
++        println!("\n{}, {name}, by draws left after the discard", outlooks[0].0);
++        println!("draws  decisions  predicted  won     95% CI of won      in  points  scored  ± 95%");
++        for (draws, bin) in bins.iter().enumerate() {
++            print_bin(&draws.to_string(), bin);
++        }
++    }
+ }
+ 
+ fn print_bin(label: &str, bin: &Bin) {
