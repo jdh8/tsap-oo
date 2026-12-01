@@ -766,6 +766,20 @@ to the maintainer.**  Nothing changes in `web/src/lib.rs` until then.
 | over 15 | 1,186 | 1.12 | 0.93 | 2.50 | 4.54 | 20.1 |
 | 20 | 450 | 1.65 | 1.41 | 3.42 | 5.49 | 20.1 |
 
+On 2026-12-01 the maintainer decided that if the web's gate goes to 15, the
+desktop's goes from 14 to 15 at every table with no A/B of its own (predicted
++0.002, too small to measure), because the desktop, the slower UI, must not
+gate below the web; its slowest move was to be timed first.  Read 2026-12-01:
+pueue task `desktop-time-15` (`expect_time 300 1000 15 17` at `e52f2e0`,
+native release, alone, `nice -n19`, 35 s) timed the desktop's bot (DP to 15
+cards, a graph one claim deep to 17) among three `HeuristicBot`s.  Over every
+decision: mean 12.4 ms, slowest 338 ms.  Inside the gate (1,205 decisions):
+mean 21.2 ms, p99 217 ms, slowest 338 ms (at 15 cards; 15-card mean 60.3 ms);
+past it, slowest 31 ms.  At its present gate of 14, the desktop took 7.06 ms
+on average and 0.26 s at the slowest (`expect_time 300 1000 14 17`, after
+"What a bot keeps").  A gate of 15 would thus raise its slowest move from
+0.26 s to 0.34 s.  It waits on the web's decision, since it follows the web.
+
 ### E: the chance to win and the expected 胡
 
 Holding the play A chose fixed, sweep once more with the payoff changed to 1
