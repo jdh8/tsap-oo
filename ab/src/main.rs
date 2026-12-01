@@ -19,8 +19,8 @@
 //! `run.sh` runs in `ab/`) in place of `Eval::default`, and taken for learnt
 //! under `BASE` (`Eval::under`); and with `ORACLE`
 //! (`live`, `danger`, or its halves `win` and `claim`) that `ExpectBot`
-//! with one input read off the other hands (`oracle.rs`); and with `WARY`
-//! `ExpectBot::wary`.  Set `BASELINE_SAMPLES` to seat the control's
+//! with one input read off the other hands (`oracle.rs`); with `WARY`
+//! `ExpectBot::wary`; and with `DEAL` `ExpectBot::dealing`.  Set `BASELINE_SAMPLES` to seat the control's
 //! `MonteCarloBot` of that many samples in seat 1 on the control side, gated
 //! at `GATE_CARDS` (default 10), in place of its `HeuristicBot`: a head to
 //! head of two bots that each beat it.  Set `BASELINE_EXPECT` to seat the
@@ -33,6 +33,12 @@
 //! `THRESHOLD` (default 10) the 胡 to win: 8 is `Rules::eight`.  `BASE` is
 //! the 底 on both sides (`Rules::base`), none unless set; the control must
 //! have the field.
+//!
+//! Set `NEXT_DEAL` to score seat 1 on both sides the deal's points plus
+//! `NEXT_DEAL` of its place after the next deal's dealer less that of its
+//! place in this one (`doc/expectation.md`, J): what the deal it leaves is
+//! worth.  The plain score's difference is printed beside it.  Four
+//! players only, where it is measured.
 //!
 //! Set `RESHUFFLE` to K to average out the luck after the two first part
 //! ways: the deal is played once with the candidate, and at its first choice
@@ -83,6 +89,11 @@ fn base() -> Option<u32> {
     std::env::var("BASE").ok().map(|s| s.parse().unwrap())
 }
 
+/// Whether a deal is scored with what the next is worth: `NEXT_DEAL`
+fn next_deal() -> bool {
+    std::env::var_os("NEXT_DEAL").is_some()
+}
+
 /// How many times the pile is reshuffled where the two part, unless
 /// `RESHUFFLE` says; 0 is the plain paired estimate
 // ponytail: set on `1b644f2` against `6fc8f21` (`research/reshuffle.md`):
@@ -107,9 +118,10 @@ struct Split {
     left: usize,
 }
 
-/// Seat 1's score and whether it won, or where the candidate first parted
+/// Seat 1's score, its plain score and whether it won, or where the
+/// candidate first parted
 enum Outcome {
-    Done(i32, bool),
+    Done(f64, i32, bool),
     Split(Split),
 }
 
@@ -159,6 +171,9 @@ fn candidate_bot(rules: &new::Rules, seed: u64) -> Box<dyn new::Strategy> {
     if let Some(mut bot) = expect_bot(rules) {
         if std::env::var_os("WARY").is_some() {
             bot = bot.wary();
+        }
+        if std::env::var_os("DEAL").is_some() {
+            bot = bot.dealing();
         }
         #[cfg(feature = "peek")]
         if let Ok(kind) = std::env::var("ORACLE") {
@@ -332,15 +347,25 @@ fn play_with(
     let result = a.result().unwrap();
     let mut game = new::Game::new(nr, new::Seat::ALL[dealer]);
     game.settle(result);
+    let plain = game.scores()[CANDIDATE];
+    let mut score = f64::from(plain);
+    if next_deal() {
+        let n = nr.players;
+        assert_eq!(n, new::Seat::COUNT, "NEXT_DEAL is measured at four");
+        let place = |dealer: usize| (CANDIDATE + n - dealer) % n;
+        let g = new::expect::NEXT_DEAL;
+        score += g[place(game.dealer().index())] - g[place(dealer)];
+    }
     Outcome::Done(
-        game.scores()[CANDIDATE],
+        score,
+        plain,
         result.winner.map(new::Seat::index) == Some(CANDIDATE),
     )
 }
 
-fn done(outcome: Outcome) -> (i32, bool) {
+fn done(outcome: Outcome) -> (f64, i32, bool) {
     match outcome {
-        Outcome::Done(score, won) => (score, won),
+        Outcome::Done(score, plain, won) => (score, plain, won),
         Outcome::Split(_) => unreachable!("only a split play stops early"),
     }
 }
@@ -465,6 +490,9 @@ fn detail(deck: &[Card], dealer: usize, split: &Split) -> String {
 struct Totals {
     sum: f64,
     squares: f64,
+    /// Of the plain score, under `NEXT_DEAL`
+    plain: f64,
+    plain_squares: f64,
     differ: u64,
     control: f64,
     candidate: f64,
@@ -473,24 +501,26 @@ struct Totals {
     within: f64,
 }
 
-/// One deal: the score difference and the two win rates, and with
-/// `reshuffles` > 0 and a split, the variance among the shuffles
-fn deal(seed: u64, dealer: usize, reshuffles: usize) -> (f64, f64, f64, Option<f64>) {
+/// One deal: the score difference, the plain score's, and the two win
+/// rates, and with `reshuffles` > 0 and a split, the variance among the
+/// shuffles
+fn deal(seed: u64, dealer: usize, reshuffles: usize) -> (f64, f64, f64, f64, Option<f64>) {
     let deck = new::susik::shuffle(&mut SmallRng::seed_from_u64(seed));
     if reshuffles == 0 {
-        let (control, cw) = done(play(&deck, seed, dealer, &[], false, false));
-        let (treated, tw) = done(play(&deck, seed, dealer, &[], true, false));
+        let (control, cp, cw) = done(play(&deck, seed, dealer, &[], false, false));
+        let (treated, tp, tw) = done(play(&deck, seed, dealer, &[], true, false));
         return (
-            f64::from(treated - control),
+            treated - control,
+            f64::from(tp - cp),
             f64::from(u8::from(cw)),
             f64::from(u8::from(tw)),
             None,
         );
     }
     let split = match play(&deck, seed, dealer, &[], true, true) {
-        Outcome::Done(_, won) => {
+        Outcome::Done(_, _, won) => {
             let won = f64::from(u8::from(won));
-            return (0.0, won, won, None);
+            return (0.0, 0.0, won, won, None);
         }
         Outcome::Split(split) => split,
     };
@@ -501,13 +531,15 @@ fn deal(seed: u64, dealer: usize, reshuffles: usize) -> (f64, f64, f64, Option<f
     let detail = trace().map(|_| detail(&deck, dealer, &split));
     let mut deck = deck;
     let (mut sum, mut squares, mut cw, mut tw) = (0.0, 0.0, 0.0, 0.0);
+    let mut plain = 0.0;
     for _ in 0..reshuffles {
         deck[..split.left].shuffle(&mut rng);
-        let (control, won) = done(play(&deck, seed, dealer, &c, false, false));
+        let (control, cp, won) = done(play(&deck, seed, dealer, &c, false, false));
         cw += f64::from(u8::from(won));
-        let (treated, won) = done(play(&deck, seed, dealer, &t, true, false));
+        let (treated, tp, won) = done(play(&deck, seed, dealer, &t, true, false));
         tw += f64::from(u8::from(won));
-        let d = f64::from(treated - control);
+        plain += f64::from(tp - cp);
+        let d = treated - control;
         sum += d;
         squares += d * d;
     }
@@ -530,7 +562,7 @@ fn deal(seed: u64, dealer: usize, reshuffles: usize) -> (f64, f64, f64, Option<f
         )
         .unwrap();
     }
-    (mean, cw / k, tw / k, Some(within))
+    (mean, plain / k, cw / k, tw / k, Some(within))
 }
 
 fn main() {
@@ -545,9 +577,11 @@ fn main() {
                     let mut acc = Totals::default();
                     for i in (t..n).step_by(threads as usize) {
                         let dealer = (i % players() as u64) as usize;
-                        let (d, cw, tw, within) = deal(base + i, dealer, reshuffles);
+                        let (d, p, cw, tw, within) = deal(base + i, dealer, reshuffles);
                         acc.sum += d;
                         acc.squares += d * d;
+                        acc.plain += p;
+                        acc.plain_squares += p * p;
                         acc.control += cw;
                         acc.candidate += tw;
                         if let Some(within) = within {
@@ -569,6 +603,8 @@ fn main() {
             .fold(Totals::default(), |a, b| Totals {
                 sum: a.sum + b.sum,
                 squares: a.squares + b.squares,
+                plain: a.plain + b.plain,
+                plain_squares: a.plain_squares + b.plain_squares,
                 differ: a.differ + b.differ,
                 control: a.control + b.control,
                 candidate: a.candidate + b.candidate,
@@ -609,6 +645,11 @@ fn main() {
         100.0 * total.control / nf,
         100.0 * total.candidate / nf
     );
+    if next_deal() {
+        let plain = total.plain / nf;
+        let se = ((total.plain_squares - nf * plain * plain) / (nf - 1.0) / nf).sqrt();
+        println!("plain score: {plain:+.3} ± {se:.3} points a deal, without the next deal");
+    }
     println!(
         "candidate − control: {mean:+.3} ± {se:.3} points a deal, 95% CI [{lo:+.3}, {hi:+.3}]"
     );

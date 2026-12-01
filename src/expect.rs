@@ -257,6 +257,25 @@ pub enum Payoff {
     Win,
 }
 
+/// What a seat's place after the dealer is worth over the rounds to come,
+/// beyond a seat's average, the dealer's first: g of `research/dealer.md`,
+/// measured at four players at 10 胡 (`probe-dealer`)
+pub const NEXT_DEAL: [f64; 4] = [3.423, 0.316, -1.493, -2.246];
+
+/// The mean of [`NEXT_DEAL`] at the places another seat's win leaves each
+/// place in, weighted by how often each wins
+pub const NEXT_DEAL_LOST: [f64; 4] = [-1.218, -0.960, -1.104, -1.281];
+
+/// What the next deal adds to each end of the round, in points
+#[derive(Debug, Clone, Copy, Default)]
+struct Next {
+    win: f64,
+    /// Another seat's win
+    lost: f64,
+    /// An exhausted pile or a 相公: the dealer stays
+    stay: f64,
+}
+
 /// The discards a node tries after a claim
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Discards {
@@ -359,6 +378,8 @@ pub struct Graph {
     /// Each group's children end here in `children`
     groups: Vec<u32>,
     children: Vec<u32>,
+    /// What [`Payoff::Points`] adds for the next deal
+    next: Next,
 }
 
 impl Graph {
@@ -407,6 +428,7 @@ impl Graph {
                 claims: Vec::new(),
                 groups: Vec::new(),
                 children: Vec::new(),
+                next: Next::default(),
             },
         };
         build.graph.roots = roots
@@ -550,14 +572,15 @@ impl Graph {
         mut each: impl FnMut(&[f64]),
     ) -> Vec<f64> {
         assert_eq!(leaves.len(), self.leaves.len(), "one curve a leaf");
-        let (loss, foul) = match payoff {
+        let (loss, foul, exhausted) = match payoff {
             Payoff::Points => (
-                outlook.loss + unpaid(&self.rules),
-                -self.others * f64::from(self.rules.foul()),
+                outlook.loss + unpaid(&self.rules) + self.next.lost,
+                -self.others * f64::from(self.rules.foul()) + self.next.stay,
+                self.next.stay,
             ),
-            Payoff::Win => (0.0, 0.0),
+            Payoff::Win => (0.0, 0.0, 0.0),
         };
-        let mut before = vec![0.0; self.len()];
+        let mut before = vec![exhausted; self.len()];
         let mut after = before.clone();
         let mut bests = vec![0.0; self.groups.len()];
         for (step, k) in outlook.segments(draws).into_iter().enumerate() {
@@ -605,7 +628,9 @@ impl Graph {
                 for entry in &self.entries[first as usize..self.ends[node] as usize] {
                     let answer = match entry.kind {
                         Kind::Win(hu) => match payoff {
-                            Payoff::Points => self.others * f64::from(self.rules.pays(hu)),
+                            Payoff::Points => {
+                                self.others * f64::from(self.rules.pays(hu)) + self.next.win
+                            }
                             Payoff::Win => 1.0,
                         },
                         Kind::Kong => forced(entry),
@@ -673,6 +698,8 @@ pub struct ExpectBot {
     wary: bool,
     /// What its graphs worked out that holds for the next
     kept: Kept,
+    /// Whether its gate pays the next deal: see [`dealing`](Self::dealing)
+    dealing: bool,
 }
 
 impl ExpectBot {
@@ -723,6 +750,7 @@ impl ExpectBot {
             gone: Hand::EMPTY,
             wary: false,
             kept: Kept::new(rules),
+            dealing: false,
         }
     }
 
@@ -786,6 +814,18 @@ impl ExpectBot {
     #[must_use]
     pub const fn wary(mut self) -> Self {
         self.wary = true;
+        self
+    }
+
+    /// The same bot paying, inside its gate, what each end of the round
+    /// is worth to the next deal by its place after the dealer: a win
+    /// [`NEXT_DEAL`] of the dealer, another seat's win [`NEXT_DEAL_LOST`]
+    /// of its place, and an exhausted pile or a 相公 [`NEXT_DEAL`] of its
+    /// place (`doc/expectation.md`, J).  Measured at four players at 10 胡
+    /// only.
+    #[must_use]
+    pub const fn dealing(mut self) -> Self {
+        self.dealing = true;
         self
     }
 
@@ -867,7 +907,16 @@ impl ExpectBot {
             // "An `Eval` labelled under a 底").
             rules.base = None;
         }
-        let graph = Graph::with(&mut self.kept, &rules, live, &roots, prune);
+        let mut graph = Graph::with(&mut self.kept, &rules, live, &roots, prune);
+        if self.dealing && depth.is_none() {
+            let n = rules.players;
+            let place = (view.seat().index() + n - view.dealer().index()) % n;
+            graph.next = Next {
+                win: NEXT_DEAL[0],
+                lost: NEXT_DEAL_LOST[place],
+                stay: NEXT_DEAL[place],
+            };
+        }
         let draws = Self::draws(view);
         let curves: Vec<_> = graph
             .leaves()
@@ -1722,6 +1771,45 @@ mod tests {
             assert_eq!(graph.values(&outlook, 12, Payoff::Points), want);
         }
         assert!(cut > 30, "only {cut} graphs cut");
+    }
+
+    #[test]
+    fn the_next_deal_paid_alike_shifts_every_value() {
+        // Every end of the round paid c more: the chances of the ends sum
+        // to 1, so each node is worth c more.
+        let rules = Rules::new();
+        let mut rng = Rng(0x5eed_dea1_0000_0001);
+        let outlook = Outlook::default();
+        for _ in 0..40 {
+            let n = 6 + rng.below(4);
+            let hand = rng.hand(Hand::FULL, n);
+            let live = rng.hand(Hand::FULL - hand, 40);
+            let roots: Vec<_> = hand
+                .distinct()
+                .map(|(c, _)| (hand.without(c), rng.below(10) as u32))
+                .collect();
+            let mut graph = Graph::new(&rules, live, &roots, Prune::default());
+            let want = graph.values(&outlook, 12, Payoff::Points);
+            let c = 2.5;
+            graph.next = Next {
+                win: c,
+                lost: c,
+                stay: c,
+            };
+            let got = graph.values(&outlook, 12, Payoff::Points);
+            for (got, want) in got.iter().zip(&want) {
+                assert!((got - want - c).abs() < 1e-9, "{got} ≠ {want} + {c}");
+            }
+            // The chance to win pays no points
+            assert_eq!(
+                graph.values(&outlook, 12, Payoff::Win),
+                Graph::new(&rules, live, &roots, Prune::default()).values(
+                    &outlook,
+                    12,
+                    Payoff::Win
+                )
+            );
+        }
     }
 
     #[test]
