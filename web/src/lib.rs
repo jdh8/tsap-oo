@@ -19,14 +19,22 @@ use wasm_bindgen::prelude::*;
 const HUMAN: Seat = Seat::ALL[0];
 
 /// The hint's bot, and with `search` the opponents' too.  It plays by the DP
-/// with 10 concealed cards or fewer as wasm, where a decision must fit a
-/// frame or so, and 14 as the desktop's native code, some 33 ms a decision
-/// there (`doc/expectation.md`, batch 3, D and "What a bot keeps"; the
-/// gates were set at 190 ms).  Past the gate it plays by a
+/// with 15 concealed cards or fewer: as wasm only at four players at 10 胡
+/// with no 底 or 點花, the table D4 of `doc/expectation.md` won at, 0.53 s
+/// at the slowest; at every other web table 10, where a decision must fit a
+/// frame or so; and at every table as the desktop's native code, which
+/// must not gate below the web, 9 ms a decision on average and 0.22 s at
+/// the slowest.  Past the gate it plays by a
 /// graph one claim deep, two to 17 cards on the desktop (`doc/eval.md`,
 /// batch 4), its leaves read from the tables of that table.
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
-    let (gate, deep) = if search { (14, 17) } else { (10, 0) };
+    let measured =
+        rules.players == 4 && rules.threshold == 10 && rules.base.is_none() && !rules.flower;
+    let (gate, deep) = match (search, measured) {
+        (true, _) => (15, 17),
+        (false, true) => (15, 0),
+        (false, false) => (10, 0),
+    };
     let bot = ExpectBot::new(rules).gated(gate);
     // ponytail: under a 底, four and three at 8 胡 play by 8 胡's `Outlook`
     // and tables on the web only.  The desktop's runs on the whole 胡 won,
@@ -697,10 +705,10 @@ impl WebGame {
 
 impl WebGame {
     /// [`WebGame::new`] with opponents that search: an [`ExpectBot`] that
-    /// plays by the single-player DP with 14 concealed cards or fewer and by
+    /// plays by the single-player DP with 15 concealed cards or fewer and by
     /// a shallow graph before, and the hint by the same.  For the desktop
-    /// client, as plain Rust: a decision at the gate takes some 33 ms of
-    /// native code, 0.26 s at worst.
+    /// client, as plain Rust: a decision takes some 9 ms of native code,
+    /// 0.22 s at worst.
     #[must_use]
     pub fn searching(seed: &str, settings: &str) -> Self {
         Self {

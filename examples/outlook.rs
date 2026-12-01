@@ -46,8 +46,18 @@ const GATE: usize = 10;
 fn bot(rules: &Rules) -> Box<dyn Strategy> {
     let (gate, deep) = match std::env::var("BOT").as_deref() {
         Err(_) => return Box::new(HeuristicBot::new(rules)),
+        // The web opens its gate to 15 only where D4 of
+        // `doc/expectation.md` won
+        Ok("web")
+            if rules.players == 4
+                && rules.threshold == 10
+                && rules.base.is_none()
+                && !rules.flower =>
+        {
+            (15, 0)
+        }
         Ok("web") => (10, 0),
-        Ok("desktop") => (14, 17),
+        Ok("desktop") => (15, 17),
         Ok(other) => panic!("BOT is web or desktop, not {other}"),
     };
     Box::new(

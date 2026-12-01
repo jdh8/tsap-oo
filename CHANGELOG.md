@@ -558,6 +558,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The web page's hint and opponents play by the DP with 15 concealed cards
+  or fewer instead of 10 at four players at 10 胡 with no 底 or 點花; every
+  other web table stays at 10.  In application D4 of `doc/expectation.md`,
+  the web's bot gated at 15 against the same bot gated at 10, three
+  `HeuristicBot`s beside (control `425cec5`, `RESHUFFLE=8`, 200,000 deals,
+  seed base 1796124988, declared before the data): 69,313 deals part, seat 1
+  wins 25.65% against 25.30%, +0.141 ± 0.010 points a deal, 95% CI
+  [+0.121, +0.161], a win.  As wasm under node (`expect_time 300 1000 15 0`)
+  a decision takes 14.1 ms on average and 0.53 s at the slowest, where the
+  gate of 10 took 0.73 ms and about 21 ms; shipped on the maintainer's call.
+- The desktop client's opponents and hint play by the DP with 15 concealed
+  cards or fewer instead of 14, at every table, so the desktop never gates
+  below the web.  No A/B of its own (the loss table predicts +0.002, too
+  small to measure); the maintainer's call.  Natively
+  (`expect_time 300 1000 15 17`, after the shared groups) a decision takes
+  9.01 ms on average and 0.22 s at the slowest.  `BOT=desktop` in the
+  examples and `outlook`'s `BOT=web` follow.
 - `ExpectBot` stores each repeated group once in its DP graph (`Graph` in
   `src/expect.rs`) and plays as before.  Claims that leave the same cards, 胡
   and discards lead to the same nodes, and about one claim in five has a

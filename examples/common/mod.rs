@@ -47,12 +47,12 @@ pub fn deals<T: Send>(
 }
 
 /// The bot every seat plays: `HeuristicBot`, or with `BOT=desktop` the
-/// desktop client's `ExpectBot`, the DP from 14 concealed cards and a graph
+/// desktop client's `ExpectBot`, the DP from 15 concealed cards and a graph
 /// two claims deep to 17 before (`web/src/lib.rs`)
 #[allow(dead_code)]
 pub fn bot(rules: &Rules) -> Box<dyn Strategy> {
     if std::env::var("BOT").is_ok_and(|s| s == "desktop") {
-        Box::new(ExpectBot::new(rules).gated(14).shallow(Eval::of(rules), 17))
+        Box::new(ExpectBot::new(rules).gated(15).shallow(Eval::of(rules), 17))
     } else {
         Box::new(HeuristicBot::new(rules))
     }

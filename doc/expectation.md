@@ -781,6 +781,10 @@ on average and 0.26 s at the slowest (`expect_time 300 1000 14 17`, after
 "What a bot keeps").  A gate of 15 would thus raise its slowest move from
 0.26 s to 0.34 s.  It waits on the web's decision, since it follows the web.
 
+Shipped 2026-12-01 on the maintainer's call, the slower move accepted: the
+web at 15 at this table only, and the desktop from 14 to 15 at every table.
+The other web tables stay at 10, each its own run.
+
 ### J: the next deal
 
 Declared 2026-12-01, before any deal of it is played.

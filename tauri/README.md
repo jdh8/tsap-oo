@@ -8,10 +8,10 @@ calls the commands in `src/main.rs` instead of loading the wasm.
 
 What native buys is opponents that search.  The three bots are
 `ExpectBot`s that play by the single-player DP of
-[`doc/expectation.md`](../doc/expectation.md) with 14 concealed cards or fewer,
+[`doc/expectation.md`](../doc/expectation.md) with 15 concealed cards or fewer,
 and before by a graph two claims deep to 17 cards and one beyond, its leaves
 valued by the pattern tables of [`doc/eval.md`](../doc/eval.md).  A decision
-takes some 7 ms of native code on average, 0.26 s at worst, on an engine
+takes some 9 ms of native code on average, 0.22 s at worst, on an engine
 thread, so the window never stalls on it.  The gate is not a setting: no other
 gate has a verdict.
 
