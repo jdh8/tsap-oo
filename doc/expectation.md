@@ -448,6 +448,31 @@ goes by `HeuristicBot`'s grades, that is, the present hint, whose slowest
 255 ms is a cost already there, not one `ExpectBot` brings in.  The timing
 condition is passed.
 
+Read 2026-12-01: **the web's gate past 10 cards, timed in wasm**
+(`web-gate-time`, `expect_time 300 1000 17` at `c188481`, which has "What a
+bot keeps", for `wasm32-wasip1` under node, pueue alone, `nice -n19`, 304
+seconds).  Every count up to 17 plays the exact DP; in milliseconds:
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Max |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 11 | 156 | 3.10 | 1.93 | 10.3 | 22.9 | 31.7 |
+| 12 | 148 | 6.58 | 4.43 | 21.6 | 32.0 | 38.1 |
+| 13 | 129 | 15.1 | 9.84 | 51.7 | 85.8 | 111 |
+| 14 | 288 | 45.8 | 26.8 | 150 | 270 | 580 |
+| 15 | 193 | 84.4 | 52.2 | 266 | 597 | 754 |
+| 16 | 127 | 211 | 116 | 752 | 1,302 | 1,343 |
+| 17 | 438 | 556 | 372 | 1,647 | 3,182 | 6,750 |
+
+wasm is now about 1.4 times native (D3's run: 31.4 ms at 14 cards, 60.9 at
+15).  The mean over every decision inside a gate, the 249 of 10 cards or
+fewer included, is 17.3 ms at a gate of 14, about a frame, 28.4 at 15,
+46.4 at 16 and 176 at 17.  By the top row the desktop's gate of 14 took
+when D opened it natively, 186 ms on average and 1.4 seconds at the
+slowest, the web could take 15 cards (84 and 0.75), and 16 at that line
+(211 and 1.3); 17 is past it.  The process peaked at 1.7 GB resident;
+wasm32 caps memory at 4 GB.  Nothing is declared: a web gate is its own
+A/B.
+
 ### D: a wider gate
 
 The 10-card gate lets through 9.7% of the decisions.  The build takes 41 ms
