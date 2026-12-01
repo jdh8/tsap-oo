@@ -558,6 +558,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ExpectBot` stores each repeated group once in its DP graph (`Graph` in
+  `src/expect.rs`) and plays as before.  Claims that leave the same cards,
+  胡 and discards lead to the same nodes, and about one claim in five has a
+  group of its own from 14 cards up (`research/dp-nodes.md`, "Groups that
+  repeat").  The sweep takes each group's maximum once a step.  Release
+  build, before and after (`expect_time 300 1000 15 17`, the desktop's bot
+  at a gate of 15): 12.4 → 9.01 ms a decision on average, inside the gate
+  21.2 → 14.8 ms, slowest 338 → 222 ms.  Against `0f66a3e` (`RESHUFFLE=8`,
+  seed bases 1796139059 to 1796139095), zero deals part in each of four runs
+  (`dedup-zero-*`): the web's `ExpectBot` over 2,000 deals at four and at
+  two players, and the desktop's over 500 at four and at two at 8 胡.
 - The page shows the cards left to draw, 「可摸 N 張」, in place of the pile
   and its dead cards, 「牌堆 N 張（尾 6 張廢牌）」, and shows it above the
   discards, where the first discard no longer pushes it down.
