@@ -1404,6 +1404,111 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | C | The hint shows the chance to win: one more output of the same table, labelled with `Payoff::Win` | No | Batch 1's calibration passes |
 | D | Tables for 8 胡 | Two players: done, both settings wins.  Four players: candidate | The web is to give 8 胡 the same opponents |
 | E | Opponent inference: `live` replaced by inferred counts, the pattern key unchanged | Candidate | Route 1 has an inference to plug in |
+| F | The web two claims deep to 17 cards past the gate (declared, see below) | Candidate | The gate is closed at 15 (`expectation.md`, D5) |
+
+### F: the web two claims deep to 17 cards
+
+Declared 2026-12-02, before any deal of it is played.
+
+The gate (the most concealed cards at which the bot plays the exact DP) is 15
+on every client by the maintainer's call of 2026-12-02 (`expectation.md`,
+D5).  Past it the web plays a graph one claim deep at 16 to 20 cards
+(`deep` = 0), and the desktop two deep at 16 and 17 cards and one deep from
+18 (`deep` = 17).  Batch 2 set those depths by costs measured before "What a
+bot keeps" and the shared claim groups (`expectation.md`;
+`research/dp-nodes.md`, "Groups that repeat") made a build several times
+cheaper.  On both clients the slowest move is now the 15-card DP, so depth
+past the gate can be bought without lengthening the slowest move.  With the
+gate closed at 15, precision past it is the lever left.
+
+**Timing.**  Read 2026-12-02: pueue task `depth-time`,
+`expect_time 300 1000 15 <deep>` at `a7961ee`, alone in the queue,
+`nice -n19`, native release and `wasm32-wasip1` under node, on an Apple M4;
+the bot among three `HeuristicBot`s; milliseconds:
+
+| Client | Past the gate | Mean, 16 cards or more | Slowest, 16 or more | Mean, every decision | Slowest, every decision |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Web, wasm | `deep` = 0, as it ships | 1.11 | 20.0 | 9.59 | 332 |
+| Web, wasm | `deep` = 17 | 5.36 | 51.1 | 11.9 | 326 |
+| Web, wasm | `deep` = 20 | 18.1 | 161 | 17.9 | 327 |
+| Desktop, native | `deep` = 17, as it ships | 3.22 | 27.3 | 8.60 | 212 |
+| Desktop, native | `deep` = 20 | 12.1 | 87.0 | 13.2 | 232 |
+
+In every row the slowest move is a 15-card decision inside the gate; only the
+mean rises.  In wasm at `deep` = 17 the 16-card decisions average 7.01 ms
+(slowest 25.7 ms) and the 17-card ones 10.9 ms (slowest 51.1 ms).  At
+`deep` = 20 in wasm the 20-card decisions, the opening discards and the
+commonest decision of a round, average 29.2 ms and take 161 ms at the
+slowest; the page is also the mobile client and these are an M4's figures, so
+that candidate costs phones the most.
+
+**The prize.**  By the loss table of batch 3 (D = 16), what one claim deep
+gives up against the exact values that two deep does not:
+
+| Cards | N | R̂, k = 1 | R̂, k = 2 | N · (difference) |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 0.420 | 0.024 | 0.003 | 0.0088 |
+| 17 | 1.444 | 0.032 | 0.008 | 0.0347 |
+| 18 | 0.600 | 0.018 | 0.017 | 0.0006 |
+| 19 | 0.116 | 0.050 | 0.002 | 0.0056 |
+| 20 | 1.590 | 0.033 | 0.021 | 0.0191 |
+
+16 and 17 cards sum to 0.0435 points a round, and ρ = 0.132 / 0.271 makes
+that **+0.021 points a deal** for the web two deep to 17 cards.  All of 16 to
+20 cards sum to 0.0688 points a round, +0.034 points a deal, for the web two
+deep to 20; 18 to 20 cards sum to 0.0253 points a round, +0.012 points a
+deal, for the desktop going from `deep` = 17 to 20.  For scale, the same
+table gave a gate of 16 on the web +0.005 points a deal, and D5 measured it
+at +0.018 ± 0.005.  At 16 cards two deep leaves 0.003 points a decision of
+the 0.024 a gate of 16 takes back, for 7 ms on average in wasm against the
+131 ms of the exact DP there.  The table's predictions have missed both ways:
+batch 4 came in at 0.56 (web) and 0.76 (desktop) of its figures, D4 and D5 at
+3.5 and 3.6 times theirs; the 19-card row rests on 58 decisions.
+
+Only one candidate is declared here: the web two deep to 17 cards.  It is the
+play the desktop already has at 16 and 17 cards with the same tables
+(`Eval::default`), so it is one number in `bot` of `web/src/lib.rs`.  The web
+two deep to 20 cards and the desktop two deep to 20 cards are not declared;
+each is its own run, declared only after a win here.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花: the only table where the
+  web's gate is 15.  Every other web table keeps `deep` = 0 whatever this
+  reads.
+- **Candidate:** `EXPECT=new GATE_CARDS=15 SHALLOW=17`, the web's bot two
+  claims deep at 16 and 17 cards.
+- **Control:** `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=0`,
+  the web's bot as it ships at this table, from `main` HEAD when the run is
+  queued (`a7961ee` now; no code differs between the arms, only `deep`).  The
+  other three seats are `HeuristicBot`.
+- **Score:** the plain score of the deal; `NEXT_DEAL` and `DEAL` stay unset.
+- **`RESHUFFLE=8`.**  The seed base is the clock when the run starts.
+- **Deal count:** fixed by a trial run before the counted run starts: 400
+  deals at seed base 1, not counted, through the queue (`web-deep-17-trial`).
+  It reads the wall clock a deal, the share of deals that part and the
+  standard error.  The counted run (`web-deep-17`) has the fewest deals, in
+  whole tens of thousands, that bring the standard error to 0.008 by the
+  trial's, so that +0.021 is 2.6 standard errors.  That count is written here
+  before the run is queued.  If that count is more than 72 hours of the
+  machine, the run is not queued, and that is written here instead.
+- **Timing:** the table above; it gates nothing in the run.
+
+How to read it: on a win, `bot` in `web/src/lib.rs` goes to `(15, 17)` at
+this table, and the web's bot there is then the desktop's; the web's other
+tables keep `deep` = 0, each its own run, and the two candidates of two deep
+to 20 cards may then be declared.  On insufficient data or a loss the web
+stays one claim deep; on a loss the deals that moved the most are traced
+first.
+
+Trial read 2026-12-02: **the counted run is 160,000 deals.**  The trial
+(`web-deep-17-trial`, control `a7961ee`, seed base 1, pueue alone with every
+core, `nice -n19`) played its 400 deals in about 33 seconds, its build
+included, 0.08 a deal.  It parted on 70, 17.5% (among them a mean of −0.605,
+a standard deviation of 17.30 within a deal and 4.53 between deals), for
+−0.106 ± 0.159 points a deal, not counted.  A standard error of 0.008 by that
+takes 400 × (0.159 / 0.008)² ≈ 158,000 deals, so 160,000, some 3½ hours of
+the machine, under the 72 declared.
 
 ## Known approximations
 
