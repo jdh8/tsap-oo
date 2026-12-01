@@ -1070,6 +1070,17 @@ run took 0.7 hours, not 3.6.  Unlike four players, three gain on the
 desktop as much as on the web (+0.131).  So the desktop drops its
 hold-back at three players and 8 胡 on the whole 胡.
 
+Read 2026-12-01.  **`eight-3-base-desktop-eval` straddles 0:
+insufficient data.**  Seed base 1796096933, control `c5329e6`.  Over
+10,000 deals it parts on 5,773 (among them a mean of +0.063, a standard
+deviation of 6.18 within a deal and 1.16 between), +0.036 ± 0.019 points
+a deal, 95% CI [−0.000, +0.073]; its seat wins 33.72% of the deals
+against the control's 33.35%.  The standard error was put at 0.018; the
+run took 0.45 hours, not 3.9.  The CI touches 0 from above, and the
+web's gain was +0.058; still, a CI that straddles 0 is no win.  So the desktop keeps its hold-back at three players and 8
+胡 under a 底 of 1.  Of the four desktop runs two win, both on the whole
+胡, and both under the 底 are insufficient data.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

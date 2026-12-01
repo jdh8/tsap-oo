@@ -186,7 +186,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.017, [−0.015, +0.050], 20,000 deals, seed base 1796091431, 10,952
   part, insufficient data (`eight-base-desktop-eval`).  Three players on
   the whole 胡: +0.154 ± 0.038, [+0.079, +0.228], 15,000 deals, seed base
-  1796094395, 9,244 part, win (`eight-3-desktop-eval`).
+  1796094395, 9,244 part, win (`eight-3-desktop-eval`).  Three under a 底
+  of 1: +0.036 ± 0.019, [−0.000, +0.073], 10,000 deals, seed base
+  1796096933, 5,773 part, insufficient data (`eight-3-base-desktop-eval`).
 
 - On the web four and three players at 8 胡 play by 8 胡's `Outlook` (four's,
   h × 1.5) and four's tables learnt under it, on the whole 胡 and under a
