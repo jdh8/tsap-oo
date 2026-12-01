@@ -755,8 +755,8 @@ at 10 胡 on 760, +0.063 ± 0.029; two at 8 胡 on 673, +0.048 ± 0.042.  The
 task's first try stopped at the first replay on a path of the script's
 (`EVAL` relative to the tree, where `ab/run.sh` runs from `ab/`); the
 script was mended and the whole task run again, and these are the second
-try's numbers.  The wasm's size is still owed: it is not rebuilt beside
-the queue.
+try's numbers.  The wasm's size was read with the 8-胡 tables in too
+(below, "the 8-胡 tables wired in for the web").
 
 ## What 8 胡 lacks
 
@@ -1035,7 +1035,10 @@ The four replays are the same word for word, wired and as measured,
 against `a6fb4c3`: four players on the whole 胡 part on 691 of the 1,000
 deals, +0.020 ± 0.186; under a 底 of 1 on 643, −0.012 ± 0.087; three
 players on 719, +0.314 ± 0.161; three under a 底 of 1 on 680, +0.021 ±
-0.067.  The wasm's size is still owed: it is not rebuilt beside the queue.
+0.067.  The wasm, read once the queue was idle (`wasm-pack build --release
+--target web` at `efbe758`), is 3,161 KB, 2,787 KB under `gzip -9`, from
+1,709 KB and 1,452 KB: the two tables of two players under a 底 of 1 and
+these two, 1,438 KB, as put.  GitHub Pages' bound is 1 GB a site.
 
 Read 2026-12-01.  **`eight-desktop-eval` is a win: as the desktop's bot,
 four players at 8 胡 play better by 8 胡's `Outlook` and tables learnt

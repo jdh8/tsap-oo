@@ -108,7 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   learnt under it, and two players at 10 and at 8 胡 by tables of their own
   learnt under it, on the web and the desktop alike (`Eval::of`; each a
   win, `doc/variants.md`, "A 底 at the tables of two and three").  The
-  wasm takes two tables more, some 718 KB.  Wired as declared: against
+  wasm takes two tables more, 718 KB.  Wired as declared: against
   `adb28dc` no deal parts at the tables the new arms are not for (eleven
   runs of 2,000 deals as the web's bot, three of 500 as the desktop's),
   and the first 1,000 deals of each of the three web runs replay the same
@@ -197,7 +197,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plays the same on the whole 胡, where its own runs won too; under a 底
   it keeps its play, its runs there being insufficient data.  Any other 底
   keeps 10 胡's.
-  The wasm takes two tables more, some 718 KB.  The runs of zero deals at
+  The wasm takes two tables more, 718 KB: with the two above it is 3,161
+  KB, 2,787 KB gzipped, from 1,709 KB and 1,452 KB.  The runs of zero deals at
   the other tables and the four replays are declared in `doc/variants.md`
   and run as `eight-wired` against `116311d`: zero deals part in each of
   fifteen runs, 2,000 deals as the web's bot and 500 as the desktop's (seed
