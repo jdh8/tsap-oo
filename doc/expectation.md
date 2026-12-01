@@ -30,7 +30,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The core: graph, sweep, tests, timing | No, and zero deals that part must be measured | All tests pass; 10 cards average within 50 ms | Done: 14 ms |
 | 2 | The table model's four constants, measured from self-play | No | The predicted win rate matches the actual (see "Calibration") | Done: high, explained by h |
 | 3 | `ExpectBot`, a 10-card gate, A/B | Candidate | Commit only on a win | Done: win, +0.076 |
-| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours; D4, the web opened to 15 cards at four and 10 胡, win, +0.141; D5, the web opened to 16 cards, win, +0.018, shipping left to the maintainer |
+| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours; D4, the web opened to 15 cards at four and 10 胡, win, +0.141; D5, the web opened to 16 cards, win, +0.018, not shipped: the web is the mobile client and stays at 15 |
 
 Batch 1's 50 ms was declared beforehand: the census takes 11 ms at 10 cards,
 and a core more than five times slower would mean the cost estimates below
@@ -344,7 +344,7 @@ with the deal count and the seed base fixed before the run.
 | D2 | 15 to 17 cards, with `Discards::Live` in the graph | A, `Prune` | Candidate | D is a win | Stopped: too slow, no need to measure whether it wins |
 | D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Not run: the trial put 290,000 deals at 80 hours, over the 72 declared |
 | D4 | The web's gate opened to 15 cards | A, "What a bot keeps", in wasm | Candidate | C's timing in wasm | Done: win, +0.141 |
-| D5 | The web's gate opened to 16 cards | A, the shared groups, in wasm | Candidate | D4 is a win | Done: win, +0.018; shipping is the maintainer's call |
+| D5 | The web's gate opened to 16 cards | A, the shared groups, in wasm | Candidate | D4 is a win | Done: win, +0.018; not shipped, the web stays at 15; gates of 16 or more are the desktop's |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Not started |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
@@ -887,6 +887,23 @@ figure).  As declared, nothing ships by itself.  **Whether the web goes to
 maintainer; nothing changes in `web/src/lib.rs` until then.**  The desktop's
 slowest move at a gate of 16 has not been timed yet; it would be timed
 before the desktop follows.
+
+Decided 2026-12-02 on the maintainer's call: **the web stays at a gate of 15
+at this table (four players at 10 胡); D5's win of +0.018 ± 0.005 points a
+deal is not shipped on the web.**  The page in `web/` is also the mobile
+client: the 0.78 s slowest move was timed under node on an Apple M4, and the
+hint runs synchronously on the page's main thread, so on a phone it is a
+frozen page for several times as long; no phone has been timed.  Lowering the
+web to 14 was considered and declined: the slowest 14-card move in the table
+above is 279 ms against 321 ms at 15 cards, so it would shorten the worst move
+by about 13% and give up the 15-card part of D4's win.  From here on,
+experiments with a gate of 16 cards or more are for the desktop (`tauri/`,
+native code), which no longer follows the web to 16; a wider desktop gate is
+its own declared A/B with the desktop's bot (DP to the gate, a graph one claim
+deep to 17 cards), since D5 measured the web's bot.  The rule that the desktop
+must not gate below the web still holds, and a desktop gate of 16 or more
+satisfies it.  The desktop's timing at a gate of 16 (`desktop-time-16`) is
+still queued and will be read below when it finishes.
 
 ### J: the next deal
 
