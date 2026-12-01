@@ -855,6 +855,25 @@ deviation of 18.50 within a deal and 8.89 between deals), for −0.058 ±
 machine, under the 72 declared.  Twenty-two deals make that standard error
 a rough one; the count stands as declared.
 
+Read 2026-12-02 (`web-time-16`, `expect_time 300 1000 16 0` at `4b12eeb`
+for `wasm32-wasip1` under node, pueue alone, `nice -n19`, 42 seconds): the
+web's bot at a gate of 16, which plays the exact DP at 16 cards or fewer and
+the graph one claim deep past it, among three `HeuristicBot`s (times in
+milliseconds).  Over every decision the mean is 15.4 ms and the slowest
+783 ms, at 16 cards; the gate of 15 as it ships had a slowest move of
+531 ms before repeated claim groups were shared (`web-time-15`, D4), and
+the 15-card row here, after the sharing, tops out at 321 ms.  **A gate of
+16 would make the web's slowest move about 0.78 s.**
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Max |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 or fewer | 1,333 | 27.0 | 6.46 | 116 | 287 | 783 |
+| 14 | 289 | 28.7 | 19.5 | 94.5 | 129 | 279 |
+| 15 | 224 | 48.0 | 33.1 | 145 | 245 | 321 |
+| 16 | 110 | 131 | 80.7 | 485 | 764 | 783 |
+| over 16 | 1,076 | 1.16 | 0.96 | 2.54 | 4.50 | 19.9 |
+| 20 | 450 | 1.63 | 1.39 | 3.44 | 5.23 | 19.9 |
+
 ### J: the next deal
 
 Declared 2026-12-01, before any deal of it is played.
