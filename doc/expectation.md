@@ -30,7 +30,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The core: graph, sweep, tests, timing | No, and zero deals that part must be measured | All tests pass; 10 cards average within 50 ms | Done: 14 ms |
 | 2 | The table model's four constants, measured from self-play | No | The predicted win rate matches the actual (see "Calibration") | Done: high, explained by h |
 | 3 | `ExpectBot`, a 10-card gate, A/B | Candidate | Commit only on a win | Done: win, +0.076 |
-| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours; D4, the web opened to 15 cards, 200,000 deals queued |
+| 4 | Applications, see the table below | Each its own | Batch 3 is a win | In progress: B done, win, +0.047; C's hint changed to `ExpectBot`, marking points inside the gate; D, the desktop opened to 14 cards, win, +0.132; D2 stopped; D3, a gate of 19, not run: 290,000 deals put at 80 hours; D4, the web opened to 15 cards at four and 10 胡, win, +0.141 |
 
 Batch 1's 50 ms was declared beforehand: the census takes 11 ms at 10 cards,
 and a core more than five times slower would mean the cost estimates below
@@ -342,7 +342,7 @@ with the deal count and the seed base fixed before the run.
 | D | The desktop's gate opened to 14 cards | A | Candidate | A is a win | Done: win, +0.132 |
 | D2 | 15 to 17 cards, with `Discards::Live` in the graph | A, `Prune` | Candidate | D is a win | Stopped: too slow, no need to measure whether it wins |
 | D3 | The desktop's gate opened to 19 cards, nothing pruned | A, "What a bot keeps" | Candidate | D is a win | Not run: the trial put 290,000 deals at 80 hours, over the 72 declared |
-| D4 | The web's gate opened to 15 cards | A, "What a bot keeps", in wasm | Candidate | C's timing in wasm | Declared; the trial fixed 200,000 deals, queued |
+| D4 | The web's gate opened to 15 cards | A, "What a bot keeps", in wasm | Candidate | C's timing in wasm | Done: win, +0.141 |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Not started |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
@@ -731,6 +731,16 @@ deviation of 17.42 within a deal and 2.28 between deals), for −0.081 ±
 0.199 points a deal.  A standard error of 0.009 by that takes
 400 × (0.199 / 0.009)² ≈ 195,600 deals, so 200,000, some 2¼ hours of the
 machine, under the 72 declared.
+
+D4's result (`web-gate-15`, control `425cec5`, seed base 1796124988,
+200,000 deals, pueue alone, `nice -n19`, 2½ hours): 69,313 deals part, 35%
+(among them a mean of +0.407, a standard deviation of 17.36 within a deal
+and 4.47 between deals), and seat 1 wins 25.65% against the control's
+25.30%; candidate minus control is **+0.141 ± 0.010 points a deal, 95% CI
+[+0.121, +0.161], a win**, six times the +0.023 predicted and 3.5 times
+the +0.040 the loss table gives.  The web's gate goes to 15 for four
+players at 10 胡 once the shallow graph's slowest move in wasm is timed
+again; the other tables stay at 10 until each is declared and run.
 
 ### E: the chance to win and the expected 胡
 
