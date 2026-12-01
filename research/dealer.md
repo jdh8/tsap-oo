@@ -12,12 +12,14 @@ DP (`ExpectBot`'s exact dynamic program, `doc/expectation.md`) could take
 
 - **The dealer wins 30% of rounds.**  Win shares fall to 25%, 22% and 20%
   further round.  The dealer scores +3.1 ± 0.04 a round under
-  `HeuristicBot`.
-- **A win is worth about +3.4 points beyond the round,
+  `HeuristicBot` (+3.3 ± 0.16 under the desktop bots).
+- **A win is worth about +3.4 points beyond the round (+3.6 desktop),
   whoever wins.**  That is `g(0)`, the value of taking the next deal.
 - **The change is largest for seats far from the deal.**  At place 3 under
   `HeuristicBot`, a win moves `g` from −2.25 to +3.42, 5.7 points, against
   a loss's −1.28.
+- **The two bots agree within their errors.**  The desktop's dealer edge
+  is a little larger.
 
 ## Method
 
@@ -38,8 +40,10 @@ with `x` the chance nobody wins, solved by value iteration.  "Win pays" is
 `g(j − k)` over the other seats' wins (`k ≠ j`) weighted by `w(k)`; "no
 win pays" is `g(j)`, the place kept.
 
-It ran through `pueue` alone with `nice -n19`: task `probe-dealer`
-(`dealer 400000 1807000000`, four `HeuristicBot`s, 3.5 minutes).
+Both ran through `pueue` alone with `nice -n19`: task `probe-dealer`
+(`dealer 400000 1807000000`, four `HeuristicBot`s, 3.5 minutes) and task
+`probe-dealer-desktop` (`BOT=desktop dealer 20000 1807100000`, four of the
+desktop's `ExpectBot`s, gate 14, a graph to 17, 21 minutes).
 
 ## Numbers
 
@@ -52,6 +56,16 @@ Four `HeuristicBot`s (400,000 rounds; nobody wins 3.18%).  Win pays
 |     1 | 0.2469 |    12.12 | +0.154 | 0.033 | +0.316 |    -0.960 |
 |     2 | 0.2153 |    12.16 | -1.351 | 0.032 | -1.493 |    -1.104 |
 |     3 | 0.2041 |    12.16 | -1.894 | 0.031 | -2.246 |    -1.281 |
+
+Four desktop `ExpectBot`s (20,000 rounds; nobody wins 1.71%).  Win pays
+`g(0)` = +3.587; no win pays `g(j)`.
+
+| place |   wins | 胡 a win |  score |    se |      g | loss pays |
+| ----: | -----: | -------: | -----: | ----: | -----: | --------: |
+|     0 | 0.3108 |    12.13 | +3.261 | 0.160 | +3.587 |    -1.264 |
+|     1 | 0.2498 |    11.93 | +0.103 | 0.148 | +0.271 |    -0.999 |
+|     2 | 0.2152 |    11.98 | -1.508 | 0.141 | -1.668 |    -1.178 |
+|     3 | 0.2071 |    12.03 | -1.856 | 0.140 | -2.189 |    -1.339 |
 
 ## What it means for the DP
 
@@ -69,4 +83,5 @@ the A/B's score is an open decision.
 ```sh
 git apply research/dealer.patch
 cargo run --release --example dealer -- 400000 1807000000
+BOT=desktop cargo run --release --example dealer -- 20000 1807100000
 ```
