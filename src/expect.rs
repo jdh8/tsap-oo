@@ -320,8 +320,8 @@ struct Entry {
     /// [`discarded`](Outlook::discarded) weigh it by
     rank: Rank,
     kind: Kind,
-    /// Groups `first..last`: the claims, each a list of the nodes its
-    /// discards lead to
+    /// Claims `first..last`, each with the group of nodes its discards
+    /// lead to
     first: u32,
     last: u32,
 }
@@ -351,6 +351,11 @@ pub struct Graph {
     /// Each node's entries end here in `entries`
     ends: Vec<u32>,
     entries: Vec<Entry>,
+    /// Each claim's group.  Claims that leave the same cards, 胡 and
+    /// discards lead to the same nodes, and share one: about one claim in
+    /// five has a group of its own from 14 cards up
+    /// (`research/dp-nodes.md`, "Groups that repeat").
+    claims: Vec<u32>,
     /// Each group's children end here in `children`
     groups: Vec<u32>,
     children: Vec<u32>,
@@ -383,6 +388,7 @@ impl Graph {
             prune,
             layouts: [1, 16].map(|cost| Solver::new(rules.concealed, Some(cost)).locked()),
             index: Memo::default(),
+            shared: Memo::default(),
             depth: 0,
             graph: Self {
                 rules: *rules,
@@ -398,6 +404,7 @@ impl Graph {
                 depths: vec![0],
                 ends: Vec::new(),
                 entries: Vec::new(),
+                claims: Vec::new(),
                 groups: Vec::new(),
                 children: Vec::new(),
             },
@@ -446,7 +453,19 @@ impl Graph {
     /// How many edges: a claim followed by a discard
     #[must_use]
     pub fn edges(&self) -> usize {
-        self.children.len()
+        self.claims
+            .iter()
+            .map(|&group| self.children(group).len())
+            .sum()
+    }
+
+    /// The nodes `group`'s discards lead to
+    fn children(&self, group: u32) -> &[u32] {
+        let first = match group {
+            0 => 0,
+            _ => self.groups[group as usize - 1],
+        };
+        &self.children[first as usize..self.groups[group as usize] as usize]
     }
 
     /// The nodes [`Prune::depth`] left unexpanded, in order
@@ -540,6 +559,7 @@ impl Graph {
         };
         let mut before = vec![0.0; self.len()];
         let mut after = before.clone();
+        let mut bests = vec![0.0; self.groups.len()];
         for (step, k) in outlook.segments(draws).into_iter().enumerate() {
             let end = at(&outlook.end, k);
             // One card of a segment is its draw, but of the last, which has
@@ -559,17 +579,15 @@ impl Graph {
             let (d, s) = (split(draw, drawn), split(discard, discarded));
             let weights: [f64; 7] = std::array::from_fn(|r| d * drawn[r] + s * discarded[r]);
             let eat = (outlook.eat / (draw + discard)).min(1.0);
-            let best = |group: u32| {
-                let first = if group == 0 {
-                    0
-                } else {
-                    self.groups[group as usize - 1]
-                };
-                self.children[first as usize..self.groups[group as usize] as usize]
+            // Each group once, however many claims share it
+            for (group, best) in (0..).zip(&mut bests) {
+                *best = self
+                    .children(group)
                     .iter()
                     .map(|&child| before[child as usize])
-                    .fold(f64::NEG_INFINITY, f64::max)
-            };
+                    .fold(f64::NEG_INFINITY, f64::max);
+            }
+            let best = |claim: u32| bests[self.claims[claim as usize] as usize];
             let forced = |entry: &Entry| {
                 (entry.first..entry.last)
                     .map(best)
@@ -1072,6 +1090,8 @@ struct Build<'a> {
     /// `HeuristicBot`'s two layouts, for [`Discards`]
     layouts: [Solver; 2],
     index: Memo<(Hand, u32), u32>,
+    /// The group of each claim's cards left, 胡 and discards tried
+    shared: Memo<(Hand, u32, Hand), u32>,
     /// The depth of the nodes being added
     depth: u32,
     graph: Graph,
@@ -1107,21 +1127,29 @@ impl Build<'_> {
     fn group(&mut self, hand: Hand, base: u32, card: Card, taken: Hand) -> bool {
         // `taken` is held; `-` would check every count.
         let rest = Hand::from_bits_retain(hand.to_bits() - taken.to_bits());
-        let start = self.graph.children.len();
-        // The distinct discards in card order, read off the counts' bits
-        let mut discards = self.discards(rest, card).to_bits();
-        while discards != 0 {
-            let index = discards.trailing_zeros() / 4;
-            discards &= !(0xF << (4 * index));
-            let left = Hand::from_bits_retain(rest.to_bits() - (1 << (4 * index)));
-            let child = self.node(left, base);
-            self.graph.children.push(child);
+        let tried = self.discards(rest, card);
+        if tried.is_empty() {
+            return false;
         }
-        let added = self.graph.children.len() > start;
-        if added {
+        let group = if let Some(&group) = self.shared.get(&(rest, base, tried)) {
+            group
+        } else {
+            // The distinct discards in card order, read off the counts' bits
+            let mut discards = tried.to_bits();
+            while discards != 0 {
+                let index = discards.trailing_zeros() / 4;
+                discards &= !(0xF << (4 * index));
+                let left = Hand::from_bits_retain(rest.to_bits() - (1 << (4 * index)));
+                let child = self.node(left, base);
+                self.graph.children.push(child);
+            }
             self.graph.groups.push(self.graph.children.len() as u32);
-        }
-        added
+            let group = u32::try_from(self.graph.groups.len() - 1).expect("groups fit in u32");
+            self.shared.insert((rest, base, tried), group);
+            group
+        };
+        self.graph.claims.push(group);
+        true
     }
 
     fn expand(&mut self, node: usize) {
@@ -1134,7 +1162,7 @@ impl Build<'_> {
         let whole: u32 = exact.iter().flatten().sum();
         let open = exact.iter().filter(|hu| hu.is_none()).count();
         for (card, count) in self.live.distinct() {
-            let first = self.graph.groups.len() as u32;
+            let first = self.graph.claims.len() as u32;
             let (block, i) = place(card);
             let (slot, own) = (slots[block], exact[block]);
             let win = self.kept.moves(slot).cards[i]
@@ -1156,7 +1184,7 @@ impl Build<'_> {
                 } else if card.rank == Rank::General {
                     Some(Kind::General)
                 } else {
-                    (self.graph.groups.len() as u32 > first).then_some(Kind::Claim { pong })
+                    (self.graph.claims.len() as u32 > first).then_some(Kind::Claim { pong })
                 }
             };
             if let Some(kind) = kind {
@@ -1165,7 +1193,7 @@ impl Build<'_> {
                     rank: card.rank,
                     kind,
                     first,
-                    last: self.graph.groups.len() as u32,
+                    last: self.graph.claims.len() as u32,
                 });
             }
         }
