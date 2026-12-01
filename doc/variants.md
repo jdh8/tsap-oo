@@ -1037,6 +1037,17 @@ deals, +0.020 ± 0.186; under a 底 of 1 on 643, −0.012 ± 0.087; three
 players on 719, +0.314 ± 0.161; three under a 底 of 1 on 680, +0.021 ±
 0.067.  The wasm's size is still owed: it is not rebuilt beside the queue.
 
+Read 2026-12-01.  **`eight-desktop-eval` is a win: as the desktop's bot,
+four players at 8 胡 play better by 8 胡's `Outlook` and tables learnt
+under it.**  Seed base 1796086819, control `c5329e6`.  Over 30,000 deals
+it parts on 17,446 (among them a mean of +0.147, a standard deviation of
+18.45 within a deal and 3.56 between), +0.085 ± 0.033 points a deal, 95%
+CI [+0.021, +0.149]; its seat wins 25.75% of the deals against the
+control's 25.31%.  The standard error was put at 0.040; the run took 1.3
+hours, not 7.5, after the speed-up of `c5329e6`.  The gain is under a
+third of the web's +0.293.  So the desktop drops its hold-back at four
+players and 8 胡 on the whole 胡.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can
