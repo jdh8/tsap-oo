@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ExpectBot::dealing` (off by default) makes the bot's DP, inside its gate,
+  pay what the next deal is worth: a win pays `NEXT_DEAL` of the dealer more,
+  another seat's win `NEXT_DEAL_LOST` of the seat's place, and an exhausted
+  pile or a 相公 `NEXT_DEAL` of its place; the constants are g of
+  `research/dealer.md`, measured at four players at 10 胡.  `ab/` takes `DEAL`
+  to give it to the candidate and `NEXT_DEAL` to score both arms with g,
+  printing the plain score beside.  Measured as application J of
+  `doc/expectation.md` (control `e38f1c5`, `RESHUFFLE=8`, 100,000 deals, seed
+  base 1796143229, declared before the data): 10,104 deals part;
+  −0.009 ± 0.008 points a deal with g, 95% CI [−0.025, +0.008], insufficient
+  data; plain −0.008 ± 0.008.  So no bot ships with it.
 - `BOT=desktop` seats four of the desktop client's `ExpectBot`s (gated at
   14, a graph to 17 before) in `arena`, `census` and `danger` in place of
   `HeuristicBot`, for the book's self-play numbers by the bot that ships.

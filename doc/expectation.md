@@ -350,7 +350,7 @@ with the deal count and the seed base fixed before the run.
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
 | H | Monte Carlo's playouts and leaves | The points of a choice | Candidate | A is a win | Not started |
 | I | Labels for long hands, to train an eval past the gate | The values of nodes | No | D is a win | Design: [`eval.md`](eval.md) |
-| J | The next deal: a win, a loss and an exhausted pile pay g of the place they leave | A, `research/dealer.md` | Candidate | D4 is a win | Declared |
+| J | The next deal: a win, a loss and an exhausted pile pay g of the place they leave | A, `research/dealer.md` | Candidate | D4 is a win | Done: insufficient data, −0.009 ± 0.008; the bots stay |
 
 ### A: `ExpectBot` against `HeuristicBot`
 
@@ -953,6 +953,19 @@ deals); seat 1 won 22.47% against the control's 22.75%.  With g it read
 error of 0.010 by that takes 400 × (0.151 / 0.010)² ≈ 91,200 deals, so
 100,000, some 1¼ hours of the machine, under the 72 declared.  The control
 stays `e38f1c5`, the code without g, as in the trial.
+
+J's result (`j-next-deal`, candidate `88f09fa`, control `e38f1c5`, seed base
+1796143229, 100,000 deals, `RESHUFFLE=8`, pueue alone, `nice -n19`,
+63 minutes): 10,104 deals part, 10% (among them a mean of −0.088 with g, a
+standard deviation of 18.46 within a deal and 5.30 between deals), and seat 1
+wins 25.72% against the control's 25.73%; candidate minus control on the
+score with g is **−0.009 ± 0.008 points a deal, 95% CI [−0.025, +0.008],
+insufficient data**, with the plain score at −0.008 ± 0.008 points a deal and
+the standard error at 0.008, under the 0.010 the run was sized for.  As
+declared, the bots stay as they are: no bot on the web or the desktop pays g,
+and `ExpectBot::dealing` stays in the crate, off by default and used by no
+bot that ships.  The "last game" setting is not asked, and no other table is
+declared for J.
 
 ### E: the chance to win and the expected 胡
 
