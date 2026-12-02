@@ -582,6 +582,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The web's bot (the hint and the opponents) at four players at 10 胡, with
+  no 底 or 點花, plays a graph two claims deep at 16 and 17 cards past its
+  gate of 15, as the desktop's does, instead of one deep (`doc/eval.md`, F).
+  Against the web's bot one deep, three `HeuristicBot`s beside (control
+  `a7961ee`, `RESHUFFLE=8`, 160,000 deals, seed base 1796160825, declared
+  before the data), 31,184 deals part, and seat 1 wins 25.86% against
+  25.78%; candidate minus control is +0.040 ± 0.008 points a deal, 95% CI
+  [+0.024, +0.056], a win.  As wasm on an M4 a decision of 16 cards or more
+  takes 5.36 ms on average against 1.11, and 51 ms at the slowest against
+  20; the slowest move of all is still a 15-card DP, about 0.33 s.
 - The web page's hint and opponents play by the DP with 15 concealed cards
   or fewer instead of 10 at four players at 10 胡 with no 底 or 點花; every
   other web table stays at 10.  In application D4 of `doc/expectation.md`,

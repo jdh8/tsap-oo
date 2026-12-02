@@ -26,13 +26,14 @@ const HUMAN: Seat = Seat::ALL[0];
 /// must not gate below the web, 9 ms a decision on average and 0.22 s at
 /// the slowest.  Past the gate it plays by a
 /// graph one claim deep, two to 17 cards on the desktop (`doc/eval.md`,
-/// batch 4), its leaves read from the tables of that table.
+/// batch 4) and on the web where its gate is 15 (`doc/eval.md`, F), its
+/// leaves read from the tables of that table.
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured =
         rules.players == 4 && rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured) {
         (true, _) => (15, 17),
-        (false, true) => (15, 0),
+        (false, true) => (15, 17),
         (false, false) => (10, 0),
     };
     let bot = ExpectBot::new(rules).gated(gate);

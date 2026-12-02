@@ -1404,7 +1404,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | C | The hint shows the chance to win: one more output of the same table, labelled with `Payoff::Win` | No | Batch 1's calibration passes |
 | D | Tables for 8 胡 | Two players: done, both settings wins.  Four players: candidate | The web is to give 8 胡 the same opponents |
 | E | Opponent inference: `live` replaced by inferred counts, the pattern key unchanged | Candidate | Route 1 has an inference to plug in |
-| F | The web two claims deep to 17 cards past the gate (declared, see below) | Candidate | The gate is closed at 15 (`expectation.md`, D5) |
+| F | The web two claims deep to 17 cards past the gate (see below) | Yes: a win, shipped | The gate is closed at 15 (`expectation.md`, D5) |
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (declared, see below) | Candidate | The same |
 
@@ -1511,6 +1511,15 @@ a standard deviation of 17.30 within a deal and 4.53 between deals), for
 −0.106 ± 0.159 points a deal, not counted.  A standard error of 0.008 by that
 takes 400 × (0.159 / 0.008)² ≈ 158,000 deals, so 160,000, some 3½ hours of
 the machine, under the 72 declared.
+
+Read 2026-12-02 (`web-deep-17`, control `a7961ee`, 160,000 deals, seed base
+1796160825, `RESHUFFLE=8`): 31,184 deals part, 19.5%, and among them the mean
+is +0.207, with a standard deviation of 18.40 within a deal and 3.61 between
+deals.  Seat 1 wins 25.86% against the control's 25.78%.  **Candidate minus
+control: +0.040 ± 0.008 points a deal, 95% CI [+0.024, +0.056], a win**, 1.9
+times the table's +0.021.  So `bot` in `web/src/lib.rs` goes to `(15, 17)` at
+four players at 10 胡 with no 底 or 點花, and the web's bot there is the
+desktop's.  The web's other tables keep `(10, 0)` until H is called.
 
 ### G: two claims deep to 20 cards
 
