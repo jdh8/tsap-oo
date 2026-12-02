@@ -9,25 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A graph two claims deep to 17 cards for the web's bot at three players at
-  10 胡 with no 底 or 點花, measured and not shipped (`doc/eval.md`, H):
-  with the web's bot gated at 10 and two deep to 17 against it one deep, two
-  `HeuristicBot`s beside (control `fef3207`, `RESHUFFLE=8`, 40,000 deals,
-  seed base 1796173874, declared before the data), 17,591 deals part, and
-  seat 1 wins 34.15% against 33.78%; candidate minus control is
-  +0.105 ± 0.020 points a deal, 95% CI [+0.066, +0.144], a win.  It costs
-  what it does at two players, so the web stays one claim deep there too
-  until the maintainer's call.
-- A graph two claims deep to 17 cards for the web's bot at two players at
-  10 胡 with no 底 or 點花, measured and not shipped (`doc/eval.md`, H):
-  with the web's bot gated at 10 and two deep to 17 against it one deep,
-  one `HeuristicBot` beside (control `fef3207`, `RESHUFFLE=8`, 40,000 deals,
-  seed base 1796173270, declared before the data), 15,848 deals part, and
-  seat 1 wins 51.14% against 50.74%; candidate minus control is
-  +0.081 ± 0.012 points a deal, 95% CI [+0.058, +0.105], a win.  As wasm on
-  an M4 it raises the slowest move at a table gated at 10 from about 21 ms
-  to about 53 ms and the mean from 0.74 to 3.68 ms, so the web stays one
-  claim deep there until the maintainer's call.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control
@@ -601,6 +582,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The web's bot (the hint and the opponents) at two and three players at
+  10 胡, with no 底 or 點花, plays a graph two claims deep at 11 to 17 cards
+  past its gate of 10 instead of one deep (`doc/eval.md`, H), on the
+  maintainer's call on the timing: as wasm on an M4 the slowest move at such
+  a table goes from about 21 ms to about 53 ms and the mean from 0.74 to
+  3.68 ms, p95 14.7 ms.  Against the web's bot one deep (control `fef3207`,
+  `RESHUFFLE=8`, 40,000 deals a table, declared before the data), at two
+  players (seed base 1796173270) 15,848 deals part, seat 1 wins 51.14%
+  against 50.74%, and candidate minus control is +0.081 ± 0.012 points a
+  deal, 95% CI [+0.058, +0.105], a win; at three players (seed base
+  1796173874) 17,591 deals part, seat 1 wins 34.15% against 33.78%, and it is
+  +0.105 ± 0.020, 95% CI [+0.066, +0.144], a win.  The web's other tables
+  stay one claim deep past a gate of 10.
 - The web's bot (the hint and the opponents) at four players at 10 胡, with
   no 底 or 點花, plays a graph two claims deep at 16 and 17 cards past its
   gate of 15, as the desktop's does, instead of one deep (`doc/eval.md`, F).

@@ -1406,7 +1406,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | E | Opponent inference: `live` replaced by inferred counts, the pattern key unchanged | Candidate | Route 1 has an inference to plug in |
 | F | The web two claims deep to 17 cards past the gate (see below) | Yes: a win, shipped | The gate is closed at 15 (`expectation.md`, D5) |
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind F on the maintainer's call |
-| H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (declared, see below) | Candidate | The same |
+| H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 
 ### F: the web two claims deep to 17 cards
 
@@ -1711,6 +1711,10 @@ deal and 2.95 between deals.  Seat 1 wins 34.15% against the control's
 [+0.066, +0.144], a win**, 1.7 times the table's rough +0.062.  Not shipped:
 the table of three stays at `(10, 0)` until the maintainer's call, the same
 one as the table of two's.
+
+Called 2026-12-02 by the maintainer, on the timing above ("still fast
+enough"): `bot` in `web/src/lib.rs` goes to `(10, 17)` at both tables.  The
+web's 8-胡 tables and those under a 底 or with 點花 keep `(10, 0)`.
 
 ## Known approximations
 
