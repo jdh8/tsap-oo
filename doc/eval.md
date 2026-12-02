@@ -1694,6 +1694,15 @@ on an Apple M4, four players at 10 胡; milliseconds):
 from about 21 ms to about 53 ms, and the mean from 0.74 to 3.68 ms.**  p95
 stays under a frame (16.7 ms), and these are an M4's figures.
 
+Read 2026-12-02 at two players (`web-deep-17-2`, control `fef3207`, 40,000
+deals, seed base 1796173270, `RESHUFFLE=8`): 15,848 deals part, 39.6%, and
+among them the mean is +0.205, with a standard deviation of 9.50 within a
+deal and 1.87 between deals.  Seat 1 wins 51.14% against the control's
+50.74%.  **Candidate minus control: +0.081 ± 0.012 points a deal, 95% CI
+[+0.058, +0.105], a win**, 1.7 times the table's +0.047.  Not shipped: the
+table of two stays at `(10, 0)` until the maintainer's call on the timing
+above.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the

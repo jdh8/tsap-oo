@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A graph two claims deep to 17 cards for the web's bot at two players at
+  10 胡 with no 底 or 點花, measured and not shipped (`doc/eval.md`, H):
+  with the web's bot gated at 10 and two deep to 17 against it one deep,
+  one `HeuristicBot` beside (control `fef3207`, `RESHUFFLE=8`, 40,000 deals,
+  seed base 1796173270, declared before the data), 15,848 deals part, and
+  seat 1 wins 51.14% against 50.74%; candidate minus control is
+  +0.081 ± 0.012 points a deal, 95% CI [+0.058, +0.105], a win.  As wasm on
+  an M4 it raises the slowest move at a table gated at 10 from about 21 ms
+  to about 53 ms and the mean from 0.74 to 3.68 ms, so the web stays one
+  claim deep there until the maintainer's call.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control
