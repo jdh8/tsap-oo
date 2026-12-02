@@ -692,6 +692,8 @@ pub struct ExpectBot {
     /// Past the gate: the tables that value a leaf, and the most cards a
     /// graph two claims deep is built for, one deep beyond
     shallow: Option<(Eval, usize)>,
+    /// The most cards a graph three claims deep is built for past the gate
+    deeper: usize,
     /// Unseen cards taken for gone: see [`gone_mut`](Self::gone_mut)
     gone: Hand,
     /// Whether a discard is worth less by its [`Giveaway::cost`]
@@ -747,6 +749,7 @@ impl ExpectBot {
             outlook,
             cards: 10,
             shallow: None,
+            deeper: 0,
             gone: Hand::EMPTY,
             wary: false,
             kept: Kept::new(rules),
@@ -801,6 +804,16 @@ impl ExpectBot {
         self
     }
 
+    /// The same bot, past its gate, playing by a graph three claims deep
+    /// with `cards` concealed cards or fewer once it has discarded, where
+    /// [`shallow`](Self::shallow) has it two deep or one; nothing without
+    /// `shallow` (`doc/eval.md`, I)
+    #[must_use]
+    pub const fn deeper(mut self, cards: usize) -> Self {
+        self.deeper = cards;
+        self
+    }
+
     /// The same bot discarding by each card's value less its
     /// [`Giveaway::cost`], what the public cards say it gives the next
     /// seat, wherever it values discards in points; its claims are as
@@ -852,7 +865,11 @@ impl ExpectBot {
         if draws > crate::eval::DRAWS || self.outlook.segments(draws).len() > crate::eval::CARDS {
             return None;
         }
-        Some(Some(if cards <= *deep { 2 } else { 1 }))
+        Some(Some(match cards {
+            _ if cards <= self.deeper => 3,
+            _ if cards <= *deep => 2,
+            _ => 1,
+        }))
     }
 
     /// Whether the bot values its answers in points at `view`'s table with
@@ -1474,8 +1491,11 @@ mod tests {
     #[test]
     fn a_bot_that_stays_plays_as_a_new_one() {
         let rules = Rules::new();
-        // The DP to 10 cards, two claims deep to 12 and one beyond
-        let new = ExpectBot::new(&rules).shallow(Eval::of(&rules), 12);
+        // The DP to 10 cards, three claims deep at 11, two at 12 and one
+        // beyond
+        let new = ExpectBot::new(&rules)
+            .shallow(Eval::of(&rules), 12)
+            .deeper(11);
         let (mut stays, mut greedy) = (new.clone(), HeuristicBot::new(&rules));
         let mut rng = Rng(0x0bad_cafe_dead_beef);
         let mut decisions = 0;

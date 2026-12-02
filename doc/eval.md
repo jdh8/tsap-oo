@@ -1407,6 +1407,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | F | The web two claims deep to 17 cards past the gate (see below) | Yes: a win, shipped | The gate is closed at 15 (`expectation.md`, D5) |
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
+| I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind G on the maintainer's suggestion |
 
 ### F: the web two claims deep to 17 cards
 
@@ -1715,6 +1716,100 @@ one as the table of two's.
 Called 2026-12-02 by the maintainer, on the timing above ("still fast
 enough"): `bot` in `web/src/lib.rs` goes to `(10, 17)` at both tables.  The
 web's 8-胡 tables and those under a 底 or with 點花 keep `(10, 0)`.
+
+### I: three claims deep at 16 to 18 cards
+
+Declared 2026-12-02, before any deal of it is counted.
+
+The maintainer suggested more depth on the desktop just above the gate, at 16
+to 18 cards.  As it ships, the desktop's bot gates at 15, plays two claims
+deep at 16 and 17 cards and one deep from 18; G, in flight, asks about two
+deep at 18 to 20.  The depth was hard-coded to two or one.
+`ExpectBot::deeper(cards)` now makes the graph three claims deep with that
+many concealed cards or fewer past the gate.  It is off by default; `ab/`
+takes it as `DEEPER` and `expect_time` as a fifth argument.
+
+**The prize, a ceiling only.**  The loss table of batch 3 has no k = 3
+column.  What bounds the prize is what the depth in place still gives up
+against the exact values (F's table; the desktop is one deep at 18 cards):
+
+| Cards | N | Depth in place | R̂ | N · R̂ |
+| ---: | ---: | --- | ---: | ---: |
+| 16 | 0.420 | k = 2 | 0.003 | 0.0013 |
+| 17 | 1.444 | k = 2 | 0.008 | 0.0116 |
+| 18 | 0.600 | k = 1 | 0.018 | 0.0108 |
+
+The three rows sum to 0.0237 points a round, and ρ = 0.132 / 0.271 makes that
+**+0.012 points a deal**.  That is what the exact values would take back, so
+three deep takes a part of it; for scale, F and H came in at 1.9 and 1.7
+times the table's figures.  There are two doubts, both at 18 cards, which
+hold nearly half the ceiling: by the same table two deep takes back only
+0.0006 there (R̂ from 0.018 to 0.017), so what is left at 18 may not be
+depth's to take; and the labels at 18 cards or more come from graphs with
+pruned discards.  Without the 18-card row the ceiling is 0.0129 points a
+round, +0.006 a deal, below what this harness reads in a run of days; so a
+single candidate, three deep to 18, is declared.
+
+**Timing.**  Read 2026-12-02: pueue task `three-deep-time`,
+`expect_time 300 1000 15 17` against `expect_time 300 1000 15 17 18`, the
+working tree on `6343351` with the knob, native release on an Apple M4,
+`nice -n19`, the run of G paused meanwhile; Spotlight was indexing the new
+worktree on other cores during it, and the example is single-threaded.
+Milliseconds:
+
+| Cards | Decisions | As it ships: mean | p95 | slowest | Three deep to 18: mean | p95 | slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 109 / 106 | 3.94 | 9.01 | 16.8 | 20.6 | 56.9 | 127 |
+| 17 | 416 / 430 | 7.31 | 17.0 | 28.1 | 42.3 | 123 | 248 |
+| 18 | 209 / 207 | 0.58 | 1.08 | 1.85 | 59.7 | 191 | 371 |
+| 15, the gate's DP | 243 / 245 | 41.3 | 139 | 218 | 40.0 | 140 | 235 |
+| Every decision | 2,433 / 2,434 | 8.87 | 42.4 | 218 | 20.6 | 89.8 | 371 |
+
+Three deep at 16 cards stays under the slowest move, the 15-card DP.  At 17
+it is level with it (248 ms against 218 and 235 in the two runs).  At 18 it
+becomes the slowest move, **371 ms**, 1.7 times the 218 ms of the DP, and the
+mean over every decision goes from 8.87 to **20.6 ms**, 2.3 times.  Unlike F,
+G and H, this depth is not bought under the slowest move.  For scale, the
+gate of 16 the maintainer turned down cost the desktop 12.2 ms on average and
+0.83 s at the slowest (`expectation.md`, D5), for a win measured at
++0.018 ± 0.005 on the web's bot.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花.  Every other table keeps
+  its depth whatever this reads.
+- **Candidate:** `EXPECT=new GATE_CARDS=15 SHALLOW=17 DEEPER=18`: three
+  claims deep at 16 to 18 cards, one deep at 19 and 20.
+- **Control:** `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=17`,
+  the desktop's bot as it ships at this table, from `main` HEAD when the run
+  is queued, `6343351`; the arms differ only in `deeper`.  The other three
+  seats are `HeuristicBot`.
+- **Score:** the plain score of the deal; `NEXT_DEAL` and `DEAL` stay unset.
+- **`RESHUFFLE=8`.**  The seed base is the clock when the run starts.
+- **Deal count:** the counted run (`three-deep`) is **540,000 deals**.  The
+  trial (`three-deep-trial`, control `6343351`, seed base 1, alone on the
+  machine with every core, the run of G paused meanwhile, `nice -n19`) played
+  its 400 deals in 83 seconds, its build included, 0.21 a deal.  It parted on
+  109, 27% (among them a mean of +0.412, a standard deviation of 15.87 within
+  a deal and 4.21 between deals), seat 1 winning 22.72% against the control's
+  22.53%, for +0.112 ± 0.183 points a deal, not counted.  A standard error of
+  0.005, so that the ceiling of +0.012 is 2.4 standard errors, takes
+  400 × (0.183 / 0.005)² ≈ 536,000 deals, so 540,000, some 31 hours of the
+  machine, under the 72 hours that F's declaration caps a run at.  Queued
+  behind G.
+- **The knob left off:** `deeper-zero`, 20,000 deals, the candidate
+  `EXPECT=new GATE_CARDS=15 SHALLOW=17` with no `DEEPER` against the same
+  control, must read 0 deals that part; it is queued ahead of the counted run.
+
+How to read it: on a win nothing ships by itself; three deep at 18 cards
+lengthens the slowest move, so the win and the timing are put to the
+maintainer, as H's were.  If G has won by then, two deep to 20 together with
+three deep to 18 is a bot neither run measured, and it is its own run before
+it ships.  On insufficient data or a loss the desktop stays as it is; on a
+loss the deals that moved the most are traced first.  With a standard error
+of 0.005 a gain under about 0.010 reads as insufficient data, and the whole
+ceiling is +0.012, so that reading is likely unless three deep beats the
+table as F and H did; it would not mean "no gain".
 
 ## Known approximations
 

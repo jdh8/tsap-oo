@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
+  three claims deep with that many concealed cards or fewer, where `shallow`
+  has it two deep or one; `ab/` takes `DEEPER` for the candidate and
+  `expect_time` a fifth argument.  Three deep at 16 to 18 cards for the
+  desktop's bot at four players at 10 胡 is declared in `doc/eval.md`, I,
+  and not shipped; natively it takes 20.6, 42.3 and 59.7 ms on average at 16,
+  17 and 18 cards and 371 ms at the slowest, against the 218 ms of the
+  15-card DP.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control
