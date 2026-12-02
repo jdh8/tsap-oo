@@ -1703,6 +1703,15 @@ deal and 1.87 between deals.  Seat 1 wins 51.14% against the control's
 table of two stays at `(10, 0)` until the maintainer's call on the timing
 above.
 
+Read 2026-12-02 at three players (`web-deep-17-3`, control `fef3207`, 40,000
+deals, seed base 1796173874, `RESHUFFLE=8`): 17,591 deals part, 44.0%, and
+among them the mean is +0.239, with a standard deviation of 14.78 within a
+deal and 2.95 between deals.  Seat 1 wins 34.15% against the control's
+33.78%.  **Candidate minus control: +0.105 ± 0.020 points a deal, 95% CI
+[+0.066, +0.144], a win**, 1.7 times the table's rough +0.062.  Not shipped:
+the table of three stays at `(10, 0)` until the maintainer's call, the same
+one as the table of two's.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the

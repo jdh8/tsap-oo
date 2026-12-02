@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A graph two claims deep to 17 cards for the web's bot at three players at
+  10 胡 with no 底 or 點花, measured and not shipped (`doc/eval.md`, H):
+  with the web's bot gated at 10 and two deep to 17 against it one deep, two
+  `HeuristicBot`s beside (control `fef3207`, `RESHUFFLE=8`, 40,000 deals,
+  seed base 1796173874, declared before the data), 17,591 deals part, and
+  seat 1 wins 34.15% against 33.78%; candidate minus control is
+  +0.105 ± 0.020 points a deal, 95% CI [+0.066, +0.144], a win.  It costs
+  what it does at two players, so the web stays one claim deep there too
+  until the maintainer's call.
 - A graph two claims deep to 17 cards for the web's bot at two players at
   10 胡 with no 底 or 點花, measured and not shipped (`doc/eval.md`, H):
   with the web's bot gated at 10 and two deep to 17 against it one deep,
