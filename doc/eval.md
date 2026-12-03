@@ -1408,6 +1408,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped; on the web on the maintainer's call | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind G on the maintainer's suggestion |
+| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind I, to run on I's win |
 
 ### F: the web two claims deep to 17 cards
 
@@ -1845,6 +1846,124 @@ Read 2026-12-03 (`deeper-zero`, control `6343351`, 20,000 deals, seed base
 and candidate minus control is +0.000 ± 0.000.  So `ExpectBot::deeper` left
 off leaves play alone, as declared.  The counted run `three-deep` (540,000
 deals) started behind it and is in flight.
+
+### J: three claims deep at 16 and 17 cards, what the gate's DP costs
+
+Declared 2026-12-03, before any deal of it is counted.
+
+The maintainer asked on 2026-12-03 whether to go deeper so that a decision
+costs roughly the same on both sides of the gate.  Since G, both clients
+(desktop and web) ship gate 15 and two claims deep at 16 to 20 cards at four
+players at 10 胡 with no 底 or 點花.  As it ships, a 15-card decision (the
+exact DP) averages 40.7 ms native and a 16-card one 4.14 ms: a tenth.
+
+**Timing.**  Read 2026-12-03: pueue task `level-time`, at `3661fe0`,
+`expect_time 300 1000 15 20` (two deep at 16 to 20, as it ships) against
+`expect_time 300 1000 15 20 20` (three deep at 16 to 20), native release and
+`wasm32-wasip1` under node, Apple M4, `nice -n19`, the run of I paused
+meanwhile.  Milliseconds; Decisions is two-deep run / three-deep run.
+
+Desktop, native:
+
+| Cards | Decisions | Two deep: mean | p95 | slowest | Three deep: mean | p95 | slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 111 / 111 | 4.14 | 9.31 | 17.0 | 23.0 | 69.1 | 127 |
+| 17 | 418 / 439 | 7.23 | 16.9 | 28.4 | 41.8 | 125 | 237 |
+| 18 | 195 / 194 | 9.38 | 24.0 | 36.9 | 59.6 | 193 | 363 |
+| 19 | 28 / 25 | 12.8 | 26.5 | 48.3 | 142 | 485 | 496 |
+| 20 | 470 / 472 | 19.5 | 52.3 | 80.7 | 170 | 507 | 1,025 |
+| 15, the gate's DP | 238 / 244 | 40.7 | 140 | 218 | 39.6 | 139 | 218 |
+
+Web, wasm:
+
+| Cards | Decisions | Two deep: mean | p95 | slowest | Three deep: mean | p95 | slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 116 / 129 | 7.76 | 17.9 | 26.2 | 31.1 | 85.2 | 167 |
+| 17 | 427 / 420 | 11.0 | 24.6 | 52.2 | 60.4 | 160 | 422 |
+| 18 | 178 / 192 | 13.4 | 32.7 | 63.6 | 83.3 | 234 | 540 |
+| 19 | 25 / 28 | 20.3 | 46.7 | 72.2 | 134 | 414 | 830 |
+| 20 | 467 / 450 | 29.7 | 74.9 | 162 | 248 | 614 | 1,412 |
+| 15, the gate's DP | 215 / 206 | 49.4 | 157 | 332 | 53.8 | 161 | 328 |
+
+Against the 15-card DP, three deep runs at 0.57 times the native mean at 16
+cards, 1.03 at 17, 1.46 at 18, 3.5 at 19 and 4.2 at 20; native slowest is
+0.58, 1.09, 1.66, 2.3 and 4.7 times.  In wasm the mean is 0.58, 1.12, 1.55,
+2.5 and 4.6 times and the slowest 0.51, 1.29, 1.65, 2.5 and 4.3 times.  So
+parity with the gate is three deep at 16 and 17 cards and nothing more: 17
+is level with the DP, 16 at a bit over half, and from 18 three deep
+overshoots.  Two deep at 18 to 20 uses 0.23 to 0.48 of the DP's mean
+natively, so no whole depth lands on parity there; they stay two deep.  Four
+deep at 16 is not tried: `deeper` is three deep only, and at 16 cards two
+deep leaves only 0.0013 points a round to take (below).  The 16 to 18 rows
+agree with I's timing table.
+
+Computed from the rows above (not timed as one run), the candidate moves the
+mean over every decision from 13.2 to about **20 ms** native and 18.1 to
+about **28 ms** in wasm; the slowest move goes from 218 to **237 ms** native
+(level) and 332 to **422 ms** in wasm, where a 17-card decision becomes the
+slowest move.  These are an M4's; the page is also the mobile client.
+
+**The prize, a ceiling only.**  As in I, batch 3's loss table has no k = 3
+column; what bounds the prize is what two deep still gives up against exact
+values:
+
+| Cards | N | R̂, k = 2 | N · R̂ |
+| ---: | ---: | ---: | ---: |
+| 16 | 0.420 | 0.003 | 0.0013 |
+| 17 | 1.444 | 0.008 | 0.0116 |
+
+The two rows sum to 0.0129 points a round, and ρ = 0.132 / 0.271 makes that
+**+0.006 points a deal**, the figure I called below what the harness reads
+in a run of days.  For scale, F, H and G came in at 1.9, 1.7 and 4.3 times
+their tables' figures.
+
+**Relation to I.**  I (in flight, pueue `three-deep`, 540,000 deals)
+measures three deep at 16 to 18 against two deep to 17, the bot before G
+shipped.  I said two deep to 20 with three deep on top is a bot neither run
+measured and its own run; J is that run, cut to the cards where timing is at
+parity.  Three deep at 18 on top of two deep to 20 (`SHALLOW=20 DEEPER=18`)
+stays its own run if the maintainer wants it after I.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花.  Every other table keeps
+  its depth whatever this reads.
+- **Candidate:** `EXPECT=new GATE_CARDS=15 SHALLOW=20 DEEPER=17`: three
+  claims deep at 16 and 17 cards, two deep at 18 to 20.
+- **Control:** `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=20`,
+  the bot both clients ship at this table, from `main` HEAD when queued,
+  `3661fe0`; the arms differ only in `deeper`.  The other three seats are
+  `HeuristicBot`.
+- **Score:** the plain score of the deal; `NEXT_DEAL` and `DEAL` stay unset.
+- **`RESHUFFLE=8`.**  The seed base is the clock when the run starts.
+- **Deal count:** fixed before the trial as the fewest deals, in whole tens
+  of thousands, that bring the standard error to 0.005 (the resolution of G
+  and I), capped at 72 hours of the machine.  The counted run
+  (`three-deep-17`) is **290,000 deals**.  The trial (`three-deep-17-trial`,
+  control `3661fe0`, seed base 1, every core, the run of I paused meanwhile,
+  `nice -n19`) played its 400 deals in 61 seconds, its build included, 0.15
+  a deal.  It parted on 66, 16.5% (among them a mean of +0.748, a standard
+  deviation of 14.49 within a deal and 4.14 between deals), seat 1 winning
+  21.62% against the control's 21.38%, for +0.123 ± 0.134 points a deal, not
+  counted.  400 × (0.134 / 0.005)² ≈ 287,000, so 290,000, some 12 hours of
+  the machine.
+- **Queueing:** queued behind I and only on I's win (`AFTER` in
+  `ab/queue.sh`).  I asks nearly the same question with the 18-card row
+  added, at the same standard error, so if three deep at 16 to 18 does not
+  read a win there, 16 and 17 alone are not expected to here.  If I does not
+  win, the counted run is not played, that is written here, and whether to
+  run it anyway (or at more deals) is put to the maintainer.
+- **The knob left off:** already measured as `deeper-zero` under I, where 0
+  of 20,000 deals part.
+
+How to read it: with a standard error of 0.005 a gain under about 0.010
+reads as insufficient data, and the ceiling is +0.006, so a win needs three
+deep to beat the table about twofold, as F, H and G did; insufficient data
+would not mean "no gain".  On a win nothing ships by itself: the win and the
+timing above go to the maintainer, and on their call `bot` in
+`web/src/lib.rs` gets `.deeper(17)` at this table, on the desktop, the web
+or both.  On insufficient data or a loss both clients stay as they are; on a
+loss the deals that moved the most are traced first.
 
 ## Known approximations
 
