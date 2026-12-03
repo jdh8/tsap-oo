@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   desktop's bot at four players at 10 胡 is declared in `doc/eval.md`, I,
   and not shipped; natively it takes 20.6, 42.3 and 59.7 ms on average at 16,
   17 and 18 cards and 371 ms at the slowest, against the 218 ms of the
-  15-card DP.
+  15-card DP.  Left off, `ExpectBot::deeper` changes no play: 0 deals part
+  (control `6343351`, 20,000 deals, seed base 1796227389, `RESHUFFLE=8`).
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control

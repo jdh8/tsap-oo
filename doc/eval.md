@@ -1831,6 +1831,12 @@ of 0.005 a gain under about 0.010 reads as insufficient data, and the whole
 ceiling is +0.012, so that reading is likely unless three deep beats the
 table as F and H did; it would not mean "no gain".
 
+Read 2026-12-03 (`deeper-zero`, control `6343351`, 20,000 deals, seed base
+1796227389, `RESHUFFLE=8`): **0 deals part**; seat 1 wins 26.02% in both arms,
+and candidate minus control is +0.000 ± 0.000.  So `ExpectBot::deeper` left
+off leaves play alone, as declared.  The counted run `three-deep` (540,000
+deals) started behind it and is in flight.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
