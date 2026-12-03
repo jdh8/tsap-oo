@@ -1405,7 +1405,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | D | Tables for 8 胡 | Two players: done, both settings wins.  Four players: candidate | The web is to give 8 胡 the same opponents |
 | E | Opponent inference: `live` replaced by inferred counts, the pattern key unchanged | Candidate | Route 1 has an inference to plug in |
 | F | The web two claims deep to 17 cards past the gate (see below) | Yes: a win, shipped | The gate is closed at 15 (`expectation.md`, D5) |
-| G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped on the desktop; the web on the maintainer's call | Queued behind F on the maintainer's call |
+| G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped; on the web on the maintainer's call | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind G on the maintainer's suggestion |
 
@@ -1596,6 +1596,15 @@ Experiment I (three claims deep at 16 to 18 cards, pueue `three-deep`) is
 still in flight and is measured against `deep` = 17; as I declared, two deep
 to 20 together with three deep to 18 is a bot neither run measured and would
 be its own run.
+
+Called 2026-12-03 by the maintainer, on the timing above ("ship the web to 20
+too"): `bot` in `web/src/lib.rs` goes to `(15, 20)` at four players at 10 胡
+with no 底 or 點花, and `examples/outlook.rs` mirrors it under `BOT=web`.  The
+web's bot there is again the desktop's.  No new run was needed: at that table
+it was the desktop's since F, so the run above already measured this bot
+against the one the web shipped.  The timing figures above are an M4's, and
+the page is also the mobile client.  The web's other tables keep `(10, 17)` at
+two and three players at 10 胡 with no 底 or 點花, and `(10, 0)` elsewhere.
 
 ### H: the web two claims deep to 17 cards at tables of two and three
 

@@ -27,14 +27,14 @@ const HUMAN: Seat = Seat::ALL[0];
 /// the slowest.  Past the gate it plays by a
 /// graph one claim deep, two to 17 cards on the desktop (`doc/eval.md`,
 /// batch 4) and on the web at 10 胡 with no 底 or 點花 (`doc/eval.md`, F
-/// and H), its leaves read from the tables of that table.  The desktop
-/// goes two deep to all 20 cards at four players at 10 胡 with no 底 or
-/// 點花 (`doc/eval.md`, G); the web there waits on the maintainer's call.
+/// and H), its leaves read from the tables of that table.  Both go two
+/// deep to all 20 cards at four players at 10 胡 with no 底 or 點花
+/// (`doc/eval.md`, G).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
-        (true, true, 4) => (15, 20),
-        (true, ..) | (false, true, 4) => (15, 17),
+        (_, true, 4) => (15, 20),
+        (true, ..) => (15, 17),
         (false, true, _) => (10, 17),
         (false, false, _) => (10, 0),
     };

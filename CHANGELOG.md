@@ -601,8 +601,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.052 ± 0.005 points a deal, 95% CI [+0.042, +0.062], a win.  As native
   code on an Apple M4 a decision takes 13.2 ms on average against 8.60, and
   the slowest move past the gate takes 87.0 ms against 27.3; the slowest move
-  of all is still a 15-card DP, about 0.23 s.  The web's bot at that table
-  stays two deep to 17 cards.
+  of all is still a 15-card DP, about 0.23 s.
+- On the maintainer's call, the web's bot (the hint and the opponents) at four
+  players at 10 胡, with no 底 or 點花, plays a graph two claims deep at 16 to
+  20 cards past its gate of 15, again as the desktop's does, instead of two
+  deep at 16 and 17 and one deep from 18 (`doc/eval.md`, G);
+  `examples/outlook.rs` mirrors it under `BOT=web`.  The run of G, the same
+  run as the desktop's entry (control `fef3207`, `RESHUFFLE=8`, 460,000 deals,
+  seed base 1796174469, declared before the data), already measured this bot
+  against the one the web shipped: 94,898 deals part, and seat 1 wins 25.93%
+  against 25.82%; candidate minus control is +0.052 ± 0.005 points a deal, 95%
+  CI [+0.042, +0.062], a win.  As wasm under node on an Apple M4, a decision
+  of 16 cards or more takes 18.1 ms on average against 5.36, and 161 ms at the
+  slowest against 51.1; the 20-card decisions, the opening discards, average
+  29.2 ms; the mean over every decision goes from 11.9 to 17.9 ms; the slowest
+  move of all is still a 15-card DP, about 0.33 s.  These are an M4's figures,
+  and the page is also the mobile client.
 - The web's bot (the hint and the opponents) at two and three players at
   10 胡, with no 底 or 點花, plays a graph two claims deep at 11 to 17 cards
   past its gate of 10 instead of one deep (`doc/eval.md`, H), on the

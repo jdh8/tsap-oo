@@ -47,11 +47,12 @@ fn bot(rules: &Rules) -> Box<dyn Strategy> {
     let (gate, deep) = match std::env::var("BOT").as_deref() {
         Err(_) => return Box::new(HeuristicBot::new(rules)),
         // The web opens its gate to 15 only where D4 of
-        // `doc/expectation.md` won, and goes two claims deep to 17 cards at
-        // 10 胡 with no 底 or 點花, where F and H of `doc/eval.md` won
+        // `doc/expectation.md` won, and goes two claims deep at 10 胡 with
+        // no 底 or 點花, where F, G and H of `doc/eval.md` won: to 20 cards
+        // at four players, to 17 at two and three
         Ok("web") if rules.threshold == 10 && rules.base.is_none() && !rules.flower => {
             if rules.players == 4 {
-                (15, 17)
+                (15, 20)
             } else {
                 (10, 17)
             }
