@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   17 and 18 cards and 371 ms at the slowest, against the 218 ms of the
   15-card DP.  Left off, `ExpectBot::deeper` changes no play: 0 deals part
   (control `6343351`, 20,000 deals, seed base 1796227389, `RESHUFFLE=8`).
+  Measured there against the desktop's bot before G shipped (control
+  `6343351`, 540,000 deals, seed base 1796228140, `RESHUFFLE=8`, declared
+  before the data): 138,749 deals part; seat 1 wins 25.85% against 25.72%;
+  candidate minus control +0.060 ± 0.005 points a deal, 95% CI [+0.050,
+  +0.069], a win.  Not shipped, since the control (15, 17) is no longer the
+  bot that ships and the gain overlaps G's at 18 cards; `doc/eval.md`, J,
+  measures three deep at 16 and 17 cards on the shipped bot.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control

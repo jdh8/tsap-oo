@@ -1407,8 +1407,8 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | F | The web two claims deep to 17 cards past the gate (see below) | Yes: a win, shipped | The gate is closed at 15 (`expectation.md`, D5) |
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped; on the web on the maintainer's call | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
-| I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind G on the maintainer's suggestion |
-| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind I, to run on I's win |
+| I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
+| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (declared, see below) | Candidate, in flight | Queued behind I, to run on I's win; I won |
 
 ### F: the web two claims deep to 17 cards
 
@@ -1846,6 +1846,32 @@ Read 2026-12-03 (`deeper-zero`, control `6343351`, 20,000 deals, seed base
 and candidate minus control is +0.000 ± 0.000.  So `ExpectBot::deeper` left
 off leaves play alone, as declared.  The counted run `three-deep` (540,000
 deals) started behind it and is in flight.
+
+Read 2026-12-03 (`three-deep`, control `6343351`, 540,000 deals, seed base
+1796228140, `RESHUFFLE=8`; 22.6 hours, not the 31 estimated): 138,749 deals
+part, 25.7%, and among them the mean is +0.232, with a standard deviation of
+18.27 within a deal and 3.22 between deals.  Seat 1 wins 25.85% against the
+control's 25.72%.  **Candidate minus control: +0.060 ± 0.005 points a deal,
+95% CI [+0.050, +0.069], a win**, 5.0 times the +0.012 this section called a
+ceiling.  The loss table's figure is not a ceiling in practice; F, H and G
+also beat their table figures, by 1.9, 1.7 and 4.3 times.
+
+Nothing ships from this, as declared, for two reasons.  First, the control,
+(gate, deep) = (15, 17), is no longer the bot that ships: G won and both
+clients now ship (15, 20) at this table (four players, 10 胡, no 底 or 點花).
+G measured +0.052 ± 0.005 against the same kind of control, and both G and I
+deepen the 18-card decisions (G from one deep to two, I from one deep to
+three), so the two gains overlap and must not be added; what three deep adds
+on top of the shipped bot is not measured by this run.  Second, timing: three
+deep at 18 cards makes the slowest desktop move 371 ms against the 15-card
+DP's 218 ms, and the mean over every decision goes from 8.87 to 20.6 ms.
+
+J (`three-deep-17`, 290,000 deals), which was queued to play only on I's win,
+started by itself at 22:51 on 2026-12-03 and is in flight; it measures three
+deep at 16 and 17 cards on top of the shipped (15, 20).  Three deep at 18
+cards on top of the shipped bot (`SHALLOW=20 DEEPER=18` against
+`BASELINE_SHALLOW=20`) is a run not yet declared, and is the maintainer's
+call, weighing the 371 ms.
 
 ### J: three claims deep at 16 and 17 cards, what the gate's DP costs
 
