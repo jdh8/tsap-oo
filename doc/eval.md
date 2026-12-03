@@ -1405,7 +1405,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | D | Tables for 8 胡 | Two players: done, both settings wins.  Four players: candidate | The web is to give 8 胡 the same opponents |
 | E | Opponent inference: `live` replaced by inferred counts, the pattern key unchanged | Candidate | Route 1 has an inference to plug in |
 | F | The web two claims deep to 17 cards past the gate (see below) | Yes: a win, shipped | The gate is closed at 15 (`expectation.md`, D5) |
-| G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind F on the maintainer's call |
+| G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped on the desktop; the web on the maintainer's call | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (declared, see below) | Candidate | Queued behind G on the maintainer's suggestion |
 
@@ -1576,6 +1576,26 @@ in about 55 seconds, its build included, 0.14 a deal.  It parted on 89, 22%
 A standard error of 0.005 by that takes 400 × (0.169 / 0.005)² ≈ 457,000
 deals, so 460,000, some 18 hours of the machine, under the 72 declared.  It is
 queued last, behind F and the two runs of H.
+
+Read 2026-12-03 (`deep-20`, control `fef3207`, 460,000 deals, seed base
+1796174469, `RESHUFFLE=8`): 94,898 deals part, 20.6%, and among them the mean
+is +0.253, with a standard deviation of 19.09 within a deal and 3.30 between
+deals.  Seat 1 wins 25.93% against the control's 25.82%.  **Candidate minus
+control: +0.052 ± 0.005 points a deal, 95% CI [+0.042, +0.062], a win**, 4.3
+times the loss table's +0.012.  So the desktop's `bot` in `web/src/lib.rs`
+goes to `(15, 20)` at four players at 10 胡 with no 底 or 點花, every other
+desktop table keeps `(15, 17)`, and `examples/outlook.rs` mirrors it under
+`BOT=desktop`.
+
+The web's bot at that table stays at `(15, 17)`: F has won, so the web going
+to 20 there is the maintainer's call, not yet made.  In wasm on an M4 the
+20-card decisions (the opening discards, the commonest decision of a round)
+average 29.2 ms and take 161 ms at the slowest, and the mean over every
+decision goes from 11.9 to 17.9 ms; the page is also the mobile client.
+Experiment I (three claims deep at 16 to 18 cards, pueue `three-deep`) is
+still in flight and is measured against `deep` = 17; as I declared, two deep
+to 20 together with three deep to 18 is a bot neither run measured and would
+be its own run.
 
 ### H: the web two claims deep to 17 cards at tables of two and three
 

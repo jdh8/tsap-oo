@@ -57,6 +57,16 @@ fn bot(rules: &Rules) -> Box<dyn Strategy> {
             }
         }
         Ok("web") => (10, 0),
+        // The desktop goes two claims deep to 20 cards where G of
+        // `doc/eval.md` won
+        Ok("desktop")
+            if rules.players == 4
+                && rules.threshold == 10
+                && rules.base.is_none()
+                && !rules.flower =>
+        {
+            (15, 20)
+        }
         Ok("desktop") => (15, 17),
         Ok(other) => panic!("BOT is web or desktop, not {other}"),
     };

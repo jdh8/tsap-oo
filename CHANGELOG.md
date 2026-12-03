@@ -590,6 +590,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The desktop's bot (its opponents and its hint) at four players at 10 胡,
+  with no 底 or 點花, plays a graph two claims deep at 16 to 20 cards past
+  its gate of 15, instead of two deep at 16 and 17 and one deep from 18
+  (`doc/eval.md`, G).  Against the desktop's bot two deep to 17 cards, three
+  `HeuristicBot`s beside (control `fef3207`, `RESHUFFLE=8`, 460,000 deals,
+  seed base 1796174469, declared before the data), 94,898 deals part, and
+  seat 1 wins 25.93% against 25.82%; candidate minus control is
+  +0.052 ± 0.005 points a deal, 95% CI [+0.042, +0.062], a win.  As native
+  code on an Apple M4 a decision takes 13.2 ms on average against 8.60, and
+  the slowest move past the gate takes 87.0 ms against 27.3; the slowest move
+  of all is still a 15-card DP, about 0.23 s.  The web's bot at that table
+  stays two deep to 17 cards.
 - The web's bot (the hint and the opponents) at two and three players at
   10 胡, with no 底 or 點花, plays a graph two claims deep at 11 to 17 cards
   past its gate of 10 instead of one deep (`doc/eval.md`, H), on the

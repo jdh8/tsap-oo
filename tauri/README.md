@@ -8,12 +8,14 @@ calls the commands in `src/main.rs` instead of loading the wasm.
 
 What native buys is opponents that search.  The three bots are
 `ExpectBot`s that play by the single-player DP of
-[`doc/expectation.md`](../doc/expectation.md) with 15 concealed cards or fewer,
-and before by a graph two claims deep to 17 cards and one beyond, its leaves
-valued by the pattern tables of [`doc/eval.md`](../doc/eval.md).  A decision
-takes some 9 ms of native code on average, 0.22 s at worst, on an engine
-thread, so the window never stalls on it.  The gate is not a setting: no other
-gate has a verdict.
+[`doc/expectation.md`](../doc/expectation.md) with 15 concealed cards or
+fewer, and before by a graph two claims deep at every card count past the
+gate (16 to 20) at four players at 10 胡 with no 底 or 點花, and two deep to
+17 cards and one beyond elsewhere, its leaves valued by the pattern tables of
+[`doc/eval.md`](../doc/eval.md).  At that table a decision takes some 13 ms
+of native code on average, 0.23 s at worst (9 ms and 0.22 s elsewhere), on an
+engine thread, so the window never stalls on it.  The gate is not a setting:
+no other gate has a verdict.
 
 The hint is the same `ExpectBot`'s, as in the browser: its marks are the
 expected points a move gives up.
