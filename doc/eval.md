@@ -1409,7 +1409,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
-| K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; not shipped, the maintainer's call follows | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
+| K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2120,6 +2120,17 @@ maintainer's, against the timing above: the slowest desktop move goes from
 237 to 363 ms (native, Apple M4), and the mean over every decision from about
 20 to about 24 ms.  On their call `deeper(17)` in `bot` of `web/src/lib.rs`
 becomes `deeper(18)` for the desktop; the web is not a candidate.
+
+Shipped on the desktop 2026-12-05, on the maintainer's call, after K's win:
+`bot` in `web/src/lib.rs` now calls `ExpectBot::deeper(18)` (was 17) at four
+players at 10 胡 with no 底 or 點花 when `search` is on, which covers the
+three opponents and the hint in the Tauri window.  There the desktop plays
+three claims deep at 16 to 18 cards, two deep at 19 and 20, past its gate
+of 15.  Every other table, and the web at every table, is unchanged; at this
+table the web stays two deep at 16 to 20 cards.  On the desktop (native, Apple M4; the bot
+runs on an engine thread), an 18-card decision becomes the slowest move
+(237 ms to 363 ms), and the mean over every decision goes from about 20 to
+about 24 ms (computed from the per-card timing rows, not timed as one run).
 
 ## Known approximations
 

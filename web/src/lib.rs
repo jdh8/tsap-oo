@@ -29,8 +29,8 @@ const HUMAN: Seat = Seat::ALL[0];
 /// batch 4) and on the web at 10 胡 with no 底 or 點花 (`doc/eval.md`, F
 /// and H), its leaves read from the tables of that table.  Both go two
 /// deep to all 20 cards at four players at 10 胡 with no 底 or 點花
-/// (`doc/eval.md`, G), and there the desktop goes three deep at 16 and 17
-/// cards (`doc/eval.md`, J).
+/// (`doc/eval.md`, G), and there the desktop goes three deep at 16 to 18
+/// cards (`doc/eval.md`, J and K).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
@@ -39,10 +39,11 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         (false, true, _) => (10, 17),
         (false, false, _) => (10, 0),
     };
-    // Three deep at 16 and 17 cards costs what the gate's DP costs; the
-    // web's 17-card move would become its slowest (`doc/eval.md`, J).
+    // Three deep at 16 and 17 cards costs what the gate's DP costs, and at
+    // 18 it is the desktop's slowest move, 363 ms; the web's 17-card move
+    // would become its slowest (`doc/eval.md`, J and K).
     let deeper = if search && measured && rules.players == 4 {
-        17
+        18
     } else {
         0
     };

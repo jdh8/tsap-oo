@@ -620,6 +620,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Three claims deep at 16 to 18 cards (two deep at 19 and 20, past the gate
+  of 15) for the desktop's three opponents and hint in the Tauri window at
+  four players at 10 胡 with no 底 or 點花 (`doc/eval.md`, K): `bot` in
+  `web/src/lib.rs` now calls `ExpectBot::deeper(18)` (was 17) when `search`
+  is on (control `955047a`, `RESHUFFLE=8`, 90,000 deals, seed base
+  1796456479); candidate minus control is +0.016 ± 0.006 points a deal, 95%
+  CI [+0.004, +0.027], a win.  On the desktop (native, Apple M4; the bot runs
+  on an engine thread), an 18-card decision becomes the slowest move (237 ms
+  to 363 ms), and the mean over every decision goes from about 20 to about
+  24 ms (computed from the per-card timing rows, not timed as one run).
+  Every other table, and the web at every table, is unchanged; at this table
+  the web stays two deep at 16 to 20 cards.
 - Three claims deep at 16 and 17 cards for the desktop's opponents and hint
   at four players at 10 胡 with no 底 or 點花 (`doc/eval.md`, J): on top of
   `(gate, deep) = (15, 20)`, `bot` in `web/src/lib.rs` now calls
