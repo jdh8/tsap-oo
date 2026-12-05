@@ -34,8 +34,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ab/` now takes `BASELINE_DEEPER`, the control's `DEEPER`.  Set to the
   candidate's, it leaves play alone (`three-deep-18-zero`, control
   `955047a`, 2,000 deals, seed base 1796456041, `RESHUFFLE=8`: 0 deals
-  part, +0.000 ± 0.000).  Three claims deep at 18 cards on the desktop is
-  declared in `doc/eval.md`, K, not shipped.
+  part, +0.000 ± 0.000).
+  Three claims deep at 18 cards on top of the shipped desktop bot at four
+  players at 10 胡 (`doc/eval.md`, K; `three-deep-18`, control `955047a`,
+  90,000 deals, seed base 1796456479, `RESHUFFLE=8`, `SHALLOW=20 DEEPER=18`
+  against `BASELINE_DEEPER=17`, arms differing only at 18 cards): 6,211 deals
+  part; seat 1 wins 26.24% against 26.20%; candidate minus control
+  +0.016 ± 0.006 points a deal, 95% CI [+0.004, +0.027], a win (smallest of
+  the depth gains, CI's lower end near zero; standard error 0.006, not the
+  0.005 aimed at, deal count standing as declared).  Not shipped: it is the
+  maintainer's call, since the slowest desktop move goes from 237 to 363 ms
+  (native, Apple M4) and the mean over every decision from about 20 to about
+  24 ms; on their call `deeper(17)` in `bot` of `web/src/lib.rs` becomes
+  `deeper(18)` for the desktop, and the web is not a candidate.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control
