@@ -1408,7 +1408,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped; on the web on the maintainer's call | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
-| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (declared, see below) | Candidate, in flight | Queued behind I, to run on I's win; I won |
+| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win over the bot that ships, +0.034 ± 0.005; not shipped, the maintainer's call follows | Queued behind I, to run on I's win; I won |
 
 ### F: the web two claims deep to 17 cards
 
@@ -1867,8 +1867,8 @@ deep at 18 cards makes the slowest desktop move 371 ms against the 15-card
 DP's 218 ms, and the mean over every decision goes from 8.87 to 20.6 ms.
 
 J (`three-deep-17`, 290,000 deals), which was queued to play only on I's win,
-started by itself at 22:51 on 2026-12-03 and is in flight; it measures three
-deep at 16 and 17 cards on top of the shipped (15, 20).  Three deep at 18
+started by itself at 22:51 on 2026-12-03 and is read in its own section; it
+measures three deep at 16 and 17 cards on top of the shipped (15, 20).  Three deep at 18
 cards on top of the shipped bot (`SHALLOW=20 DEEPER=18` against
 `BASELINE_SHALLOW=20`) is a run not yet declared, and is the maintainer's
 call, weighing the 371 ms.
@@ -1990,6 +1990,23 @@ timing above go to the maintainer, and on their call `bot` in
 `web/src/lib.rs` gets `.deeper(17)` at this table, on the desktop, the web
 or both.  On insufficient data or a loss both clients stay as they are; on a
 loss the deals that moved the most are traced first.
+
+Read 2026-12-05 (`three-deep-17`, control `3661fe0`, 290,000 deals, seed base
+1796309500, `RESHUFFLE=8`; 9.2 hours, not the 12 estimated): 45,385 deals
+part, 15.7%, and among them the mean is +0.220, with a standard deviation of
+18.35 within a deal and 3.34 between deals.  Seat 1 wins 25.91% against the
+control's 25.83%.  **Candidate minus control: +0.034 ± 0.005 points a deal,
+95% CI [+0.024, +0.045], a win**, 5.7 times the table's +0.006; I beat its
+figure 5.0 times.  Unlike I's, this control is the bot that ships, so the
+gain is what three deep at 16 and 17 cards adds on top of it.
+
+Nothing ships from this by itself, as declared.  The call is the
+maintainer's, against the timing above: the slowest move goes from 218 to
+237 ms native and from 332 to 422 ms in wasm on an M4, and the mean over
+every decision from 13.2 to about 20 ms native and from 18.1 to about 28 ms
+in wasm; the page is also the mobile client, where the hint blocks the main
+thread.  Three deep at 18 cards on top of the shipped bot stays undeclared
+and their call as well.
 
 ## Known approximations
 

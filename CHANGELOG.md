@@ -23,8 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the data): 138,749 deals part; seat 1 wins 25.85% against 25.72%;
   candidate minus control +0.060 ± 0.005 points a deal, 95% CI [+0.050,
   +0.069], a win.  Not shipped, since the control (15, 17) is no longer the
-  bot that ships and the gain overlaps G's at 18 cards; `doc/eval.md`, J,
-  measures three deep at 16 and 17 cards on the shipped bot.
+  bot that ships and the gain overlaps G's at 18 cards.  Three deep at 16
+  and 17 cards only, where it costs what the 15-card DP costs, measured
+  against the bot both clients ship (`doc/eval.md`, J; control `3661fe0`,
+  290,000 deals, seed base 1796309500, `RESHUFFLE=8`, declared before the
+  data): 45,385 deals part; seat 1 wins 25.91% against 25.83%; candidate
+  minus control +0.034 ± 0.005 points a deal, 95% CI [+0.024, +0.045], a
+  win.  Not shipped: it is the maintainer's call, since the slowest web move
+  on an M4 goes from 332 to 422 ms and the page is also the mobile client.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control
