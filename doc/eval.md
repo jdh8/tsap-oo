@@ -1408,7 +1408,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | G | Two claims deep to 20 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win, shipped; on the web on the maintainer's call | Queued behind F on the maintainer's call |
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
-| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win over the bot that ships, +0.034 ± 0.005; not shipped, the maintainer's call follows | Queued behind I, to run on I's win; I won |
+| J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2007,6 +2007,17 @@ every decision from 13.2 to about 20 ms native and from 18.1 to about 28 ms
 in wasm; the page is also the mobile client, where the hint blocks the main
 thread.  Three deep at 18 cards on top of the shipped bot stays undeclared
 and their call as well.
+
+Shipped on the desktop 2026-12-05, on the maintainer's call: `bot` in
+`web/src/lib.rs` now calls `ExpectBot::deeper(17)` at four players at 10 胡
+with no 底 or 點花 when `search` is on, which covers the three opponents and
+the hint in the Tauri window.  Every other table, and the web at every table,
+is unchanged.  On the desktop the bot runs on an engine thread, the slowest
+move stays level (218 ms to 237 ms), and the mean over every decision goes
+from 13.2 to about 20 ms (computed from the per-card timing rows, not timed
+as one run); on the web a 17-card decision would become the slowest move at
+332 ms to 422 ms as wasm on an Apple M4, and the page is also the mobile
+client, where the hint blocks the main thread.
 
 ## Known approximations
 

@@ -604,6 +604,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Three claims deep at 16 and 17 cards for the desktop's opponents and hint
+  at four players at 10 胡 with no 底 or 點花 (`doc/eval.md`, J): on top of
+  `(gate, deep) = (15, 20)`, `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::deeper(17)` when `search` is on (control `3661fe0`,
+  `RESHUFFLE=8`, 290,000 deals, seed base 1796309500); candidate minus
+  control is +0.034 ± 0.005 points a deal, 95% CI [+0.024, +0.045], a win.
+  On the desktop the bot runs on an engine thread, the slowest move stays
+  level (218 ms to 237 ms), and the mean over every decision goes from 13.2
+  to about 20 ms (computed from the per-card timing rows, not timed as one
+  run).  Every other table, and the web at every table, is unchanged: on the
+  web a 17-card decision would become the slowest move, 332 ms to 422 ms as
+  wasm on an Apple M4, and the page is also the mobile client, where the hint
+  blocks the main thread.
 - The desktop's bot (its opponents and its hint) at four players at 10 胡,
   with no 底 or 點花, plays a graph two claims deep at 16 to 20 cards past
   its gate of 15, instead of two deep at 16 and 17 and one deep from 18
