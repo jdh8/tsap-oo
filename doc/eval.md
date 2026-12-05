@@ -1410,6 +1410,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
+| L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Candidate: declared 2026-12-05, both runs queued; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2131,6 +2132,197 @@ table the web stays two deep at 16 to 20 cards.  On the desktop (native, Apple M
 runs on an engine thread), an 18-card decision becomes the slowest move
 (237 ms to 363 ms), and the mean over every decision goes from about 20 to
 about 24 ms (computed from the per-card timing rows, not timed as one run).
+
+### L: a budget past the gate, one time limit on both sides of it
+
+Declared 2026-12-05, before any deal of it is counted.
+
+The maintainer said on 2026-12-05 that the player does not see the gate, so
+one time limit holds on both sides of it.  It is to be a reasonable time on a
+relatively old client (for the web an iPhone 11 or an iPhone 15, for the
+desktop a machine about half as fast as this M4), and since the graph past the
+gate is light beside the DP, it should dig deeper within that limit.
+
+**The time limit.**  The slowest move takes at most 1 second on the reference
+client.  For the desktop the reference client is half the speed of this M4, so
+the limit is 500 ms natively on the M4.  For the web it is an iPhone 11 (A13,
+2019), chosen over the iPhone 15 because it is the older of the two.  On
+Geekbench 6 single-core, an iPhone 11 scores about 1,700, an iPhone 15 (A16)
+about 2,570, and the M4 about 3,700.  An iPhone 11 is therefore about 0.46 of
+this M4, the same "half an M4" as the desktop's reference, and the limit is
+1 s / 2.2 = 455 ms as wasm under node on the M4.  With the iPhone 15 (about
+0.69 of the M4) the limit would be about 690 ms.  These are ratios of a CPU
+benchmark, not timings of the page on a phone; a phone runs Safari's
+JavaScriptCore where node runs V8, and no phone has been timed.
+
+One second is the limit because it separates what ships from what the
+maintainer turned down, on both clients.  What ships: the web's slowest move,
+the 15-card DP at 332 ms in wasm, is about 0.73 s on the reference client; the
+desktop's, three deep at 18 cards at 363 ms native, is about 0.73 s.  What was
+turned down: a gate of 16 was 0.78 s in wasm and 0.83 s native on the M4,
+about 1.7 s on either reference client (`expectation.md`, D5).
+
+**Confirmed and frozen.**  On 2026-12-05, after this section was declared, the
+maintainer confirmed both reference clients: the iPhone 11 for the web (over
+the iPhone 15) and half the speed of this M4 for the desktop (a third and a
+quarter were also weighed); the limits of 455 ms as wasm and 500 ms natively
+on the M4 therefore stand, and the two queued runs are unchanged.  The same
+day the maintainer asked for the decisions to be recorded and the
+specification frozen: the limit of 1 second, the two reference clients, the
+two budgets and the two deal counts are fixed as written here; a change to any
+of them is a new declaration, and the limit is also among the iron rules of
+`CLAUDE.md`.
+
+**Why a depth by card count leaves the limit unused.**  A fixed depth at a
+card count is set by its rare largest graph: in J's native table three deep at
+20 cards averages 170 ms and takes 1,025 ms at the slowest, and across the
+rows the slowest move is 4 to 6 times the mean.  So the typical decision uses
+a small part of the limit: past the gate, as it ships, the desktop averaged
+31 ms of its 500 in a scan of 60 rounds and the web 20 ms of its 455 in one
+of 100.  By card count alone the limit would allow only
+three deep at 16 and 17 cards on the web (422 ms in wasm; J measured it,
++0.034 ± 0.005) and nothing more on the desktop (three deep at 19 cards was
+496 ms at the slowest over only 25 decisions, and 1,025 ms at 20).
+
+**The change.**  `Prune::budget`, set through `ExpectBot::budget(n)`, is off
+(0) by default; `ab/` takes it as `BUDGET` for the candidate and `expect_time`
+as a sixth argument.  The graph is built breadth first, so its nodes come in
+layers: the nodes the same number of claims from a root.  (A layer's hands are
+not all one size: a general eaten alone costs the hand one card, a meld
+three.)  A layer weighs the sum, over its nodes, of the square of each node's
+count of cards; a node's cost to expand goes by its claims times its discards.
+`shallow` and `deeper` still fix a depth by card count, which is now a floor.
+Past it, one more whole layer is expanded for as long as all the layers
+expanded so far, the floor's included, weigh the budget or less together.
+Whole layers only: every leaf of a graph is the same depth, as in every graph
+measured so far.
+
+If the claims run out before the budget does, no leaf is left and the values
+are the exact DP's, at any card count.  The gate itself stays at 15: with 15
+cards or fewer the graph is whole whatever the budget; past it a hand is
+solved exactly only when its whole graph fits the budget.  The doubling of the
+slowest move at a gate of 16, which the maintainer turned down, does not come
+back, since the slowest move is what the budget bounds.  The budget counts
+nodes, not time, so play is the same on every machine and an A/B replays.
+
+Two things were tried on the way.  First, the weight: over the 255 decisions
+past the gate in 60 rounds, the time a decision took per unit of the last
+layer expanded spread least for the sum of squares (slowest over median 2.3)
+against the sum of cards (2.9) and the plain count of nodes (4.3).  Second, a
+budget on each layer by itself, rather than on all together: at 4,000,000 over
+100 rounds the desktop's mean past the gate was 151 ms and its slowest move
+818 ms, because a graph of many layers, each under the budget, costs many
+budgets; the budget on all the layers together replaced it.
+
+**Timing.**  Read 2026-12-05, 300 rounds at seed base 1000, Apple M4; the two
+runs side by side on separate cores, not through pueue, nothing else running.
+Milliseconds.
+
+Desktop, native: `expect_time 300 1000 15 20 18 8000000`
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Every decision | 2,430 | 82.6 | 43.1 | 266 | 339 | 442 |
+| Over 15 | 1,228 | 149 | 142 | 307 | 364 | 442 |
+| 15, the gate's DP | 246 | 43.5 | 27.1 | 154 | 208 | 232 |
+| 16 | 111 | 90.9 | 60.2 | 246 | 315 | 328 |
+| 17 | 433 | 156 | 161 | 307 | 345 | 380 |
+| 18 | 189 | 161 | 156 | 314 | 379 | 389 |
+| 19 | 25 | 141 | 131 | 263 | 267 | 267 |
+| 20 | 470 | 151 | 137 | 321 | 395 | 442 |
+
+Web, wasm under node: `expect_time 300 1000 15 20 0 5000000`
+
+| Cards | Decisions | Mean | p50 | p95 | p99 | Slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Every decision | 2,406 | 73.9 | 46.0 | 223 | 286 | 377 |
+| Over 15 | 1,223 | 127 | 126 | 251 | 305 | 377 |
+| 15, the gate's DP | 208 | 57.1 | 37.4 | 183 | 309 | 362 |
+| 16 | 134 | 90.5 | 71.6 | 220 | 261 | 298 |
+| 17 | 422 | 140 | 147 | 239 | 289 | 377 |
+| 18 | 190 | 135 | 135 | 256 | 315 | 321 |
+| 19 | 28 | 117 | 112 | 218 | 268 | 268 |
+| 20 | 449 | 122 | 107 | 268 | 317 | 333 |
+
+The budgets, 8,000,000 for the desktop and 5,000,000 for the web, were picked
+from scans of 100 rounds (slowest move: desktop 389 ms at 6,000,000 and 619 ms
+at 12,000,000; web 266 ms at 3,000,000, 395 ms at 5,000,000 and 570 ms at
+7,000,000) as the round figure that keeps the slowest move under the limit
+with a margin.  On the desktop the slowest move is 442 ms, under 500, about
+0.88 s on the reference client; as it ships it is 363 ms.  On the web it is
+377 ms, under 455, about 0.83 s on an iPhone 11 by the ratio above; as it
+ships it is 332 ms, and in this run the 15-card DP alone reached 362 ms.  The
+cost is the mean, not the slowest move: over every decision the desktop goes
+from about 24 ms to 82.6 ms and the web from 18.1 ms to 73.9 ms.  Past the
+gate the slowest move is now about 3 times the mean (442 against 149; 377
+against 127), where the depths that ship had it 8 times (247 against 31) and
+7 times (131 against 20) in the scans above.
+
+**The prize.**  No figure: batch 3's loss table has no column for a depth that
+varies by hand.  For scale, the depth gains so far at this table are I
++0.060 ± 0.005, J +0.034 ± 0.005, K +0.016 ± 0.006, and the exact DP at 16
+cards on the web's bot +0.018 ± 0.005 (`expectation.md`, D5).  The web's
+candidate reaches J's three deep at 16 and 17 cards, which the web does not
+ship, wherever its budget allows; the desktop's sits on top of J and K.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花.  Every other table keeps
+  its depth whatever this reads; the budgets were timed at this table only.
+- **Desktop run** (pueue `budget-desktop`): candidate
+  `EXPECT=new GATE_CARDS=15 SHALLOW=20 DEEPER=18 BUDGET=8000000`; control
+  `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=20
+  BASELINE_DEEPER=18`, the desktop's bot as it ships, from `main` HEAD,
+  `b973ac3`.
+- **Web run** (pueue `budget-web`): candidate
+  `EXPECT=new GATE_CARDS=15 SHALLOW=20 BUDGET=5000000`; control
+  `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=20`, the web's bot as
+  it ships, from the same commit.
+- In both, the arms differ only in the budget, the other three seats are
+  `HeuristicBot`, the score is the plain score of the deal (`NEXT_DEAL` and
+  `DEAL` unset), `RESHUFFLE=8`, and the seed base is the clock when the run
+  starts.
+- **Deal counts**, fixed from trials of 400 deals at seed base 1, not counted,
+  control `b973ac3`, each alone on the machine through the queue, `nice -n19`.
+  Each run is sized so that the smallest gain of its kind measured so far is
+  clear of zero, and capped at 36 hours of the machine, 72 for the two.
+  - Web: **200,000 deals**.  The trial (`budget-web-trial`) played its 400
+    deals in 135 seconds, its build included, 0.34 a deal.  It parted on 100,
+    25% (among them a mean of +0.379, a standard deviation of 14.19 within a
+    deal and 3.55 between deals), seat 1 winning 22.25% against the control's
+    21.97%, for +0.095 ± 0.153 points a deal, not counted.  The gain to clear
+    is J's +0.034, which this candidate holds wherever its budget reaches
+    three deep; a standard error of 0.007 puts it at 4.9 standard errors and
+    takes 400 × (0.153 / 0.007)² ≈ 191,000 deals, so 200,000, some 19 hours.
+  - Desktop: **230,000 deals**.  The trial (`budget-desktop-trial`) played its
+    400 deals in 218 seconds, its build included, 0.55 a deal.  It parted on
+    83, 21% (among them a mean of −0.357, a standard deviation of 15.71 within
+    a deal and 5.14 between deals), seat 1 winning 21.91% against the
+    control's 21.97%, for −0.074 ± 0.172 points a deal, not counted.  The gain
+    to clear is K's +0.016; the standard error of 0.005 that J and K aimed at
+    would take 400 × (0.172 / 0.005)² ≈ 473,000 deals, some 72 hours, so the
+    cap binds: 36 hours play about 237,000 deals, so 230,000, for a standard
+    error near 0.007, at which +0.016 is 2.2 standard errors.
+  - The web's run is queued first.
+- **The knob left off:** read 2026-12-05 (`budget-zero`, the desktop's bot
+  with no `BUDGET` against the same control settings, control `b973ac3`, 2,000
+  deals, seed base 1796482393, `RESHUFFLE=8`): 0 deals part, +0.000 ± 0.000.
+  So `ExpectBot::budget` left off changes no play.
+
+How to read it: each run is read on its own.  With a standard error near 0.007
+a gain under about 0.014 reads as insufficient data, which would not mean "no
+gain"; on the desktop that is likely unless the budget beats K's gain.  On a
+win, `bot` in `web/src/lib.rs` gets `.budget(8_000_000)` when `search` is on
+(the desktop) or `.budget(5_000_000)` when it is off (the web), at this table
+only, committed when the maintainer asks; the time limit is the maintainer's
+rule, so the timing is not a separate call, but a different reference client
+or limit (an iPhone 15, say) would mean another budget and its own run.  On
+insufficient data or a loss that client stays as it is; on a loss the deals
+that moved the most are traced first.  Whatever the web's run reads, J's win
+stands for three deep at 16 and 17 cards on the web: at 422 ms in wasm, about
+0.93 s on the reference client, it is inside the limit, and whether the web
+takes it if the budget does not win is put to the maintainer.  Other tables
+are their own runs, each after a win here.
 
 ## Known approximations
 

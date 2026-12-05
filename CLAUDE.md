@@ -72,6 +72,21 @@ to what a card-game bot needs.
 - A change meant to leave play alone (a refactor, a speed-up) owes the same
   harness reading zero deals that part.
 
+### Time limit
+
+Decided 2026-12-05 (`doc/eval.md`, L).
+
+- The player does not see the gate, so one limit holds on both sides of it:
+  the slowest move of `expect_time 300 1000 ...` at four players at 10 胡
+  takes at most 1 second on the reference client.
+- Web: an iPhone 11, 0.46 of this M4 by Geekbench 6 single-core, so 455 ms
+  as wasm under node here.  Desktop: half this M4, so 500 ms natively here.
+- Time a candidate against the limit before its A/B.  One that takes the
+  slowest move past it does not ship, whatever it wins.
+- The gate stays at 15 cards on every client (`doc/expectation.md`, D5).
+  Past it depth is bought inside the limit: `ExpectBot::budget`, each
+  table's budget timed on its own.
+
 ### Workflow
 
 - Commit directly on `main`, and only when asked.

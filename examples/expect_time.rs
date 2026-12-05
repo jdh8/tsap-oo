@@ -5,16 +5,17 @@
 //! the browser's wasm engine:
 //!
 //! ```sh
-//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper]
+//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget]
 //! cargo build --release --example expect_time --target wasm32-wasip1
-//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper]
+//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget]
 //! ```
 //!
 //! `gate` (default 10) is [`ExpectBot::gated`]'s; a wider one adds a row for
 //! each card count above 10.  With `deep`, the bot plays past the gate by
 //! [`ExpectBot::shallow`] with that `deep`, and every count up to 20 has a
 //! row; with `deeper`, three claims deep to that many cards
-//! ([`ExpectBot::deeper`]).
+//! ([`ExpectBot::deeper`]); with `budget`, deeper still by
+//! [`ExpectBot::budget`].
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
@@ -67,7 +68,11 @@ fn main() {
     let deeper = args.next().map_or(0, |s| s.parse::<usize>().unwrap());
     let mut bot = ExpectBot::new(&Rules::new()).gated(gate);
     if let Some(deep) = deep {
-        bot = bot.shallow(Eval::default(), deep).deeper(deeper);
+        let budget = args.next().map_or(0, |s| s.parse::<usize>().unwrap());
+        bot = bot
+            .shallow(Eval::default(), deep)
+            .deeper(deeper)
+            .budget(budget);
     }
     let rules = Rules::new();
     let log = Rc::<RefCell<Vec<Decision>>>::default();

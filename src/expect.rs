@@ -306,6 +306,11 @@ pub struct Prune {
     /// expanded: [`Graph::values_with`] reads its value from a curve.
     /// `None` expands every node.
     pub depth: Option<u32>,
+    /// Past `depth`, one more layer of nodes is expanded for as long as
+    /// every layer expanded weighs this much or less together, each node
+    /// the square of its cards; 0 stops at `depth`.  A node's cost to
+    /// expand goes by its claims times its discards.
+    pub budget: usize,
 }
 
 impl Default for Prune {
@@ -314,6 +319,7 @@ impl Default for Prune {
             generals: Some(1),
             discards: Discards::All,
             depth: None,
+            budget: 0,
         }
     }
 }
@@ -437,16 +443,28 @@ impl Graph {
             .collect();
         build.graph.ends.push(0);
         let mut node = 1;
+        let mut limit = prune.depth;
+        // What is left of the budget, and the depth of the next layer
+        let mut left = limit.is_some().then_some(prune.budget);
+        let mut next = 0;
         // Breadth first, so a node's depth is its fewest claims from a root
         while node < build.graph.hands.len() {
-            if prune
-                .depth
-                .is_some_and(|depth| build.graph.depths[node] >= depth)
-            {
+            let depth = build.graph.depths[node];
+            if depth == next {
+                next += 1;
+                // The first node of a layer: the rest so far are all of it
+                let layer = build.graph.hands[node..].iter();
+                let weight = layer.map(|hand| hand.len().pow(2)).sum();
+                left = left.and_then(|left: usize| left.checked_sub(weight));
+                if left.is_some() && limit == Some(depth) {
+                    limit = Some(depth + 1);
+                }
+            }
+            if limit.is_some_and(|limit| depth >= limit) {
                 build.graph.leaves.push(node);
                 build.graph.ends.push(build.graph.entries.len() as u32);
             } else {
-                build.depth = build.graph.depths[node] + 1;
+                build.depth = depth + 1;
                 build.expand(node);
             }
             node += 1;
@@ -694,6 +712,8 @@ pub struct ExpectBot {
     shallow: Option<(Eval, usize)>,
     /// The most cards a graph three claims deep is built for past the gate
     deeper: usize,
+    /// [`Prune::budget`] past the gate
+    budget: usize,
     /// Unseen cards taken for gone: see [`gone_mut`](Self::gone_mut)
     gone: Hand,
     /// Whether a discard is worth less by its [`Giveaway::cost`]
@@ -750,6 +770,7 @@ impl ExpectBot {
             cards: 10,
             shallow: None,
             deeper: 0,
+            budget: 0,
             gone: Hand::EMPTY,
             wary: false,
             kept: Kept::new(rules),
@@ -811,6 +832,17 @@ impl ExpectBot {
     #[must_use]
     pub const fn deeper(mut self, cards: usize) -> Self {
         self.deeper = cards;
+        self
+    }
+
+    /// The same bot, past its gate, building its graph a layer of claims
+    /// deeper than [`shallow`](Self::shallow) and [`deeper`](Self::deeper)
+    /// have it for as long as the layers expanded weigh `budget` or less
+    /// together ([`Prune::budget`]): a hand with few claims is read
+    /// further, to its end if they run out, at the cost of a hand with many
+    #[must_use]
+    pub const fn budget(mut self, budget: usize) -> Self {
+        self.budget = budget;
         self
     }
 
@@ -912,6 +944,7 @@ impl ExpectBot {
         let roots: Vec<_> = groups.iter().flatten().copied().collect();
         let prune = Prune {
             depth,
+            budget: self.budget,
             ..Prune::default()
         };
         let mut rules = *view.rules();
@@ -1749,7 +1782,7 @@ mod tests {
     fn exact_leaves_are_the_whole_graph() {
         let rules = Rules::new();
         let mut rng = Rng(0x0123_4567_89ab_cdef);
-        let mut cut = 0;
+        let (mut cut, mut stops) = (0, [0; 3]);
         for _ in 0..40 {
             let n = 6 + rng.below(4);
             let hand = rng.hand(Hand::FULL, n);
@@ -1781,6 +1814,30 @@ mod tests {
                     assert_eq!(got[g].to_bits(), want[w].to_bits(), "depth {depth}");
                 }
             }
+            // A budget moves the leaves a whole layer at a time, to none
+            for budget in [200, 400, 800, 1600, 3200, 6400, usize::MAX] {
+                let prune = Prune {
+                    depth: Some(1),
+                    budget,
+                    ..Prune::default()
+                };
+                let graph = Graph::new(&rules, live, &roots, prune);
+                let depth = graph.leaves().first().map_or(0, |&l| graph.depth(l));
+                assert!(graph.leaves().iter().all(|&l| graph.depth(l) == depth));
+                assert!(budget < usize::MAX || graph.leaves().is_empty());
+                // No leaf left, the leaves where they were, or further on
+                stops[depth.min(2) as usize] += 1;
+                let nodes: Vec<_> = graph
+                    .leaves()
+                    .iter()
+                    .map(|&l| index[&graph.state(l)])
+                    .collect();
+                let curves = whole.curves(&outlook, 12, Payoff::Points, &nodes);
+                let got = graph.values_with(&outlook, 12, Payoff::Points, &curves);
+                for (&g, &w) in graph.roots().iter().zip(whole.roots()) {
+                    assert_eq!(got[g].to_bits(), want[w].to_bits(), "budget {budget}");
+                }
+            }
             // A depth past the graph's leaves nothing and changes nothing
             let deep = Prune {
                 depth: Some(20),
@@ -1791,6 +1848,7 @@ mod tests {
             assert_eq!(graph.values(&outlook, 12, Payoff::Points), want);
         }
         assert!(cut > 30, "only {cut} graphs cut");
+        assert!(stops.iter().all(|&n| n > 5), "{stops:?}");
     }
 
     #[test]

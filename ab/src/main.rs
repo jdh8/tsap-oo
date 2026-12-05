@@ -15,7 +15,8 @@
 //! ships and, past the gate, `Eval::of`'s tables, and gated at
 //! `GATE_CARDS` (default 10), and with `SHALLOW` as well playing past the
 //! gate by `ExpectBot::shallow` with that many cards two claims deep (and
-//! with `DEEPER` that many three deep, `ExpectBot::deeper`), its
+//! with `DEEPER` that many three deep, `ExpectBot::deeper`, and with
+//! `BUDGET` deeper still within it, `ExpectBot::budget`), its
 //! leaves read from the tables in the file `EVAL` names (an absolute path:
 //! `run.sh` runs in `ab/`) in place of `Eval::default`, and taken for learnt
 //! under `BASE` (`Eval::under`); and with `ORACLE`
@@ -167,6 +168,9 @@ fn expect_bot(rules: &new::Rules) -> Option<new::ExpectBot> {
     }
     if let Some(cards) = gate("DEEPER") {
         bot = bot.deeper(cards);
+    }
+    if let Some(budget) = gate("BUDGET") {
+        bot = bot.budget(budget);
     }
     Some(bot)
 }

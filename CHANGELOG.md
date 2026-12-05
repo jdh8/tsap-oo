@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ExpectBot::budget(n)` and `Prune::budget` (off by default) build the graph
+  past the gate whole layers deeper than `shallow` and `deeper` have it, for
+  as long as the layers expanded weigh `n` or less together, each node the
+  square of its cards; a hand whose claims run out is solved exactly.  `ab/`
+  takes `BUDGET` for the candidate and `expect_time` a sixth argument.  It is
+  for one time limit on both sides of the gate, a slowest move of 1 second on
+  a reference client (half this M4 for the desktop, an iPhone 11 for the web:
+  `doc/eval.md`, L).  At 8,000,000 natively, the desktop runs 82.6 ms on
+  average over every decision and 442 ms at the slowest (as it ships about 24
+  and 363); at 5,000,000 as wasm under node, the web runs 73.9 ms and 377 ms
+  (as it ships 18.1 and 332).  Left off it changes no play: 0 of 2,000 deals
+  part (`budget-zero`, control `b973ac3`, seed base 1796482393,
+  `RESHUFFLE=8`).  Not shipped: the two runs are declared in `doc/eval.md`, L,
+  200,000 deals for the web and 230,000 for the desktop, and no client changes
+  before a win.
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
