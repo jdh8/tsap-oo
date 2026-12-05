@@ -29,7 +29,8 @@
 //! `GATE_CARDS` says, or at `BASELINE_GATE`: a wider gate against the one in
 //! place; with `BASELINE_SHALLOW` it plays past its gate as `SHALLOW` has
 //! the candidate, its leaves read from the control's `Eval::default`, or
-//! with `BASELINE_EXPECT=new` from its `Eval::of`: the control as it ships.
+//! with `BASELINE_EXPECT=new` from its `Eval::of`: the control as it ships;
+//! and `BASELINE_DEEPER` is its `DEEPER`; the control must have the method.
 //! `PLAYERS` (default 4) is the table's size on both sides, and
 //! `THRESHOLD` (default 10) the 胡 to win: 8 is `Rules::eight`.  `BASE` is
 //! the 底 on both sides (`Rules::base`), none unless set; the control must
@@ -216,6 +217,9 @@ fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>>
                 old::Eval::default()
             };
             bot = bot.shallow(eval, deep.parse().unwrap());
+        }
+        if let Ok(cards) = std::env::var("BASELINE_DEEPER") {
+            bot = bot.deeper(cards.parse().unwrap());
         }
         return Some(Box::new(bot));
     }

@@ -1409,6 +1409,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | H | The web two claims deep to 17 cards at tables of two and three at 10 胡 (see below) | Yes: wins at both, shipped on the maintainer's call | The same |
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
+| K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (declared, see below) | Candidate, in flight | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2018,6 +2019,88 @@ from 13.2 to about 20 ms (computed from the per-card timing rows, not timed
 as one run); on the web a 17-card decision would become the slowest move at
 332 ms to 422 ms as wasm on an Apple M4, and the page is also the mobile
 client, where the hint blocks the main thread.
+
+### K: three claims deep at 18 cards, desktop only
+
+Declared 2026-12-05, before any deal of it is counted.
+
+The maintainer asked on 2026-12-05, on J's win, for three claims deep at 18
+cards on top of the shipped bot.  The same day J shipped on the desktop
+only: at four players at 10 胡 with no 底 or 點花, the desktop's bot is
+gate 15, three claims deep at 16 and 17 cards, and two deep at 18 to 20.
+The web stays two deep at 16 to 20, having turned down three deep at 17 on
+timing, so K is a desktop question and the web is not a candidate.
+
+**Timing.**  From J's native timing table (Apple M4), an 18-card decision
+runs 9.38 ms on average two deep (p95 24.0, slowest 36.9 ms) and 59.6 ms
+three deep (p95 193, slowest 363 ms), against the 15-card DP's 40.7 ms mean
+and 218 ms slowest.  Three deep at 18 is 1.46 times the DP's mean and 1.66
+times its slowest; unlike J, this depth is not at parity with the gate.  An
+18-card decision becomes the desktop's slowest move, **363 ms** against
+237 ms as it ships (I's own timing run read 371 ms).  Computed from the
+18-card rows and I's 2,433 decisions in 300 rounds (not timed as one run),
+the mean over every decision goes from about 20 ms to about **24 ms**.
+
+**The prize, a ceiling only.**  As in I and J, batch 3's loss table has no
+k = 3 column; what bounds the prize is what two deep still gives up against
+exact values:
+
+| Cards | N | R̂, k = 2 | N · R̂ |
+| ---: | ---: | ---: | ---: |
+| 18 | 0.600 | 0.017 | 0.0102 |
+
+At 0.0102 points a round, ρ = 0.132 / 0.271 makes that **+0.005 points a
+deal**.  Two doubts from I still stand: by the same table two deep took
+back only 0.0006 at 18 (R̂ from 0.018 to 0.017), so what is left there may
+not be depth's to take, and labels at 18 cards or more come from graphs
+with pruned discards.  For scale, F, H, G, I and J beat their table figures
+1.9, 1.7, 4.3, 5.0 and 5.7 times.
+
+**Relation to I and J.**  I measured three deep at 16 to 18 against the
+pre-G bot (15, 17) for +0.060 ± 0.005; J measured the 16 and 17 part on the
+shipped bot for +0.034 ± 0.005.  K is the remaining piece, 18 alone, on the
+bot that now ships; the gains overlapped G's at 18, so they cannot be
+subtracted to get K.
+
+Declaration:
+
+- **Table:** four players at 10 胡, no 底, no 點花.  Every other table
+  keeps its depth whatever this reads.
+- **Candidate:** `EXPECT=new GATE_CARDS=15 SHALLOW=20 DEEPER=18`: three
+  claims deep at 16 to 18 cards, two deep at 19 and 20.
+- **Control:** `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=20
+  BASELINE_DEEPER=17`, the desktop's bot as it ships at this table, from
+  `main` HEAD when queued (its SHA is in the log and the read); the arms
+  differ only at 18 cards.  `BASELINE_DEEPER` is new in `ab/` for this run.
+  The other three seats are `HeuristicBot`.
+- **Score:** the plain score of the deal; `NEXT_DEAL` and `DEAL` stay unset.
+- **`RESHUFFLE=8`.**  The seed base is the clock when the run starts.
+- **Deal count:** fixed before the trial by the same rule as J: the fewest
+  deals, in whole tens of thousands, that bring the standard error to 0.005,
+  capped at 72 hours of the machine.  The counted run (pueue `three-deep-18`)
+  is **90,000 deals**.  The trial (`three-deep-18-trial`, control `955047a`,
+  seed base 1, alone on the machine, `nice -n19`) played 400 deals in 54
+  seconds, its build included, 0.14 a deal.  It parted on 28, 7.0% (among
+  them a mean of +0.281, a standard deviation of 14.31 within a deal and
+  2.42 between deals), seat 1 winning 22.66% against the control's 22.53%,
+  for +0.020 ± 0.073 points a deal, not counted.  400 × (0.073 / 0.005)² ≈
+  85,000, so 90,000, some 3.4 hours of the machine; only 28 deals parted,
+  so the trial's standard error is itself rough, and the count stands as
+  declared whatever the run's own standard error turns out to be.
+- **The knob's zero check:** read 2026-12-05 (`three-deep-18-zero`,
+  candidate `DEEPER=17` against the control with `BASELINE_DEEPER=17`,
+  control `955047a`, 2,000 deals, seed base 1796456041, `RESHUFFLE=8`): 0
+  deals part, +0.000 ± 0.000.  So `BASELINE_DEEPER` gives the control the
+  candidate's `deeper`, and the two arms of K differ only at 18 cards.
+
+How to read it: with a standard error of 0.005 a gain under about 0.010
+reads as insufficient data, and the ceiling is +0.005, so a win needs three
+deep to beat the table about twofold, as every run so far did; insufficient
+data would not mean "no gain".  On a win nothing ships by itself: the win
+and the 363 ms go to the maintainer, and on their call the desktop's
+`deeper(17)` in `bot` of `web/src/lib.rs` becomes `deeper(18)`.  On
+insufficient data or a loss the desktop stays as it is; on a loss the deals
+that moved the most are traced first.
 
 ## Known approximations
 

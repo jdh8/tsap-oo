@@ -31,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   minus control +0.034 ± 0.005 points a deal, 95% CI [+0.024, +0.045], a
   win.  Not shipped: it is the maintainer's call, since the slowest web move
   on an M4 goes from 332 to 422 ms and the page is also the mobile client.
+  `ab/` now takes `BASELINE_DEEPER`, the control's `DEEPER`.  Set to the
+  candidate's, it leaves play alone (`three-deep-18-zero`, control
+  `955047a`, 2,000 deals, seed base 1796456041, `RESHUFFLE=8`: 0 deals
+  part, +0.000 ± 0.000).  Three claims deep at 18 cards on the desktop is
+  declared in `doc/eval.md`, K, not shipped.
 - A gate of 16 cards for the web's bot at four players at 10 胡, measured and
   not shipped (`doc/expectation.md`, D5): with the web's bot gated at 16
   against the same bot gated at 15, three `HeuristicBot`s beside (control
