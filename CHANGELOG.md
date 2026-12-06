@@ -21,9 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and 363); at 5,000,000 as wasm under node, the web runs 73.9 ms and 377 ms
   (as it ships 18.1 and 332).  Left off it changes no play: 0 of 2,000 deals
   part (`budget-zero`, control `b973ac3`, seed base 1796482393,
-  `RESHUFFLE=8`).  Not shipped: the two runs are declared in `doc/eval.md`, L,
-  200,000 deals for the web and 230,000 for the desktop, and no client changes
-  before a win.
+  `RESHUFFLE=8`).  Measured on the web's bot at four players at 10 胡 with the
+  budget at 5,000,000 (pueue `budget-web`, control `b973ac3`, 200,000 deals,
+  seed base 1796483291, `RESHUFFLE=8`, declared before the data): 59,567 deals
+  part; seat 1 wins 26.18% against 26.00%; candidate minus control
+  +0.080 ± 0.009 points a deal, 95% CI [+0.062, +0.097], a win.  Not shipped:
+  the web takes it on the maintainer's call, and the desktop's run of 230,000
+  deals (declared in `doc/eval.md`, L) is still in flight.
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
