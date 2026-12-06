@@ -30,7 +30,8 @@ const HUMAN: Seat = Seat::ALL[0];
 /// and H), its leaves read from the tables of that table.  Both go two
 /// deep to all 20 cards at four players at 10 胡 with no 底 or 點花
 /// (`doc/eval.md`, G), and there the desktop goes three deep at 16 to 18
-/// cards (`doc/eval.md`, J and K).
+/// cards (`doc/eval.md`, J and K) and the web whole layers deeper within a
+/// budget (`doc/eval.md`, L).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
@@ -47,7 +48,17 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     } else {
         0
     };
-    let bot = ExpectBot::new(rules).gated(gate).deeper(deeper);
+    // The budget that keeps the web's slowest move, 377 ms as wasm, inside
+    // the time limit (`doc/eval.md`, L); the desktop's has no verdict yet.
+    let budget = if !search && measured && rules.players == 4 {
+        5_000_000
+    } else {
+        0
+    };
+    let bot = ExpectBot::new(rules)
+        .gated(gate)
+        .deeper(deeper)
+        .budget(budget);
     // ponytail: under a 底, four and three at 8 胡 play by 8 胡's `Outlook`
     // and tables on the web only.  The desktop's runs on the whole 胡 won,
     // those under a 底 of 1 were insufficient data (`doc/variants.md`,

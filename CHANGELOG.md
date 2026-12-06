@@ -25,9 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   budget at 5,000,000 (pueue `budget-web`, control `b973ac3`, 200,000 deals,
   seed base 1796483291, `RESHUFFLE=8`, declared before the data): 59,567 deals
   part; seat 1 wins 26.18% against 26.00%; candidate minus control
-  +0.080 ± 0.009 points a deal, 95% CI [+0.062, +0.097], a win.  Not shipped:
-  the web takes it on the maintainer's call, and the desktop's run of 230,000
-  deals (declared in `doc/eval.md`, L) is still in flight.
+  +0.080 ± 0.009 points a deal, 95% CI [+0.062, +0.097], a win.  Shipped on
+  the web 2026-12-07 (see the entry under Changed); the desktop's run of
+  230,000 deals (declared in `doc/eval.md`, L) is still in flight, and the
+  desktop does not change before a win.
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
@@ -639,6 +640,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 15 for the web's hint at four players
+  at 10 胡 with no 底 or 點花 (`doc/eval.md`, L; shipped 2026-12-07, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(5_000_000)` (was 0, off) when `search` is off, which is
+  the web's hint only (the web's opponents are `HeuristicBot`s).  There, past
+  its gate of 15, the hint plays a graph at least two claims deep at 16 to 20
+  cards, as before, and whole layers deeper for as long as the layers expanded
+  weigh 5,000,000 or less together; a hand whose claims run out inside the
+  budget is solved exactly.  In the web A/B run (pueue `budget-web`, control
+  `b973ac3`, `RESHUFFLE=8`, 200,000 deals, seed base 1796483291, declared
+  before the data), 59,567 deals part, seat 1 wins 26.18% against 26.00%, and
+  candidate minus control is +0.080 ± 0.009 points a deal, 95% CI [+0.062,
+  +0.097], a win.  Timed as wasm under node on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 15 20 0 5000000`), the slowest move goes from 332 ms
+  to 377 ms, under the 455 ms limit (1 s on an iPhone 11; about 0.83 s by the
+  Geekbench ratio; no phone has been timed); the mean over every decision
+  goes from 18.1 ms to 73.9 ms, and past the gate the mean is 127 ms (the
+  page is also the mobile client, where the hint blocks the main thread).
+  Every other table on the web, and the desktop at every table, is unchanged;
+  the desktop's own run (pueue `budget-desktop`, budget 8,000,000, 230,000
+  deals) is still in flight and is read on its own; until then the desktop
+  keeps three claims deep at 16 to 18 cards and two deep at 19 and 20.
 - Three claims deep at 16 to 18 cards (two deep at 19 and 20, past the gate
   of 15) for the desktop's three opponents and hint in the Tauri window at
   four players at 10 胡 with no 底 or 點花 (`doc/eval.md`, K): `bot` in
