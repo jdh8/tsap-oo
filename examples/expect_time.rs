@@ -5,9 +5,9 @@
 //! the browser's wasm engine:
 //!
 //! ```sh
-//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget]
+//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players]
 //! cargo build --release --example expect_time --target wasm32-wasip1
-//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget]
+//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players]
 //! ```
 //!
 //! `gate` (default 10) is [`ExpectBot::gated`]'s; a wider one adds a row for
@@ -15,7 +15,8 @@
 //! [`ExpectBot::shallow`] with that `deep`, and every count up to 20 has a
 //! row; with `deeper`, three claims deep to that many cards
 //! ([`ExpectBot::deeper`]); with `budget`, deeper still by
-//! [`ExpectBot::budget`].
+//! [`ExpectBot::budget`].  `players` (default 4) is the table's size, at 10
+//! 胡, its leaves read from that table's [`Eval::of`].
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
@@ -65,16 +66,17 @@ fn main() {
     let mut arg = |default: u64| args.next().and_then(|s| s.parse().ok()).unwrap_or(default);
     let (rounds, base, gate) = (arg(1000), arg(0), arg(10) as usize);
     let deep = args.next().map(|s| s.parse::<usize>().unwrap());
-    let deeper = args.next().map_or(0, |s| s.parse::<usize>().unwrap());
-    let mut bot = ExpectBot::new(&Rules::new()).gated(gate);
+    let mut rest = |default: usize| args.next().map_or(default, |s| s.parse().unwrap());
+    let (deeper, budget, players) = (rest(0), rest(0), rest(4));
+    let mut rules = Rules::new();
+    rules.players = players;
+    let mut bot = ExpectBot::new(&rules).gated(gate);
     if let Some(deep) = deep {
-        let budget = args.next().map_or(0, |s| s.parse::<usize>().unwrap());
         bot = bot
-            .shallow(Eval::default(), deep)
+            .shallow(Eval::of(&rules), deep)
             .deeper(deeper)
             .budget(budget);
     }
-    let rules = Rules::new();
     let log = Rc::<RefCell<Vec<Decision>>>::default();
 
     // The bots sit through every round, as a client's do, and keep what
@@ -88,7 +90,7 @@ fn main() {
     let mut table: Option<Table> = None;
     for seed in base..base + rounds {
         let mut rng = SmallRng::seed_from_u64(seed);
-        let round = Round::deal(rules, Seat::ALL[(seed % 4) as usize], &mut rng);
+        let round = Round::deal(rules, Seat::ALL[seed as usize % players], &mut rng);
         let table = match &mut table {
             Some(table) => {
                 *table.round_mut() = round;

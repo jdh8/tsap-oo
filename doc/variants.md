@@ -1085,6 +1085,71 @@ desktop keeps its hold-back at three players and 8 胡 under a 底 of 1.
 Of the four desktop runs two win, both on the whole 胡, and both under
 the 底 are insufficient data.
 
+Declared 2026-12-07, before their data: **the desktop's two runs under a 底
+of 1 at 8 胡, again and larger.**  On 2026-12-01 both desktop runs at 8 胡
+under a 底 of 1 were insufficient data: `eight-base-desktop-eval` at four
+players, +0.018 ± 0.017 on 20,000 deals, and `eight-3-base-desktop-eval` at
+three players, +0.036 ± 0.019 on 10,000 deals.  So at these two tables the
+desktop is held back: `bot` in `web/src/lib.rs` gives the desktop 10 胡's
+`Outlook`, its cards drawn evenly and h × 1.5, and `Eval::default`, while the
+web plays 8 胡's `Outlook` and tables there.  These are two new runs, each
+read on its own, with clock seed bases; the deals of 2026-12-01 are not
+pooled with them.
+
+Two things differ from the first runs.  First, the desktop's gate is 15 at
+every table now; it was 14 then.  Both arms gate at 15 and play two claims
+deep to 17 cards, the desktop's bot at these tables as it ships.  Second,
+the control is `main` HEAD, `3742823`, where `ExpectBot::new` and `Eval::of`
+already hold the 8-胡 `Outlook` and tables.  So the candidate is plainly
+`EXPECT=new`, and the control needs the hold-back from a new switch of `ab/`,
+`BASELINE_EXPECT=ten`: the `Outlook` that `ExpectBot::new` has at three
+players at 10 胡 (10 胡's, its cards drawn evenly, h × 1.5) and
+`Eval::default`.  A test of `web/`,
+`the_desktop_waits_for_its_verdict_under_a_base_at_eight`, holds that
+`Outlook` equal to the hold-back's at both tables.  The switch belongs to the
+harness alone; no bot's code changes, so there is no run of zero deals.  A
+check of the switch, not counted: 40 deals at seed base 1 in a debug build,
+at a gate of 10 and `SHALLOW=17`, `THRESHOLD=8 BASE=1`, `RESHUFFLE=0`.  With
+`BASELINE_EXPECT=new` on the control 0 deals part; with `BASELINE_EXPECT=ten`
+12 part.
+
+| Run | Table | Candidate | Control | Deals |
+| --- | --- | --- | --- | ---: |
+| `eight-3-base-desktop-2` | three players, 底 1 | `PLAYERS=3 THRESHOLD=8 BASE=1 EXPECT=new GATE_CARDS=15 SHALLOW=17` | `BASELINE_EXPECT=ten BASELINE_GATE=15 BASELINE_SHALLOW=17` | 30,000 |
+| `eight-base-desktop-2` | four players, 底 1 | `THRESHOLD=8 BASE=1 EXPECT=new GATE_CARDS=15 SHALLOW=17` | `BASELINE_EXPECT=ten BASELINE_GATE=15 BASELINE_SHALLOW=17` | 150,000 |
+
+Throughout: `RESHUFFLE=8`, clock seed bases, the other seats `HeuristicBot`,
+the plain score of the deal, queued through `ab/queue.sh` from one frozen
+copy of the working tree each.
+
+- **Deal counts.**  No trial runs, none beside the queue; the counts come
+  from the spread of the first runs.  At four players, a standard error of
+  0.017 at 20,000 deals becomes about 0.006 at 150,000, where the +0.018 seen
+  on the desktop is 2.9 standard errors and the web's +0.032 is about 5.  The
+  70,000 deals that the reading of 2026-12-01 named would put +0.018 at only
+  2 standard errors, a coin's toss for a win, so the count is 150,000.  At
+  three players, 0.019 at 10,000 becomes about 0.011 at 30,000, where the
+  +0.036 seen is 3.3 standard errors and the web's +0.058 is about 5.
+- **Time and queue order.**  The first runs took 0.8 hours for 20,000 deals
+  and 0.45 hours for 10,000, at a gate of 14.  At that rate these are about 6
+  hours and 1.4 hours; a gate of 15 costs more and has not been timed at
+  these tables, so they will take longer.  In the queue they sit behind
+  `budget-desktop` (in flight) and `web-budget-small` (`eval.md`, M),
+  three's run first, then four's.
+- **Reading each verdict.**  On a win, the desktop drops its hold-back at
+  that table, as declared 2026-12-01, when the maintainer asks: the branch in
+  `bot` and that table's half of the test go, and when both tables have won
+  the whole branch goes.  On insufficient data, the hold-back stays at that
+  table.  On a loss, the deals that moved the most are traced first, and the
+  hold-back stays.
+- **What a win would not show.**  As before, the candidate differs from the
+  control in its `Outlook`, in the gate and past it, and in its table, and in
+  reading the 底 past the gate; a win is of them together.
+- **Check on the control arm.**  When the runs are read, the first runs
+  parted on 10,952 of 20,000 deals (55%) at four and 5,773 of 10,000 (58%) at
+  three, at a gate of 14.  A part rate far from these would say the control
+  is not the hold-back.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

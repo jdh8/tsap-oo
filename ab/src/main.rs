@@ -31,6 +31,9 @@
 //! place; with `BASELINE_SHALLOW` it plays past its gate as `SHALLOW` has
 //! the candidate, its leaves read from the control's `Eval::default`, or
 //! with `BASELINE_EXPECT=new` from its `Eval::of`: the control as it ships;
+//! or with `BASELINE_EXPECT=ten` by 10 胡's `Outlook`, its cards drawn evenly,
+//! and `Eval::default`: the desktop's hold-back at four and three players at
+//! 8 胡 under a 底 (`bot` in `web/src/lib.rs`);
 //! and `BASELINE_DEEPER` is its `DEEPER`; the control must have the method.
 //! `PLAYERS` (default 4) is the table's size on both sides, and
 //! `THRESHOLD` (default 10) the 胡 to win: 8 is `Rules::eight`.  `BASE` is
@@ -210,6 +213,14 @@ fn candidate_bot(rules: &new::Rules, seed: u64) -> Box<dyn new::Strategy> {
 fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>> {
     if std::env::var_os("BASELINE_EXPECT").is_some() {
         let mut bot = old::ExpectBot::new(rules);
+        // `BASELINE_EXPECT=ten`: the outlook of three players at 10 胡, which
+        // `web/`'s `the_desktop_waits_for_its_verdict_under_a_base_at_eight`
+        // holds equal to the hold-back's.
+        if std::env::var("BASELINE_EXPECT").is_ok_and(|s| s == "ten") {
+            let mut ten = old::Rules::new();
+            ten.players = 3;
+            bot = bot.with_outlook(old::ExpectBot::new(&ten).outlook_mut().clone());
+        }
         if let Ok(cards) = std::env::var("BASELINE_GATE") {
             bot = bot.gated(cards.parse().unwrap());
         }

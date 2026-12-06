@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `examples/expect_time` takes a seventh argument, table size at 10 胡
+  (default 4, its `Eval::of`); `ab/` takes `BASELINE_EXPECT=ten` for a control
+  of 10 胡's `Outlook` (cards drawn evenly) and `Eval::default`, the desktop's
+  8-胡 底 hold-back (4 and 3).  Neither changes play (`doc/variants.md`,
+  "Tables for four and three players at 8 胡"; `doc/eval.md`, M; 2026-12-07).
 - `ExpectBot::budget(n)` and `Prune::budget` (off by default) build the graph
   past the gate whole layers deeper than `shallow` and `deeper` have it, for
   as long as the layers expanded weigh `n` or less together, each node the
