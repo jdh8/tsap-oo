@@ -1411,7 +1411,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
 | L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, not shipped; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
-| M | The web's budget at tables of two and three players at 10 胡 (see below) | Candidate; timing and trials queued 2026-12-07, counted runs to be declared when they are read | L's win on the web |
+| M | The web's budget at tables of two and three players at 10 胡 (see below) | Candidate; timed 2026-12-08, a budget of 5,000,000 fits at both tables; the counted runs (40,000 and 100,000 deals) are queued | L's win on the web |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2462,6 +2462,65 @@ against the timing, as at four players, where the mean over every decision
 went from 18.1 ms to 73.9 ms; the page is also the mobile client, where the
 hint blocks the main thread.  On insufficient data or a loss that table stays
 as it is; on a loss the deals that moved the most are traced first.
+
+Read 2026-12-08, the timings and the trials (`web-budget-small`, control
+`3742823`; 38 minutes in all).  None of it is counted.  The timings are wasm
+under node on the Apple M4, `expect_time 300 1000 10 17 0 <budget> <players>`,
+seed base 1000, 300 rounds, times in ms over every decision, against the limit
+of 455 ms:
+
+| Players | Budget | Mean | p99 | Slowest |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 0 (as it ships) | 3.54 | 24.09 | 41.66 |
+| 2 | 3,000,000 | 37.59 | 148.50 | 208.07 |
+| 2 | 5,000,000 | 59.11 | 232.91 | 319.92 |
+| 2 | 8,000,000 | 89.25 | 381.31 | 563.63 |
+| 3 | 0 (as it ships) | 3.33 | 23.25 | 42.59 |
+| 3 | 3,000,000 | 41.85 | 162.24 | 246.26 |
+| 3 | 5,000,000 | 66.23 | 266.90 | 364.77 |
+| 3 | 8,000,000 | 99.77 | 426.06 | 534.13 |
+
+8,000,000 breaks the limit at both tables (564 and 534 ms).  5,000,000 is the
+largest that fits, at 320 ms at two players and 365 ms at three, about 0.70 s
+and 0.79 s on an iPhone 11 by the benchmark ratio (no phone timed), both with
+more margin than the 377 ms that shipped at four players.  I therefore take a
+budget of 5,000,000 at both tables, which is also the web's budget at four.
+The cost is in the mean: from about 3.5 ms to 59 ms at two players and from
+3.3 to 66 ms at three, on a page that is also the mobile client.
+
+The trials are 400 deals each at seed base 1, `RESHUFFLE=8`, not counted,
+every one straddling 0 as a trial of 400 must:
+
+| Players | Budget | Deals that part | Candidate minus control |
+| ---: | ---: | ---: | ---: |
+| 2 | 3,000,000 | 212 | −0.013 ± 0.153 |
+| 2 | 5,000,000 | 228 | +0.075 ± 0.149 |
+| 2 | 8,000,000 | 236 | +0.098 ± 0.151 |
+| 3 | 3,000,000 | 228 | +0.091 ± 0.227 |
+| 3 | 5,000,000 | 239 | +0.176 ± 0.232 |
+| 3 | 8,000,000 | 244 | +0.279 ± 0.236 |
+
+Declared 2026-12-08, before any deal of them is played: **the counted runs.**
+
+- `web-budget-2`: two players, candidate
+  `PLAYERS=2 EXPECT=new GATE_CARDS=10 SHALLOW=17 BUDGET=5000000`, control
+  `BASELINE_EXPECT=new BASELINE_GATE=10 BASELINE_SHALLOW=17`,
+  **40,000 deals**.  The trial's standard error of 0.149 at 400 deals takes
+  400 × (0.149 / 0.015)² ≈ 39,500 deals to reach 0.015.
+- `web-budget-3`: three players, the same with `PLAYERS=3`, **100,000 deals**.
+  400 × (0.232 / 0.015)² ≈ 95,700.
+- Both: `RESHUFFLE=8`, the seed base the clock at each start, the other seats
+  `HeuristicBot`, the plain score of the deal, queued through `ab/queue.sh`,
+  two's first, behind `eight-base-desktop-2`.  The control is `main` HEAD when
+  they are queued, the commit of this declaration, whose bots play as
+  `3742823`'s do (only docs, a comment and the harness have changed since).
+- Time: the trials were not timed one by one.  The whole task, eight timings
+  and six trials of 400 deals, took 38 minutes, so a deal costs under 0.94
+  seconds even if the timings had taken none of it; that bounds the runs at
+  about 10 hours and 26 hours, inside the cap of 36 hours each.
+- Reading: as declared above.  Each run is read on its own; a win ships
+  nothing by itself, and at a standard error of 0.015 a gain under about 0.03
+  reads as insufficient data, which is not "no gain".
 
 ## Known approximations
 
