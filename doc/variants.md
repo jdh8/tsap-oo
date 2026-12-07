@@ -1167,6 +1167,19 @@ half of the test `the_desktop_waits_for_its_verdict_under_a_base_at_eight`);
 nothing changes before that.  The run at four players, `eight-base-desktop-2`
 (150,000 deals), is in flight and is read on its own.
 
+Shipped on the desktop 2026-12-08, on the maintainer's call, after that win:
+the desktop drops its hold-back for three players at 8 胡 under a 底.  `bot`
+in `web/src/lib.rs` no longer gives the desktop 10 胡's `Outlook` (its cards
+drawn evenly, h × 1.5) and `Eval::default` there, so the desktop's opponents
+and hint at that table play by 8 胡's `Outlook` and four's tables learnt under
+the 底, as the web already does.  The branch in `bot` now holds back only four
+players at 8 胡 under a 底, and the test
+`the_desktop_waits_for_its_verdict_under_a_base_at_eight` holds that: the
+hold-back at four, 8 胡's `Outlook` at three.  The gate (15) and the depth
+(two claims deep to 17 cards) are as before, so the timing does not change.
+Four players' run, `eight-base-desktop-2` (150,000 deals), is still in flight;
+if it wins and the maintainer asks, the whole branch goes.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

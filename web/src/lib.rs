@@ -59,14 +59,14 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         .gated(gate)
         .deeper(deeper)
         .budget(budget);
-    // ponytail: under a 底, four and three at 8 胡 play by 8 胡's `Outlook`
-    // and tables on the web only.  The desktop's runs on the whole 胡 won,
-    // those under a 底 of 1 were insufficient data (`doc/variants.md`,
-    // "Tables for four and three players at 8 胡"), so under a 底 it keeps
-    // the play they were measured against: 10 胡's `Outlook`, its cards
-    // drawn evenly, and 10 胡's tables.  Drop this once a desktop run under
-    // the 底 wins.
-    if search && rules.threshold == 8 && rules.players > 2 && rules.base.is_some() {
+    // ponytail: under a 底, four at 8 胡 play by 8 胡's `Outlook` and tables
+    // on the web only.  The desktop's runs on the whole 胡 won, and three's
+    // under a 底 of 1 on its second run; four's was insufficient data
+    // (`doc/variants.md`, "Tables for four and three players at 8 胡"), so
+    // there it keeps the play it was measured against: 10 胡's `Outlook`,
+    // its cards drawn evenly, and 10 胡's tables.  Drop this once four's
+    // desktop run under the 底 wins.
+    if search && rules.threshold == 8 && rules.players == 4 && rules.base.is_some() {
         let mut ten = Outlook {
             drawn: vec![[1.0; 7]],
             discarded: vec![[1.0; 7]],
@@ -745,9 +745,9 @@ mod tests {
     use super::*;
     use tsap_oo::Step;
 
-    /// At four and three at 8 胡 under a 底 the desktop keeps the outlook
-    /// every table but four's at 10 胡 had, a table of three's at 10 胡
-    /// still, and the web has 8 胡's; on the whole 胡 both have 8 胡's
+    /// At four at 8 胡 under a 底 the desktop keeps the outlook every table
+    /// but four's at 10 胡 had, a table of three's at 10 胡 still, and the
+    /// web has 8 胡's; at three, and on the whole 胡, both have 8 胡's
     #[test]
     fn the_desktop_waits_for_its_verdict_under_a_base_at_eight() {
         let mut ten = Rules::new();
@@ -759,7 +759,7 @@ mod tests {
             assert_ne!(*bot(&rules, true).outlook_mut(), old);
             assert_ne!(*bot(&rules, false).outlook_mut(), old);
             rules.base = Some(1);
-            assert_eq!(*bot(&rules, true).outlook_mut(), old);
+            assert_eq!(*bot(&rules, true).outlook_mut() == old, players == 4);
             assert_ne!(*bot(&rules, false).outlook_mut(), old);
         }
     }
