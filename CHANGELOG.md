@@ -42,7 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `b973ac3`, 230,000 deals, seed base 1796544291, `RESHUFFLE=8`, declared
   before the data): 55,740 deals part; seat 1 wins 26.20% against 26.10%;
   candidate minus control +0.041 ± 0.007 points a deal, 95% CI [+0.027,
-  +0.056], a win, not shipped: the desktop changes when the maintainer asks.
+  +0.056], a win, shipped on the desktop 2026-12-08 (see the entry under
+  Changed).
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
@@ -654,6 +655,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 15 for the desktop's three opponents
+  and hint in the Tauri window at four players at 10 胡 with no 底 or 點花
+  (`doc/eval.md`, L; shipped 2026-12-08, on the maintainer's call): `bot` in
+  `web/src/lib.rs` now calls `ExpectBot::budget(8_000_000)` (was 0, off) when
+  `search` is on.  A/B (pueue `budget-desktop`, control `b973ac3`,
+  `RESHUFFLE=8`, 230,000 deals, seed base 1796544291, declared before the
+  data): 55,740 deals part, seat 1 wins 26.20% against 26.10%, candidate
+  minus control +0.041 ± 0.007 points a deal, 95% CI [+0.027, +0.056], a win.
+  Timed natively on an Apple M4 (`expect_time 300 1000 15 20 18 8000000`), the
+  slowest move rose from 363 ms to 442 ms, under the 500 ms limit (1 second
+  on a machine half this M4), and the mean over every decision from about
+  24 ms to 82.6 ms.  Every other desktop table, and the web, is unchanged.
 - Layer-budget search past the gate of 15 for the web's hint at four players
   at 10 胡 with no 底 or 點花 (`doc/eval.md`, L; shipped 2026-12-07, on the
   maintainer's call): `bot` in `web/src/lib.rs` now calls
@@ -674,8 +687,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page is also the mobile client, where the hint blocks the main thread).
   Every other table on the web, and the desktop at every table, is unchanged;
   the desktop's own run (pueue `budget-desktop`, budget 8,000,000, 230,000
-  deals) won, +0.041 ± 0.007, and is not shipped; the desktop keeps three
-  claims deep at 16 to 18 cards and two deep at 19 and 20.
+  deals) won, +0.041 ± 0.007, and shipped 2026-12-08 (the entry above).
 - Three claims deep at 16 to 18 cards (two deep at 19 and 20, past the gate
   of 15) for the desktop's three opponents and hint in the Tauri window at
   four players at 10 胡 with no 底 or 點花 (`doc/eval.md`, K): `bot` in

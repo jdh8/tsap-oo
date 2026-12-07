@@ -10,10 +10,11 @@ What native buys is opponents that search.  The three bots are
 `ExpectBot`s that play by the single-player DP of
 [`doc/expectation.md`](../doc/expectation.md) with 15 concealed cards or
 fewer, and before by a graph three claims deep at 16 to 18 cards and two
-deep to 20 at four players at 10 胡 with no 底 or 點花, and two deep to 17
-cards and one beyond elsewhere, its leaves valued by the pattern tables of
-[`doc/eval.md`](../doc/eval.md).  At that table a decision takes some 24 ms
-of native code on average, 0.36 s at worst (9 ms and 0.22 s elsewhere), on an
+deep to 20, and whole layers deeper within a budget, at four players at 10
+胡 with no 底 or 點花, and two deep to 17 cards and one beyond elsewhere,
+its leaves valued by the pattern tables of
+[`doc/eval.md`](../doc/eval.md).  At that table a decision takes some 83 ms
+of native code on average, 0.44 s at worst (9 ms and 0.22 s elsewhere), on an
 engine thread, so the window never stalls on it.  The gate is not a setting:
 no other gate has a verdict.
 

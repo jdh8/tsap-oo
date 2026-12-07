@@ -30,7 +30,7 @@ const HUMAN: Seat = Seat::ALL[0];
 /// and H), its leaves read from the tables of that table.  Both go two
 /// deep to all 20 cards at four players at 10 胡 with no 底 or 點花
 /// (`doc/eval.md`, G), and there the desktop goes three deep at 16 to 18
-/// cards (`doc/eval.md`, J and K) and the web whole layers deeper within a
+/// cards (`doc/eval.md`, J and K) and both whole layers deeper within a
 /// budget (`doc/eval.md`, L).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
@@ -48,13 +48,12 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     } else {
         0
     };
-    // The budget that keeps the web's slowest move, 377 ms as wasm, inside
-    // the time limit (`doc/eval.md`, L); the desktop's 8,000,000 won and waits
-    // on the maintainer.
-    let budget = if !search && measured && rules.players == 4 {
-        5_000_000
-    } else {
-        0
+    // The budgets that keep the slowest move inside the time limit: 442 ms
+    // natively on the desktop, 377 ms as wasm on the web (`doc/eval.md`, L).
+    let budget = match (measured && rules.players == 4, search) {
+        (true, true) => 8_000_000,
+        (true, false) => 5_000_000,
+        (false, _) => 0,
     };
     let bot = ExpectBot::new(rules)
         .gated(gate)

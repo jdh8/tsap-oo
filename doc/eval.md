@@ -1410,7 +1410,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
-| L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, not shipped; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
+| L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, shipped 2026-12-08; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
 | M | The web's budget at tables of two and three players at 10 胡 (see below) | Candidate; timed 2026-12-08, a budget of 5,000,000 fits at both tables; the counted runs (40,000 and 100,000 deals) are queued | L's win on the web |
 
 ### F: the web two claims deep to 17 cards
@@ -2396,6 +2396,19 @@ goes from 363 to 442 ms, under the desktop's 500 ms limit; the mean over every
 decision goes from about 24 to 82.6 ms.  On their call, `bot` in
 `web/src/lib.rs` gets `.budget(8_000_000)` when `search` is on (the desktop),
 at this table only.
+
+Shipped on the desktop 2026-12-08, on the maintainer's call, after L's win
+there: `bot` in `web/src/lib.rs` now calls `ExpectBot::budget(8_000_000)`
+(was 0, off) at four players at 10 胡 with no 底 or 點花 when `search` is
+on, which is the desktop's three opponents and its hint in the Tauri window.
+There, past the gate of 15, they play a graph three claims deep at 16 to 18
+cards and two deep at 19 and 20, as before, and whole layers deeper for as
+long as the layers expanded weigh 8,000,000 or less together; a hand whose
+claims run out inside the budget is solved exactly.  Timed natively on an
+Apple M4 (`expect_time 300 1000 15 20 18 8000000`), the slowest move rose
+from 363 ms to 442 ms, under the 500 ms limit (1 second on a machine half
+this M4), and the mean over every decision from about 24 ms to 82.6 ms.
+Every other desktop table is unchanged.  The web keeps its 5,000,000.
 
 ### M: the web's budget at tables of two and three
 
