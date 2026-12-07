@@ -49,7 +49,8 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         0
     };
     // The budget that keeps the web's slowest move, 377 ms as wasm, inside
-    // the time limit (`doc/eval.md`, L); the desktop's has no verdict yet.
+    // the time limit (`doc/eval.md`, L); the desktop's 8,000,000 won and waits
+    // on the maintainer.
     let budget = if !search && measured && rules.players == 4 {
         5_000_000
     } else {

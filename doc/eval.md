@@ -1410,7 +1410,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | I | Three claims deep at 16 to 18 cards, the desktop's bot at four players at 10 胡 (see below) | Yes: a win over the bot before G, +0.060 ± 0.005; not shipped, J and the maintainer's call follow | Queued behind G on the maintainer's suggestion |
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
-| L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; the desktop's run is in flight; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
+| L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, not shipped; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
 | M | The web's budget at tables of two and three players at 10 胡 (see below) | Candidate; timing and trials queued 2026-12-07, counted runs to be declared when they are read | L's win on the web |
 
 ### F: the web two claims deep to 17 cards
@@ -2370,8 +2370,32 @@ every decision goes from 18.1 ms to 73.9 ms, and past the gate the mean is
 127 ms (the page is also the mobile client, where the hint blocks the main
 thread).  Every other table on the web, and the desktop at every table, is
 unchanged.  The desktop's own run (pueue `budget-desktop`, budget 8,000,000,
-230,000 deals) is still in flight and is read on its own; until then the
-desktop keeps three claims deep at 16 to 18 cards and two deep at 19 and 20.
+230,000 deals) was read 2026-12-08, a win (below); until the maintainer
+asks, the desktop keeps three claims deep at 16 to 18 cards and two deep at
+19 and 20.
+
+Read 2026-12-08, the desktop's run (`budget-desktop`, control `b973ac3`,
+230,000 deals, seed base 1796544291, `RESHUFFLE=8`; 28.9 hours, not the 36
+estimated): 55,740 deals part, 24.2%, and among them the mean is +0.170, with
+a standard deviation of 18.25 within a deal and 3.10 between deals.  Seat 1
+wins 26.20% against the control's 26.10%.  **Candidate minus control: +0.041
+± 0.007 points a deal, 95% CI [+0.027, +0.056], a win**, about 2.6 times K's
++0.016 (the gain to clear, as declared) and about 6 standard errors from zero;
+the standard error came out at the 0.007 aimed at.  The arms are candidate
+`EXPECT=new GATE_CARDS=15 SHALLOW=20 DEEPER=18 BUDGET=8000000` against control
+`BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=20 BASELINE_DEEPER=18`,
+four players at 10 胡, no 底, no 點花.  Because the arms differ only in the
+budget, this is what a budget of 8,000,000 adds on top of the desktop's bot as
+it ships (three claims deep at 16 to 18 cards, two deep at 19 and 20).  That
+is about half the web's +0.080; the desktop's control was already deeper, so
+less was left to gain.
+
+Nothing ships from this by itself, as declared.  The call is the maintainer's,
+against the timing in the tables above (native, Apple M4): the slowest move
+goes from 363 to 442 ms, under the desktop's 500 ms limit; the mean over every
+decision goes from about 24 to 82.6 ms.  On their call, `bot` in
+`web/src/lib.rs` gets `.budget(8_000_000)` when `search` is on (the desktop),
+at this table only.
 
 ### M: the web's budget at tables of two and three
 
