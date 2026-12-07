@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of 10 胡's `Outlook` (cards drawn evenly) and `Eval::default`, the desktop's
   8-胡 底 hold-back (4 and 3).  Neither changes play (`doc/variants.md`,
   "Tables for four and three players at 8 胡"; `doc/eval.md`, M; 2026-12-07).
+  The desktop's rerun at three players at 8 胡 under a 底 of 1 (pueue
+  `eight-3-base-desktop-2`, control `3742823`, 30,000 deals, seed base
+  1796650507, `RESHUFFLE=8`, declared before the data): 16,579 deals part;
+  candidate minus control +0.027 ± 0.010 points a deal, 95% CI [+0.007,
+  +0.047], a win, not shipped: the hold-back goes at that table when the
+  maintainer asks.  Four players' rerun is in flight.
 - `ExpectBot::budget(n)` and `Prune::budget` (off by default) build the graph
   past the gate whole layers deeper than `shallow` and `deeper` have it, for
   as long as the layers expanded weigh `n` or less together, each node the

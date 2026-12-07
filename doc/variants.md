@@ -1150,6 +1150,23 @@ copy of the working tree each.
   three, at a gate of 14.  A part rate far from these would say the control
   is not the hold-back.
 
+Read 2026-12-08.  **`eight-3-base-desktop-2` wins.**  Seed base 1796650507,
+control `3742823`, `RESHUFFLE=8`.  Over 30,000 deals it parts on 16,579
+(among them a mean of +0.049, a standard deviation of 6.13 within a deal and
+1.03 between), +0.027 ± 0.010 points a deal, 95% CI [+0.007, +0.047]; its
+seat wins 33.63% of the deals against the control's 33.31%.  The standard
+error was put near 0.011; the run took 1.9 hours, against the 1.4 and more
+expected at a gate of 15.  The check on the control arm: it parts on 55% of
+the deals, against 58% in the first run at a gate of 14, close enough that
+the control is the hold-back.  The gain is smaller than the first run's
++0.036 and about half the web's +0.058, but its CI lies above 0, which the
+first run's did not.  As declared, three players at 8 胡 under a 底 of 1 is
+a win on the desktop, and the desktop drops its hold-back at that table when
+the maintainer asks (the branch in `bot` in `web/src/lib.rs` and that table's
+half of the test `the_desktop_waits_for_its_verdict_under_a_base_at_eight`);
+nothing changes before that.  The run at four players, `eight-base-desktop-2`
+(150,000 deals), is in flight and is read on its own.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can
