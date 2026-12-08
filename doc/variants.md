@@ -1196,6 +1196,17 @@ hold-back branch in `bot` in `web/src/lib.rs` goes, with the test
 `the_desktop_waits_for_its_verdict_under_a_base_at_eight`; nothing changes
 before that.
 
+Shipped on the desktop 2026-12-08, on the maintainer's call, after the win of
+`eight-base-desktop-2`: the desktop drops its hold-back for four players at
+8 胡 under a 底, the last table that had one.  The whole branch in `bot` in
+`web/src/lib.rs` is gone, and with it the test
+`the_desktop_waits_for_its_verdict_under_a_base_at_eight`.  The desktop's
+opponents and hint at four players at 8 胡 under a 底 now play by 8 胡's
+`Outlook` and the tables learnt under the 底, as the web already does; at 8 胡
+the desktop and the web now differ only in the gate and depth.  The gate (15)
+and the depth (two claims deep to 17 cards) are as before, so the timing does
+not change.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

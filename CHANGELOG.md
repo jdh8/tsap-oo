@@ -22,8 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Changed).  Four players' rerun (pueue `eight-base-desktop-2`, control
   `3742823`, 150,000 deals, seed base 1796657261, `RESHUFFLE=8`, declared
   before the data): 78,286 deals part; candidate minus control +0.035 ± 0.006
-  points a deal, 95% CI [+0.023, +0.046], a win.  The desktop keeps its
-  hold-back at four players until the maintainer asks.
+  points a deal, 95% CI [+0.023, +0.046], a win, shipped on the desktop
+  2026-12-08 (see the entry under Changed).
 - `ExpectBot::budget(n)` and `Prune::budget` (off by default) build the graph
   past the gate whole layers deeper than `shallow` and `deeper` have it, for
   as long as the layers expanded weigh `n` or less together, each node the
@@ -659,6 +659,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On the desktop, four players at 8 胡 under a 底 now play by 8 胡's `Outlook`
+  and the tables learnt under the 底, as the web does (`doc/variants.md`,
+  "Tables for four and three players at 8 胡"; shipped 2026-12-08, on the
+  maintainer's call): the hold-back in `bot` in `web/src/lib.rs` is removed
+  entirely, with its test.  A/B: pueue `eight-base-desktop-2`, control
+  `3742823`, `RESHUFFLE=8`, 150,000 deals, seed base 1796657261, declared
+  before the data, at a 底 of 1; 78,286 deals part, seat 1 wins 25.27% against
+  24.92%, candidate minus control +0.035 ± 0.006 points a deal, 95% CI
+  [+0.023, +0.046], a win.  The gate and depth are unchanged, so the timing is
+  unchanged.
 - On the desktop, three players at 8 胡 under a 底 now play by 8 胡's
   `Outlook` and four's tables learnt under the 底, as the web does
   (`doc/variants.md`, "Tables for four and three players at 8 胡"; shipped
@@ -670,8 +680,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   candidate minus control +0.027 ± 0.010 points a deal, 95% CI [+0.007,
   +0.047], a win.  The gate and depth are unchanged, so the timing is
   unchanged.  Four players at 8 胡 under a 底 keep the hold-back on the
-  desktop; their rerun has since won (see Added) and waits on the
-  maintainer's call.
+  desktop; their rerun has since won and the hold-back is gone (see the
+  entry above).
 - Layer-budget search past the gate of 15 for the desktop's three opponents
   and hint in the Tauri window at four players at 10 胡 with no 底 or 點花
   (`doc/eval.md`, L; shipped 2026-12-08, on the maintainer's call): `bot` in
