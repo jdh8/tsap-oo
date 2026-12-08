@@ -2608,6 +2608,82 @@ goes from 3.54 to 59.11 ms and 3.33 to 66.23 ms (the page is also the mobile
 client, where the hint blocks the main thread).  Every other table on the web,
 and the desktop at every table, is unchanged.
 
+### N: the desktop's budget at tables of two and three
+
+Declared 2026-12-09, after the timing below and before any deal of it is
+played.
+
+Section L declared that other tables are their own runs.  L won on the
+desktop at four players at 10 胡 (+0.041 ± 0.007, budget 8,000,000), and M
+won on the web at two (+0.078 ± 0.014) and three (+0.150 ± 0.015) players
+with a budget of 5,000,000; all have shipped.  N is the desktop's tables of
+two and of three players at 10 胡, no 底, no 點花.
+
+Today the desktop plays `(15, 17)` there in `bot` (`web/src/lib.rs`): the
+exact DP at 15 cards or fewer, a graph two claims deep at 16 and 17 cards,
+and one claim deep at 18 to 20, with no budget.  On the desktop this bot is
+the opponents as well as the hint.  The gate stays at 15.  With a budget,
+those depths stay as a floor; past it whole layers are expanded for as long
+as the layers expanded weigh the budget or less together, and a hand whose
+claims run out inside the budget is solved exactly.  There is no figure for
+the prize.  M's gains do not carry over: the web's gate at these tables is
+10, so M's budget also reached hands of 11 to 15 cards, which the desktop
+already solves exactly.  N's reaches only 16 to 20 cards.
+
+Timing, read 2026-12-09 (pueue `desktop-budget-small-time`, at commit
+`369fb66`, native on the Apple M4, alone through the queue, `nice -n19`, 20
+minutes for all eight): `expect_time 300 1000 15 17 0 <budget> <players>`,
+300 rounds, seed base 1000, ms over every decision.  The limit is L's for the
+desktop: a slowest move of 500 ms natively on the M4, 1 second on a machine
+half as fast.
+
+| Players |          Budget |   Mean |    p99 | Slowest |
+|--------:|----------------:|-------:|-------:|--------:|
+|       2 | 0 (as it ships) |   7.38 |  83.46 |  360.41 |
+|       2 |       5,000,000 |  43.58 | 180.31 |  371.93 |
+|       2 |       8,000,000 |  66.12 | 280.45 |  380.19 |
+|       2 |      12,000,000 |  92.29 | 417.18 |  582.10 |
+|       3 | 0 (as it ships) |   9.38 | 111.42 |  305.33 |
+|       3 |       5,000,000 |  51.04 | 210.95 |  320.77 |
+|       3 |       8,000,000 |  75.63 | 316.76 |  437.23 |
+|       3 |      12,000,000 | 105.33 | 472.03 |  634.33 |
+
+12,000,000 breaks the limit at both tables; 8,000,000 is the largest of those
+timed that fits, 380 ms at two and 437 ms at three, about 0.76 s and 0.87 s
+on the reference client, and is the desktop's budget at four players (442 ms).
+Nothing between 8,000,000 and 12,000,000 was timed.  The maintainer chose
+8,000,000 for both tables on 2026-12-09.  The cost is in the mean: 7.38 to
+66.12 ms at two, 9.38 to 75.63 ms at three.
+
+This declaration covers the trials.  The counted runs' deal counts are
+declared here once the trials are read and before those runs are queued.
+
+Declaration:
+
+- **Arms:** candidate
+  `PLAYERS=<n> EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=8000000`; control
+  `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=17`, the desktop's
+  bot as it ships at that table, from `main` HEAD, `369fb66`.  The arms
+  differ only in the budget.  The other seats are `HeuristicBot`, the score
+  is the plain score of the deal, `RESHUFFLE=8`.
+- **Trials:** 400 deals at seed base 1, not counted, one at each table, pueue
+  `desktop-budget-2-trial` and `desktop-budget-3-trial`, queued through
+  `ab/queue.sh`, two's first.  They give the standard error and the time a
+  deal, nothing else; they do not change the budget.
+- **Counted runs, to come:** one a table, the arms as in the trial, the seed
+  base the clock at its start.  Its deal count is the fewest, in whole tens
+  of thousands, that brings the standard error to 0.010 by its trial, about a
+  quarter of L's +0.041 on the desktop at four players; capped at 36 hours of
+  the machine a run by the trial's time a deal, as L's were.  Finer than M's
+  0.015 because the gain may be smaller here.
+
+How to read it: each table on its own; a CI above 0 is a win.  A win ships
+nothing by itself: the call is the maintainer's.  On their call `bot` gets
+`.budget(8_000_000)` at that table when `search` is on.  At a standard error
+of 0.010 a gain under about 0.02 reads as insufficient data, which is not
+"no gain".  On insufficient data or a loss the table stays as it is; on a
+loss the deals that moved the most are traced first.  The web is not touched.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
