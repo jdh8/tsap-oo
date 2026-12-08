@@ -2684,6 +2684,16 @@ of 0.010 a gain under about 0.02 reads as insufficient data, which is not
 "no gain".  On insufficient data or a loss the table stays as it is; on a
 loss the deals that moved the most are traced first.  The web is not touched.
 
+Read 2026-12-09, the trial at two players (pueue `desktop-budget-2-trial`,
+control `369fb66`, 400 deals at seed base 1, `RESHUFFLE=8`, on the Apple M4,
+the build included in the time):
+
+| Players | Deals that part | Candidate minus control | Seconds |
+| ------: | --------------: | ----------------------: | ------: |
+|       2 |             193 |          +0.114 ± 0.123 |     246 |
+
+It is not counted; it straddles 0, as a trial of 400 is expected to.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
