@@ -52,14 +52,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deals, seed base 1796690830, `RESHUFFLE=8`, declared before the data):
   22,396 deals part; candidate minus control +0.078 ± 0.014 points a deal, 95%
   CI [+0.051, +0.106]; wasm timing under node on an Apple M4 goes from 41.66
-  to 319.92 ms on the slowest move and 3.54 to 59.11 ms mean.  It is a win and
-  not shipped (`doc/eval.md`, M).  Measured on the web's bot at three players
+  to 319.92 ms on the slowest move and 3.54 to 59.11 ms mean.  It is a win,
+  shipped 2026-12-09 (`doc/eval.md`, M).  Measured on the web's bot at three players
   (10 胡, no 底, no 點花) with a budget of 5,000,000 (pueue `web-budget-3`,
   control `7785706`, 100,000 deals, seed base 1796698820, `RESHUFFLE=8`,
   declared before the data): 59,773 deals part; candidate minus control
   +0.150 ± 0.015 points a deal, 95% CI [+0.122, +0.179]; wasm timing under
   node on an Apple M4 goes from 42.59 to 364.77 ms on the slowest move and
-  3.33 to 66.23 ms mean.  It is a win and not shipped (`doc/eval.md`, M).
+  3.33 to 66.23 ms mean.  It is a win, shipped 2026-12-09 (`doc/eval.md`, M;
+  see the entry under Changed for both).
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
@@ -671,6 +672,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 10 for the web's hint at two and three
+  players at 10 胡 with no 底 or 點花 (`doc/eval.md`, M; shipped 2026-12-09,
+  on the maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(5_000_000)` (was 0, off; the same budget as the web's at
+  four players) when `search` is off, which is the web's hint only (the web's
+  opponents are `HeuristicBot`s).  A/B (both control `7785706`, `RESHUFFLE=8`,
+  deal counts declared before the data): at two players (pueue `web-budget-2`,
+  40,000 deals, seed base 1796690830), 22,396 deals part, seat 1 wins 50.91%
+  against 50.52%, candidate minus control +0.078 ± 0.014 points a deal,
+  95% CI [+0.051, +0.106], a win; at three players (pueue `web-budget-3`,
+  100,000 deals, seed base 1796698820), 59,773 deals part, seat 1 wins 34.35%
+  against 33.88%, +0.150 ± 0.015, 95% CI [+0.122, +0.179], a win.  Timed as
+  wasm under node on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 10 17 0 5000000 <players>`), the slowest move rose
+  from 41.66 to 319.92 ms at two players and 42.59 to 364.77 ms at three,
+  under the 455 ms limit (about 0.70 and 0.79 s on an iPhone 11 by the
+  Geekbench ratio; no phone has been timed), and the mean over every decision
+  from 3.54 to 59.11 ms and 3.33 to 66.23 ms (the page is also the mobile
+  client, where the hint blocks the main thread).  Every other table on the
+  web, and the desktop at every table, is unchanged.
 - On the desktop, four players at 8 胡 under a 底 now play by 8 胡's `Outlook`
   and the tables learnt under the 底, as the web does (`doc/variants.md`,
   "Tables for four and three players at 8 胡"; shipped 2026-12-08, on the

@@ -1411,7 +1411,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
 | L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, shipped 2026-12-08; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
-| M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; not shipped, the maintainer's call | L's win on the web |
+| M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; shipped on the web 2026-12-09 | L's win on the web |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2588,6 +2588,25 @@ decision goes from 3.33 to 66.23 ms, and the page is also the mobile client,
 where the hint blocks the main thread.  On their call, `bot` in
 `web/src/lib.rs` gets `.budget(5_000_000)` at this table when `search` is off
 (the web).  With this, both of M's runs are read and both are wins.
+
+Shipped on the web 2026-12-09, on the maintainer's call, after M's wins at
+both tables: `bot` in `web/src/lib.rs` now calls
+`ExpectBot::budget(5_000_000)` (was 0, off; the same budget as the web's at
+four players) at two and three players at 10 胡 with no 底 or 點花 when
+`search` is off, which is the web's hint only (the web's opponents are
+`HeuristicBot`s).  The gate stays at 10 at these tables.  Past it the hint
+plays a graph two claims deep at 11 to 17 cards and one deep at 18 to 20, as
+before, and whole layers deeper for as long as the layers expanded weigh
+5,000,000 or less together; a hand whose claims run out inside the budget is
+solved exactly.  The A/B gains are +0.078 ± 0.014 points a deal at two
+players and +0.150 ± 0.015 at three.  Timed as wasm under node on an Apple M4
+over 300 rounds (`expect_time 300 1000 10 17 0 5000000 <players>`), the
+slowest move goes from 41.66 to 319.92 ms at two players and 42.59 to 364.77
+ms at three, under the 455 ms limit (about 0.70 and 0.79 s on an iPhone 11 by
+the Geekbench ratio; no phone has been timed); the mean over every decision
+goes from 3.54 to 59.11 ms and 3.33 to 66.23 ms (the page is also the mobile
+client, where the hint blocks the main thread).  Every other table on the web,
+and the desktop at every table, is unchanged.
 
 ## Known approximations
 

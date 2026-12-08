@@ -20,17 +20,17 @@ const HUMAN: Seat = Seat::ALL[0];
 /// The hint's bot, and with `search` the opponents' too.  It plays by the DP
 /// with 15 concealed cards or fewer: as wasm only at four players at 10 胡
 /// with no 底 or 點花, the table D4 of `doc/expectation.md` won at, 0.53 s
-/// at the slowest; at every other web table 10, where a decision must fit a
-/// frame or so; and at every table as the desktop's native code, which
-/// must not gate below the web, 9 ms a decision on average and 0.22 s at
-/// the slowest.  Past the gate it plays by a
+/// at the slowest; at every other web table 10; and at every table as the
+/// desktop's native code, which must not gate below the web, 9 ms a decision
+/// on average and 0.22 s at the slowest.  Past the gate it plays by a
 /// graph one claim deep, two to 17 cards on the desktop (`doc/eval.md`,
 /// batch 4) and on the web at 10 胡 with no 底 or 點花 (`doc/eval.md`, F
 /// and H), its leaves read from the tables of that table.  Both go two
 /// deep to all 20 cards at four players at 10 胡 with no 底 or 點花
 /// (`doc/eval.md`, G), and there the desktop goes three deep at 16 to 18
 /// cards (`doc/eval.md`, J and K) and both whole layers deeper within a
-/// budget (`doc/eval.md`, L).
+/// budget (`doc/eval.md`, L), as the web does at two and three players too
+/// (`doc/eval.md`, M).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
@@ -48,11 +48,12 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         0
     };
     // The budgets that keep the slowest move inside the time limit: 442 ms
-    // natively on the desktop, 377 ms as wasm on the web (`doc/eval.md`, L).
-    let budget = match (measured && rules.players == 4, search) {
-        (true, true) => 8_000_000,
-        (true, false) => 5_000_000,
-        (false, _) => 0,
+    // natively on the desktop; as wasm on the web 377 ms at four players, 365
+    // at three and 320 at two (`doc/eval.md`, L and M).
+    let budget = match (search, measured, rules.players) {
+        (true, true, 4) => 8_000_000,
+        (false, true, _) => 5_000_000,
+        _ => 0,
     };
     let bot = ExpectBot::new(rules)
         .gated(gate)
