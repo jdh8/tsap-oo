@@ -1180,6 +1180,22 @@ hold-back at four, 8 胡's `Outlook` at three.  The gate (15) and the depth
 Four players' run, `eight-base-desktop-2` (150,000 deals), is still in flight;
 if it wins and the maintainer asks, the whole branch goes.
 
+Read 2026-12-08.  **`eight-base-desktop-2` wins.**  Seed base 1796657261,
+control `3742823`, `RESHUFFLE=8`.  Over 150,000 deals it parts on 78,286
+(among them a mean of +0.066, a standard deviation of 7.69 within a deal and
+1.51 between), +0.035 ± 0.006 points a deal, 95% CI [+0.023, +0.046]; its seat
+wins 25.27% of the deals against the control's 24.92%.  The standard error was
+put near 0.006 and came out there; the run took 10.7 hours, against the 6 and
+more expected at a gate of 15.  The check on the control arm: it parts on 52%
+of the deals, against 55% in the first run at a gate of 14, close enough that
+the control is the hold-back.  The gain is about twice the first run's +0.018
+(whose CI straddled 0) and level with the web's +0.032.  As declared, four
+players at 8 胡 under a 底 of 1 is a win on the desktop.  Both tables (three
+and four players) have now won, so when the maintainer asks, the whole
+hold-back branch in `bot` in `web/src/lib.rs` goes, with the test
+`the_desktop_waits_for_its_verdict_under_a_base_at_eight`; nothing changes
+before that.
+
 ## What tables of two and three lack
 
 1. **The rules have no source.**  Every source found says two or three can

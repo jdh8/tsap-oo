@@ -19,7 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1796650507, `RESHUFFLE=8`, declared before the data): 16,579 deals part;
   candidate minus control +0.027 ± 0.010 points a deal, 95% CI [+0.007,
   +0.047], a win, shipped on the desktop 2026-12-08 (see the entry under
-  Changed).  Four players' rerun is in flight.
+  Changed).  Four players' rerun (pueue `eight-base-desktop-2`, control
+  `3742823`, 150,000 deals, seed base 1796657261, `RESHUFFLE=8`, declared
+  before the data): 78,286 deals part; candidate minus control +0.035 ± 0.006
+  points a deal, 95% CI [+0.023, +0.046], a win.  The desktop keeps its
+  hold-back at four players until the maintainer asks.
 - `ExpectBot::budget(n)` and `Prune::budget` (off by default) build the graph
   past the gate whole layers deeper than `shallow` and `deeper` have it, for
   as long as the layers expanded weigh `n` or less together, each node the
@@ -666,7 +670,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   candidate minus control +0.027 ± 0.010 points a deal, 95% CI [+0.007,
   +0.047], a win.  The gate and depth are unchanged, so the timing is
   unchanged.  Four players at 8 胡 under a 底 keep the hold-back on the
-  desktop; their rerun is in flight.
+  desktop; their rerun has since won (see Added) and waits on the
+  maintainer's call.
 - Layer-budget search past the gate of 15 for the desktop's three opponents
   and hint in the Tauri window at four players at 10 胡 with no 底 or 點花
   (`doc/eval.md`, L; shipped 2026-12-08, on the maintainer's call): `bot` in
