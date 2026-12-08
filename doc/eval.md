@@ -2684,15 +2684,37 @@ of 0.010 a gain under about 0.02 reads as insufficient data, which is not
 "no gain".  On insufficient data or a loss the table stays as it is; on a
 loss the deals that moved the most are traced first.  The web is not touched.
 
-Read 2026-12-09, the trial at two players (pueue `desktop-budget-2-trial`,
-control `369fb66`, 400 deals at seed base 1, `RESHUFFLE=8`, on the Apple M4,
-the build included in the time):
+Read 2026-12-09, the trials (pueue `desktop-budget-2-trial` and
+`desktop-budget-3-trial`, control `369fb66`, 400 deals each at seed base 1,
+`RESHUFFLE=8`, on the Apple M4, builds included in the times):
 
 | Players | Deals that part | Candidate minus control | Seconds |
 | ------: | --------------: | ----------------------: | ------: |
 |       2 |             193 |          +0.114 ± 0.123 |     246 |
+|       3 |             200 |          +0.223 ± 0.210 |     253 |
 
-It is not counted; it straddles 0, as a trial of 400 is expected to.
+None of it is counted; both straddle 0, as a trial of 400 is expected to.
+
+Declared 2026-12-09, before any deal of them is played: **the counted runs.**
+
+- `desktop-budget-2`: two players, candidate
+  `PLAYERS=2 EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=8000000`, control
+  `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=17`,
+  **70,000 deals**.  400 × (0.123 / 0.010)² ≈ 60,500, rounded up to whole
+  tens of thousands.  At 0.62 seconds a deal, about 12 hours on the M4.
+
+- `desktop-budget-3`: three players, the same with `PLAYERS=3`,
+  **180,000 deals**.  400 × (0.210 / 0.010)² ≈ 176,400.  At 0.63 seconds a
+  deal, about 32 hours on the M4.
+
+- Both: inside the cap of 36 hours a run; `RESHUFFLE=8`, seed base the clock
+  at each start, other seats `HeuristicBot`, plain score of the deal, to be
+  queued through `ab/queue.sh`, two's first.  Control is `main` HEAD when
+  they are queued, whose bots must play as `369fb66`'s do.
+
+- Not queued yet: that waits for the maintainer's word.
+
+- Reading: as declared above, each run on its own.
 
 ## Known approximations
 
