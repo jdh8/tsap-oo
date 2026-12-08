@@ -53,7 +53,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   22,396 deals part; candidate minus control +0.078 ± 0.014 points a deal, 95%
   CI [+0.051, +0.106]; wasm timing under node on an Apple M4 goes from 41.66
   to 319.92 ms on the slowest move and 3.54 to 59.11 ms mean.  It is a win and
-  not shipped (`doc/eval.md`, M).
+  not shipped (`doc/eval.md`, M).  Measured on the web's bot at three players
+  (10 胡, no 底, no 點花) with a budget of 5,000,000 (pueue `web-budget-3`,
+  control `7785706`, 100,000 deals, seed base 1796698820, `RESHUFFLE=8`,
+  declared before the data): 59,773 deals part; candidate minus control
+  +0.150 ± 0.015 points a deal, 95% CI [+0.122, +0.179]; wasm timing under
+  node on an Apple M4 goes from 42.59 to 364.77 ms on the slowest move and
+  3.33 to 66.23 ms mean.  It is a win and not shipped (`doc/eval.md`, M).
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and

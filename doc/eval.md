@@ -1411,7 +1411,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | J | Three claims deep at 16 and 17 cards, where it costs what the gate's DP costs, both clients' bot at four players at 10 胡 (see below) | Yes: a win, +0.034 ± 0.005; shipped on the desktop 2026-12-05, web unchanged | Queued behind I, to run on I's win; I won |
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
 | L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, shipped 2026-12-08; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
-| M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes at two players: a win, +0.078 ± 0.014 at a budget of 5,000,000, not shipped, the maintainer's call; three players' run (100,000 deals) is read on its own | L's win on the web |
+| M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; not shipped, the maintainer's call | L's win on the web |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2561,6 +2561,33 @@ every decision goes from 3.54 to 59.11 ms.  The page is also the mobile
 client, where the hint blocks the main thread.  On their call, `bot` in
 `web/src/lib.rs` gets `.budget(5_000_000)` at this table when `search` is off
 (the web).  The three-player run, `web-budget-3`, is read on its own.
+
+Read 2026-12-09, the three-player run (`web-budget-3`, control `7785706`,
+100,000 deals declared before the data, seed base 1796698820, `RESHUFFLE=8`,
+on the Apple M4; 13.6 hours against an estimated bound of about 26 hours):
+59,773 deals part, 59.8%; among them the mean is +0.252, standard deviation
+15.50 within a deal and 2.40 between deals.  Seat 1 wins 34.35% against the
+control's 33.88%.  **Candidate minus control: +0.150 ± 0.015 points a deal,
+95% CI [+0.122, +0.179], a win**, about 10 standard errors from zero; the
+standard error came out at the 0.015 aimed at.  The arms are candidate
+`PLAYERS=3 EXPECT=new GATE_CARDS=10 SHALLOW=17 BUDGET=5000000` against control
+`BASELINE_EXPECT=new BASELINE_GATE=10 BASELINE_SHALLOW=17`, three players at
+10 胡, no 底, no 點花.  Because the arms differ only in the budget, this is
+what a budget of 5,000,000 adds on top of the web's bot as it ships at this
+table (exact DP at 10 cards or fewer, two claims deep at 11 to 17, one deep
+at 18 to 20).  For scale, that is about twice the +0.078 ± 0.014 of
+`web-budget-2` at two players above; H's gain at this table was +0.105 ± 0.020
+against its own, earlier control, and L's on the web at four players was
++0.080 ± 0.009.
+
+Nothing ships from this by itself, as declared.  The call is the maintainer's,
+against the timing in the table above (wasm under node, Apple M4): the slowest
+move goes from 42.59 to 364.77 ms, under the 455 ms limit (about 0.79 s on an
+iPhone 11 by the benchmark ratio, no phone timed); the mean over every
+decision goes from 3.33 to 66.23 ms, and the page is also the mobile client,
+where the hint blocks the main thread.  On their call, `bot` in
+`web/src/lib.rs` gets `.budget(5_000_000)` at this table when `search` is off
+(the web).  With this, both of M's runs are read and both are wins.
 
 ## Known approximations
 
