@@ -2712,7 +2712,9 @@ Declared 2026-12-09, before any deal of them is played: **the counted runs.**
   queued through `ab/queue.sh`, two's first.  Control is `main` HEAD when
   they are queued, whose bots must play as `369fb66`'s do.
 
-- Not queued yet: that waits for the maintainer's word.
+- Queued 2026-12-09 on the maintainer's word, pueue `desktop-budget-2` then
+  `desktop-budget-3`, control `c5d09dd`, which differs from `369fb66` only in
+  this document.
 
 - Reading: as declared above, each run on its own.
 
