@@ -66,8 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seed base 1796756191, `RESHUFFLE=8`, declared before the data): 33,333 deals
   part; candidate minus control +0.075 ± 0.009 points a deal, 95% CI [+0.056,
   +0.093]; native timing on an Apple M4 goes from 360.41 to 380.19 ms on the
-  slowest move and 7.38 to 66.12 ms mean.  It is a win and not shipped
-  (`doc/eval.md`, N).
+  slowest move and 7.38 to 66.12 ms mean.  It is a win, shipped 2026-12-09
+  (`doc/eval.md`, N; see the entry under Changed).
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
@@ -679,6 +679,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 15 for the desktop at two players at
+  10 胡 with no 底 or 點花 (`doc/eval.md`, N; shipped 2026-12-09, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(8_000_000)` (was 0, off; the same budget as the
+  desktop's at four players) when `search` is on, which is the desktop, where
+  this bot is the opponents as well as the hint.  The gate stays at 15.  Past
+  it the bot plays a graph two claims deep at 16 and 17 cards and one deep at
+  18 to 20, as before, and whole layers deeper for as long as the layers
+  expanded weigh 8,000,000 or less together; a hand whose claims run out
+  inside the budget is solved exactly.  A/B (pueue `desktop-budget-2`,
+  control `c5d09dd`, `RESHUFFLE=8`, 70,000 deals declared before the data,
+  seed base 1796756191): 33,333 deals part, seat 1 wins 51.27% against
+  50.91%, candidate minus control +0.075 ± 0.009 points a deal, 95% CI
+  [+0.056, +0.093], a win.  Timed natively on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 15 17 0 8000000 2`), the slowest move rose from
+  360.41 to 380.19 ms, under the 500 ms limit (about 0.76 s on the reference
+  client, a machine half as fast as the M4), p99 from 83.46 to 280.45 ms, and
+  the mean over every decision from 7.38 to 66.12 ms.  The three-player run
+  was still in flight, so the desktop at three players is unchanged and waits
+  for its own run (pueue `desktop-budget-3`, 180,000 deals).  Every other
+  table on the desktop, and the web at every table, is unchanged.
 - Layer-budget search past the gate of 10 for the web's hint at two and three
   players at 10 胡 with no 底 or 點花 (`doc/eval.md`, M; shipped 2026-12-09,
   on the maintainer's call): `bot` in `web/src/lib.rs` now calls

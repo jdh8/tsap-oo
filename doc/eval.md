@@ -1412,7 +1412,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | K | Three claims deep at 18 cards on top of the shipped desktop bot, four players at 10 胡 (see below) | Yes: a win over the shipped desktop bot, +0.016 ± 0.006; shipped on the desktop 2026-12-05 | Maintainer asked on J's win; desktop only (web turned down three deep at 17 on timing) |
 | L | A budget past the gate: whole layers deeper while the layers expanded weigh the budget or less, to fit one time limit on both sides of the gate (see below) | Yes on the web: a win, +0.080 ± 0.009; shipped on the web 2026-12-07; on the desktop a win too, +0.041 ± 0.007, shipped 2026-12-08; the knob left off parts on 0 deals | The maintainer's ask of 2026-12-05, after K |
 | M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; shipped on the web 2026-12-09 | L's win on the web |
-| N | The desktop's budget at tables of two and three players at 10 胡 (see below) | Yes at two players: a win, +0.075 ± 0.009 at a budget of 8,000,000, not shipped, the maintainer's call; three players' run (180,000 deals) is read on its own | M's wins on the web |
+| N | The desktop's budget at tables of two and three players at 10 胡 (see below) | Yes at two players: a win, +0.075 ± 0.009 at a budget of 8,000,000, shipped on the desktop 2026-12-09; three players' run (180,000 deals) is read on its own | M's wins on the web |
 
 ### F: the web two claims deep to 17 cards
 
@@ -2749,6 +2749,26 @@ bot is the opponents as well as the hint.  On their call, `bot` in
 `web/src/lib.rs` gets `.budget(8_000_000)` at this table when `search` is on
 (the desktop).  The web is not touched.  The three-player run,
 `desktop-budget-3` (180,000 deals), is in flight and is read on its own.
+
+Shipped on the desktop 2026-12-09, on the maintainer's call, after N's win at
+two players: `bot` in `web/src/lib.rs` now calls
+`ExpectBot::budget(8_000_000)` (was 0, off; the same budget as the desktop's
+at four players) at two players at 10 胡 with no 底 or 點花 when `search` is
+on, which is the desktop, where this bot is the opponents as well as the
+hint.  The gate stays at 15.  Past it the bot plays a graph two claims deep
+at 16 and 17 cards and one deep at 18 to 20, as before, and whole layers
+deeper for as long as the layers expanded weigh 8,000,000 or less together; a
+hand whose claims run out inside the budget is solved exactly.  The A/B gain
+is +0.075 ± 0.009 points a deal (95% CI [+0.056, +0.093], a win; seat 1 wins
+51.27% against 50.91%, 33,333 of 70,000 deals parting).  Timed natively on an
+Apple M4 over 300 rounds (`expect_time 300 1000 15 17 0 8000000 2`), the
+slowest move goes from 360.41 to 380.19 ms, under the 500 ms limit (about
+0.76 s on the reference client, a machine half as fast as the M4), p99 from
+83.46 to 280.45 ms, and the mean over every decision from 7.38 to 66.12 ms.
+The three-player run was still in flight, so the desktop at three players is
+unchanged and waits for its own run (pueue `desktop-budget-3`, 180,000
+deals).  Every other table on the desktop, and the web at every table, is
+unchanged.
 
 ## Known approximations
 
