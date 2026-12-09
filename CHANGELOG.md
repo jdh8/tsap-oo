@@ -61,6 +61,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   node on an Apple M4 goes from 42.59 to 364.77 ms on the slowest move and
   3.33 to 66.23 ms mean.  It is a win, shipped 2026-12-09 (`doc/eval.md`, M;
   see the entry under Changed for both).
+  Measured on the desktop's bot at two players (10 胡, no 底, no 點花) with a
+  budget of 8,000,000 (pueue `desktop-budget-2`, control `c5d09dd`, 70,000 deals,
+  seed base 1796756191, `RESHUFFLE=8`, declared before the data): 33,333 deals
+  part; candidate minus control +0.075 ± 0.009 points a deal, 95% CI [+0.056,
+  +0.093]; native timing on an Apple M4 goes from 360.41 to 380.19 ms on the
+  slowest move and 7.38 to 66.12 ms mean.  It is a win and not shipped
+  (`doc/eval.md`, N).
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
