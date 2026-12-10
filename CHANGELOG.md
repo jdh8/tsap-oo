@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `examples/expect_time` takes an eighth argument, the 胡 to win
+  (default 10).  It changes no play; it is for timing the web's budget at four
+  players at 8 胡 (`doc/eval.md`, P), declared 2026-12-11.
 - Desktop launch-time bot calibration in `tauri/src/main.rs`, picking one of
   two A/B-verdicted tiers for the three opponents and the hint with no scaled
   budget and no user setting (`doc/eval.md`, O).  While the window opens, the

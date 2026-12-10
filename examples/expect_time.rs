@@ -5,9 +5,9 @@
 //! the browser's wasm engine:
 //!
 //! ```sh
-//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players]
+//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold]
 //! cargo build --release --example expect_time --target wasm32-wasip1
-//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players]
+//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold]
 //! ```
 //!
 //! `gate` (default 10) is [`ExpectBot::gated`]'s; a wider one adds a row for
@@ -15,8 +15,9 @@
 //! [`ExpectBot::shallow`] with that `deep`, and every count up to 20 has a
 //! row; with `deeper`, three claims deep to that many cards
 //! ([`ExpectBot::deeper`]); with `budget`, deeper still by
-//! [`ExpectBot::budget`].  `players` (default 4) is the table's size, at 10
-//! 胡, its leaves read from that table's [`Eval::of`].
+//! [`ExpectBot::budget`].  `players` (default 4) is the table's size and
+//! `threshold` (default 10) the 胡 to win, the leaves read from that table's
+//! [`Eval::of`].
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
@@ -67,9 +68,10 @@ fn main() {
     let (rounds, base, gate) = (arg(1000), arg(0), arg(10) as usize);
     let deep = args.next().map(|s| s.parse::<usize>().unwrap());
     let mut rest = |default: usize| args.next().map_or(default, |s| s.parse().unwrap());
-    let (deeper, budget, players) = (rest(0), rest(0), rest(4));
+    let (deeper, budget, players, threshold) = (rest(0), rest(0), rest(4), rest(10));
     let mut rules = Rules::new();
     rules.players = players;
+    rules.threshold = threshold as u32;
     let mut bot = ExpectBot::new(&rules).gated(gate);
     if let Some(deep) = deep {
         bot = bot
