@@ -2770,6 +2770,36 @@ unchanged and waits for its own run (pueue `desktop-budget-3`, 180,000
 deals).  Every other table on the desktop, and the web at every table, is
 unchanged.
 
+Read 2026-12-11, the desktop's three-player run (pueue `desktop-budget-3`,
+control `c5d09dd`, which plays as `369fb66` and differs from it only in this
+document, 180,000 deals declared before the data, seed base 1796803912,
+`RESHUFFLE=8`; 33.1 hours on the Apple M4 through the queue at `nice -n19`,
+against an estimate of about 32): 88,967 of 180,000 deals part, 49.4%, and
+among them the mean is +0.262, with a standard deviation of 15.60 within a deal
+and 2.19 between deals.  Seat 1 wins 34.37% against the control's 33.97%.
+**Candidate minus control: +0.130 ± 0.010 points a deal, 95% CI [+0.110,
++0.149], a win**, about 13 standard errors from zero; the standard error came
+out at the 0.010 aimed at.  The arms are candidate `PLAYERS=3 EXPECT=new
+GATE_CARDS=15 SHALLOW=17 BUDGET=8000000` against control `BASELINE_EXPECT=new
+BASELINE_GATE=15 BASELINE_SHALLOW=17`, three players at 10 胡, no 底,
+no 點花, with `HeuristicBot` in the other seats.  Because the arms differ only
+in the budget, this is what a budget of 8,000,000 adds on top of the desktop's
+bot as it ships at this table (exact DP at 15 cards or fewer, two claims deep
+at 16 and 17, one deep at 18 to 20).  For scale, N's two-player run above was
++0.075 ± 0.009, M's gain on the web at three players was +0.150 ± 0.015
+(budget 5,000,000, gate 10), and L's on the desktop at four players was
++0.041 ± 0.007.  As at two players, the gain is close to M's although the
+desktop already solves 11 to 15 cards exactly.
+
+Nothing ships from this by itself, as declared.  The call is the maintainer's,
+against the timing in the table above (native on the Apple M4): the slowest
+move goes from 305.33 to 437.23 ms, under the 500 ms limit (about 0.87 s on
+the reference client, a machine half as fast), p99 from 111.42 to 316.76 ms,
+and the mean over every decision from 9.38 to 75.63 ms.  On their call, `bot`
+in `web/src/lib.rs` gets `.budget(8_000_000)` at three players too when
+`search` is on (the desktop), as it already has at two and four.  The web is
+not touched.  This closes N's runs.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
