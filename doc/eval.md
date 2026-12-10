@@ -2800,6 +2800,41 @@ in `web/src/lib.rs` gets `.budget(8_000_000)` at three players too when
 `search` is on (the desktop), as it already has at two and four.  The web is
 not touched.  This closes N's runs.
 
+### O: the lower tier natively, for the desktop's calibration
+
+Agreed with the maintainer 2026-12-09, not built yet: the desktop is to time
+itself at launch and choose one of two tiers, both already A/B'd, never a
+scaled budget.  The upper tier is the desktop's bot, `bot(rules, true)` in
+`web/src/lib.rs`, on a machine at least half as fast as the Apple M4.  The
+lower tier is the web's parameters, `bot(rules, false)`, run natively.  No
+user-facing knobs.  This section is only the timing that says how slow a
+machine the lower tier carries inside the 1 second limit on the slowest move.
+
+Timing, read 2026-12-11: pueue `calibrate-time` at commit `0fb0a56`, native
+release build on the Apple M4, alone through the queue:
+`expect_time 300 1000 <gate> <deep> 0 5000000 <players>` (300 rounds, seed
+base 1000, 10 胡, ms over every decision).
+
+| Players | Gate | Deep | Decisions |  Mean |    p99 | Slowest |
+| ------: | ---: | ---: | --------: | ----: | -----: | ------: |
+|       4 |   15 |   20 |      2448 | 52.33 | 214.36 |  273.80 |
+|       3 |   10 |   17 |      2510 | 51.71 | 215.19 |  264.88 |
+|       2 |   10 |   17 |      2856 | 44.56 | 186.85 |  253.51 |
+
+The slowest move is 274 ms at worst, so the lower tier keeps the 1 second
+limit on a machine down to about 0.27 of the M4 natively.  Below that nothing
+measured fits; what such a machine gets is not decided.  As wasm under node
+the same parameters took 377, 365 and 320 ms (L, M), so native is about 0.7
+of the wasm time at four and three players and about 0.8 at two.
+
+The task's first pass is discarded.  Its two-player run read a slowest move
+of 597.48 ms because a commit and a worktree removal ran beside it; its
+four- and three-player runs read 266.71 and 257.42 ms.  The task was
+restarted in place with the machine quiet, and the table is the second pass.
+
+Nothing changes play; no A/B is owed by this timing.  The calibration, once
+built, owes `ab/run.sh` reading zero deals that part.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
