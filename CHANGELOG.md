@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Desktop launch-time bot calibration in `tauri/src/main.rs`, picking one of
+  two A/B-verdicted tiers for the three opponents and the hint with no scaled
+  budget and no user setting (`doc/eval.md`, O).  While the window opens, the
+  engine thread runs a fixed lower-tier discard probe three times and takes the
+  fastest; at or below twice the Apple M4 release reference of 22.8 ms
+  (45.6 ms) it picks `bot(rules, true)` as before, and otherwise
+  `bot(rules, false)` natively with searching `ExpectBot` opponents.
+  `WebGame::searching(seed, settings, full)` adds a third argument, `full`;
+  `WebGame::new` and the web are unchanged.  One tier holds per launch and is
+  written to standard error.  Accepted limits: nothing is saved between
+  launches (a border machine may change tier), throttling after launch is not
+  seen, and slower debug builds may pick the lower tier.  The harness reads 0 of
+  2,000 deals parting (pueue `calibration-zero`, control `ac3ba4b`, seed base
+  1796924394, `RESHUFFLE=8`, declared before the data); `ab/` measures the
+  engine crate, which this does not touch.
 - `examples/expect_time` takes a seventh argument, table size at 10 胡
   (default 4, its `Eval::of`); `ab/` takes `BASELINE_EXPECT=ten` for a control
   of 10 胡's `Outlook` (cards drawn evenly) and `Eval::default`, the desktop's

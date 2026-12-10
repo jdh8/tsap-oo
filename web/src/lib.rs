@@ -522,7 +522,10 @@ struct Core {
 }
 
 impl Core {
-    fn new(seed: u64, settings: &Settings, search: bool) -> Self {
+    /// `search` is `None` on the web, whose opponents are `HeuristicBot`s
+    /// beside a hint of `bot(rules, false)`; `Some(full)` seats opponents
+    /// that search and gives them and the hint `bot(rules, full)`.
+    fn new(seed: u64, settings: &Settings, search: Option<bool>) -> Self {
         let mut rng = StdRng::seed_from_u64(seed);
         let rules = settings.rules();
         let game = Game::new(rules, Seat::ALL[rng.random_range(..rules.players)]);
@@ -531,17 +534,17 @@ impl Core {
             game,
             table,
             rng,
-            hint: bot(&rules, search),
+            hint: bot(&rules, search == Some(true)),
         }
     }
 
-    fn seat(game: &Game, rng: &mut StdRng, search: bool) -> Table {
+    fn seat(game: &Game, rng: &mut StdRng, search: Option<bool>) -> Table {
         let rules = game.rules();
         let bots = Seat::ALL.map(|seat| -> Option<Box<dyn Strategy>> {
             if seat == HUMAN {
                 None
-            } else if search {
-                Some(Box::new(bot(rules, true)))
+            } else if let Some(full) = search {
+                Some(Box::new(bot(rules, full)))
             } else {
                 Some(Box::new(HeuristicBot::new(rules)))
             }
@@ -652,7 +655,7 @@ impl WebGame {
     #[must_use]
     pub fn new(seed: &str, settings: &str) -> Self {
         Self {
-            core: Core::new(seed.parse().unwrap_or(0), &Settings::parse(settings), false),
+            core: Core::new(seed.parse().unwrap_or(0), &Settings::parse(settings), None),
         }
     }
 
@@ -716,11 +719,17 @@ impl WebGame {
     /// plays by the single-player DP with 15 concealed cards or fewer and by
     /// a shallow graph before, and the hint by the same.  For the desktop
     /// client, as plain Rust: a decision takes some 9 ms of native code,
-    /// 0.22 s at worst.
+    /// 0.22 s at worst.  Without `full` both play by the web's parameters
+    /// instead, for a machine too slow for the desktop's (`doc/eval.md`, O).
     #[must_use]
-    pub fn searching(seed: &str, settings: &str) -> Self {
+    pub fn searching(seed: &str, settings: &str, full: bool) -> Self {
+        let search = Some(full);
         Self {
-            core: Core::new(seed.parse().unwrap_or(0), &Settings::parse(settings), true),
+            core: Core::new(
+                seed.parse().unwrap_or(0),
+                &Settings::parse(settings),
+                search,
+            ),
         }
     }
 }
@@ -735,7 +744,7 @@ mod tests {
     fn settings_pick_the_threshold() {
         assert_eq!(Settings::parse("junk").threshold, 10);
         assert_eq!(Settings::parse("{}").threshold, 10);
-        let core = Core::new(7, &Settings::parse(r#"{"threshold":8}"#), false);
+        let core = Core::new(7, &Settings::parse(r#"{"threshold":8}"#), None);
         let value: serde_json::Value = serde_json::from_str(&core.snapshot()).unwrap();
         assert_eq!(value["threshold"], 8);
         assert_eq!(core.game.rules(), &Rules::eight());
@@ -746,7 +755,7 @@ mod tests {
     fn settings_pick_the_settlement() {
         let rules = Settings::parse("{}").rules();
         assert_eq!((rules.base, rules.flower), (None, false));
-        let core = Core::new(7, &Settings::parse(r#"{"base":1,"flower":1}"#), false);
+        let core = Core::new(7, &Settings::parse(r#"{"base":1,"flower":1}"#), None);
         let rules = core.game.rules();
         assert_eq!((rules.base, rules.flower), (Some(1), true));
         let value: serde_json::Value = serde_json::from_str(&core.snapshot()).unwrap();
@@ -763,7 +772,7 @@ mod tests {
         assert_eq!(Settings::parse("{}").players, 4);
         assert_eq!(Settings::parse(r#"{"players":9}"#).rules().players, 4);
         assert_eq!(Settings::parse(r#"{"players":0}"#).rules().players, 2);
-        let core = Core::new(7, &Settings::parse(r#"{"players":3}"#), false);
+        let core = Core::new(7, &Settings::parse(r#"{"players":3}"#), None);
         let value: serde_json::Value = serde_json::from_str(&core.snapshot()).unwrap();
         assert_eq!(value["seats"].as_array().unwrap().len(), 3);
         assert_eq!(value["scores"].as_array().unwrap().len(), 3);
@@ -860,7 +869,7 @@ mod tests {
     /// discards their first legal card, and every snapshot serializes.
     #[test]
     fn human_can_muddle_through() {
-        let mut core = Core::new(7, &Settings::default(), false);
+        let mut core = Core::new(7, &Settings::default(), None);
         let mut rounds = 0;
         while rounds < 5 {
             let json = core.snapshot();

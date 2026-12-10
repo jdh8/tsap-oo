@@ -4,14 +4,48 @@
 //! where the engine runs and who sits at the table: `web/app.js` finds
 //! `window.__TAURI__` and calls the commands below instead of loading the
 //! wasm, and the opponents search ([`WebGame::searching`]), which the
-//! browser's do not.  Every command returns the same JSON string its
-//! `WebGame` namesake hands the browser.
+//! browser's do not.  How deep they search is one of two measured tiers,
+//! chosen once a launch by timing this machine ([`FULL`]).  Every command
+//! returns the same JSON string its `WebGame` namesake hands the browser.
 
 // No console window beside a release build on Windows
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::sync::{LazyLock, mpsc};
+use std::time::{Duration, Instant};
 use tsap_oo_web::WebGame;
+
+/// What [`probe`] takes on an Apple M4 in a release build.  The knob of the
+/// calibration: time it again (`cargo test --release -- --nocapture probe`)
+/// after a change to the bot behind it.
+const M4: Duration = Duration::from_micros(22_800);
+
+/// One fixed decision by the lower tier's bot, the hint for the dealer's
+/// first discard of 21 cards at four players, timed on a fresh game
+fn probe() -> Duration {
+    let mut game = WebGame::searching(PROBE_SEED, "{}", false);
+    let start = Instant::now();
+    let hints = game.hint();
+    let took = start.elapsed();
+    assert!(hints.len() > 2, "seed {PROBE_SEED} deals to the human");
+    took
+}
+const PROBE_SEED: &str = "2";
+
+/// Whether this machine gets the desktop's own bot, each of whose slowest
+/// moves takes 1 second at most on a machine half as fast as the M4; a
+/// slower one gets the web's parameters as native code (`doc/eval.md`, O).
+/// Both tiers are measured, and none lies between them.  The fastest of
+/// three probes decides, once a launch, so a seed replays within one.
+// ponytail: no memory between launches, so a machine at the border may
+// change tier from one to the next; keep the last answer if that shows.
+static FULL: LazyLock<bool> = LazyLock::new(|| {
+    let took = (0..3).map(|_| probe()).min().expect("three probes");
+    let full = took <= 2 * M4;
+    let tier = if full { "the desktop's" } else { "the web's" };
+    eprintln!("calibration: {took:?} against {M4:?} on an Apple M4, so {tier} bot");
+    full
+});
 
 type Job = Box<dyn FnOnce(&mut WebGame) + Send>;
 
@@ -21,7 +55,7 @@ static ENGINE: LazyLock<mpsc::Sender<Job>> = LazyLock::new(|| {
     let (engine, inbox) = mpsc::channel::<Job>();
     std::thread::spawn(move || {
         // The page deals its own game first thing; this one is never shown.
-        let mut game = WebGame::searching("0", "{}");
+        let mut game = WebGame::searching("0", "{}", *FULL);
         for job in inbox {
             job(&mut game);
         }
@@ -45,7 +79,7 @@ async fn ask<R: Send + 'static>(job: impl FnOnce(&mut WebGame) -> R + Send + 'st
 #[tauri::command]
 async fn new_game(seed: String, settings: String) -> String {
     ask(move |game| {
-        *game = WebGame::searching(&seed, &settings);
+        *game = WebGame::searching(&seed, &settings, *FULL);
         game.snapshot()
     })
     .await
@@ -87,6 +121,8 @@ async fn next_round() -> String {
 }
 
 fn main() {
+    // Calibrate while the window opens, not on the first deal
+    LazyLock::force(&ENGINE);
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             new_game, step, pass, pong, eat, discard, hint, next_round,
@@ -122,5 +158,13 @@ mod tests {
             }
             assert!(next_round().await.contains(r#""phase":"#));
         });
+    }
+
+    /// The probe is a real decision; `--nocapture` prints what it takes here.
+    #[test]
+    fn probe_times_a_decision() {
+        let took = (0..3).map(|_| probe()).min().unwrap();
+        println!("probe: {} micros", took.as_micros());
+        assert!(took > Duration::ZERO);
     }
 }

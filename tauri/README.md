@@ -18,6 +18,16 @@ of native code on average, 0.44 s at worst (9 ms and 0.22 s elsewhere), on an
 engine thread, so the window never stalls on it.  The gate is not a setting:
 no other gate has a verdict.
 
+How deep those opponents and the hint search depends on the machine, with no
+user setting.  At launch, while the window opens, the engine thread runs one
+fixed move three times and compares the fastest run with the Apple M4 release
+reference (`M4`, 22.8 ms in `tauri/src/main.rs`).  Up to twice that (45.6 ms),
+the client uses the full desktop tier; slower machines use the web's search
+parameters natively, still searching.  One tier holds for the launch so a seed
+replays, nothing is remembered across launches, and the choice is printed as
+one line to standard error (probe time, M4 time, chosen bot).  A debug build
+runs slower than the release reference and may pick the lower tier.
+
 The hint is the same `ExpectBot`'s, as in the browser: its marks are the
 expected points a move gives up.
 

@@ -2854,6 +2854,34 @@ restarted in place with the machine quiet, and the table is the second pass.
 Nothing changes play; no A/B is owed by this timing.  The calibration, once
 built, owes `ab/run.sh` reading zero deals that part.
 
+Built 2026-12-11: at launch the desktop client times the machine on the engine
+thread while the window opens, so the window does not wait (about 70 ms on an
+Apple M4), and picks one of two A/B-verdicted tiers for the three opponents and
+the hint, with no scaled budget and no user setting.  The probe runs the lower
+tier's bot on one fixed decision (the hint for the dealer's first discard of 21
+cards at four players, seed 2, on a fresh game) three times and takes the
+fastest.  On the Apple M4 in a release build it takes 22.8 ms (five readings
+between 22.7 and 23.0 ms), stored as `M4` in `tauri/src/main.rs` and re-timed
+with `cargo test --release -- --nocapture probe` in `tauri/` after any change
+to the bot behind it.  At or below twice `M4` (45.6 ms), the client picks the
+upper tier, `bot(rules, true)` in `web/src/lib.rs`, as before: at least half an
+Apple M4, the reference under which every slowest move of that bot stays within
+1 second, so nothing changes in play on such machines.  Above that it picks the
+lower tier, `bot(rules, false)` run natively with searching `ExpectBot`
+opponents (the web seats `HeuristicBot`s), whose slowest native move is 274 ms
+on the M4, keeping the 1 second limit down to about 0.27 of the M4.  The API
+adds `full` to `WebGame::searching(seed, settings, full)`; `WebGame::new` and
+the web are unchanged.  One tier holds for the launch, so a seed replays within
+a launch, and the choice is written as one line to standard error (probe time,
+`M4`, chosen bot).  Accepted limits: nothing is remembered between launches, so
+a machine at the border may change tier from one launch to the next; throttling
+after launch is not seen; a debug build is slower than the release build `M4`
+was timed in and may pick the lower tier.  The harness reads zero deals that
+part (pueue `calibration-zero`, control `ac3ba4b`, 2,000 deals declared before
+the data, seed base 1796924394, `RESHUFFLE=8`: 0 part), as it must: `ab/`
+measures the engine crate, which this change does not touch, so the reading
+says only that; the tiers themselves are the bots of L, M and N.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
