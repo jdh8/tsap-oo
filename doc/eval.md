@@ -2800,6 +2800,25 @@ in `web/src/lib.rs` gets `.budget(8_000_000)` at three players too when
 `search` is on (the desktop), as it already has at two and four.  The web is
 not touched.  This closes N's runs.
 
+Shipped on the desktop 2026-12-11, on the maintainer's call, after N's win at
+three players: `bot` in `web/src/lib.rs` now calls
+`ExpectBot::budget(8_000_000)` (was 0, off; the same budget as the desktop's
+at four and two players) at three players at 10 胡 with no 底 or 點花 when
+`search` is on, which is the desktop, where this bot is the opponents as well
+as the hint.  The gate stays at 15.  Past it the bot plays a graph two claims
+deep at 16 and 17 cards and one deep at 18 to 20, as before, and whole layers
+deeper for as long as the layers expanded weigh 8,000,000 or less together; a
+hand whose claims run out inside the budget is solved exactly.  The A/B gain
+is +0.130 ± 0.010 points a deal (95% CI [+0.110, +0.149], a win; seat 1 wins
+34.37% against 33.97%, 88,967 of 180,000 deals parting).  Timed natively on an
+Apple M4 over 300 rounds (`expect_time 300 1000 15 17 0 8000000 3`), the
+slowest move goes from 305.33 to 437.23 ms, under the 500 ms limit (about
+0.87 s on the reference client, a machine half as fast as the M4), p99 from
+111.42 to 316.76 ms, and the mean over every decision from 9.38 to 75.63 ms.
+With this the desktop has the budget at every table of 10 胡 with no 底 or
+點花 (four, three and two players), and N is closed.  The desktop's other
+tables (8 胡, 底, 點花) and the web at every table are unchanged.
+
 ### O: the lower tier natively, for the desktop's calibration
 
 Agreed with the maintainer 2026-12-09, not built yet: the desktop is to time

@@ -73,8 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deals, seed base 1796803912, `RESHUFFLE=8`, declared before the data):
   88,967 deals part; candidate minus control +0.130 ± 0.010 points a deal, 95%
   CI [+0.110, +0.149]; native timing on an Apple M4 goes from 305.33 to
-  437.23 ms on the slowest move and 9.38 to 75.63 ms mean.  It is a win, read
-  2026-12-11 and not shipped: the call is the maintainer's (`doc/eval.md`, N).
+  437.23 ms on the slowest move and 9.38 to 75.63 ms mean.  It is a win,
+  shipped 2026-12-11 (`doc/eval.md`, N; see the entry under Changed).
 - `ExpectBot::deeper(cards)` (off by default) builds the graph past the gate
   three claims deep with that many concealed cards or fewer, where `shallow`
   has it two deep or one; `ab/` takes `DEEPER` for the candidate and
@@ -686,6 +686,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 15 for the desktop at three players at
+  10 胡 with no 底 or 點花 (`doc/eval.md`, N; shipped 2026-12-11, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(8_000_000)` (was 0, off; the same budget as the desktop's
+  at four and two players) when `search` is on, which is the desktop, where
+  this bot is the opponents as well as the hint.  The gate stays at 15.  Past
+  it the bot plays a graph two claims deep at 16 and 17 cards and one deep at
+  18 to 20, as before, and whole layers deeper for as long as the layers
+  expanded weigh 8,000,000 or less together; a hand whose claims run out
+  inside the budget is solved exactly.  A/B (pueue `desktop-budget-3`,
+  control `c5d09dd`, `RESHUFFLE=8`, 180,000 deals declared before the data,
+  seed base 1796803912): 88,967 deals part, seat 1 wins 34.37% against
+  33.97%, candidate minus control +0.130 ± 0.010 points a deal, 95% CI
+  [+0.110, +0.149], a win.  Timed natively on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 15 17 0 8000000 3`), the slowest move rose from
+  305.33 to 437.23 ms, under the 500 ms limit (about 0.87 s on the reference
+  client, a machine half as fast as the M4), p99 from 111.42 to 316.76 ms, and
+  the mean over every decision from 9.38 to 75.63 ms.  With this the desktop
+  has the budget at every table of 10 胡 with no 底 or 點花 (four, three and
+  two players), and N is closed.  The desktop's other tables (8 胡, 底, 點花)
+  and the web at every table are unchanged.
 - Layer-budget search past the gate of 15 for the desktop at two players at
   10 胡 with no 底 or 點花 (`doc/eval.md`, N; shipped 2026-12-09, on the
   maintainer's call): `bot` in `web/src/lib.rs` now calls

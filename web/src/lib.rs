@@ -30,7 +30,7 @@ const HUMAN: Seat = Seat::ALL[0];
 /// (`doc/eval.md`, G), and there the desktop goes three deep at 16 to 18
 /// cards (`doc/eval.md`, J and K) and both whole layers deeper within a
 /// budget (`doc/eval.md`, L), as the web does at two and three players too
-/// (`doc/eval.md`, M) and the desktop at two (`doc/eval.md`, N).
+/// (`doc/eval.md`, M) and the desktop at two and three (`doc/eval.md`, N).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
@@ -48,11 +48,11 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         0
     };
     // The budgets that keep the slowest move inside the time limit: natively
-    // on the desktop 442 ms at four players and 380 at two; as wasm on the web
-    // 377 ms at four players, 365 at three and 320 at two (`doc/eval.md`, L,
-    // M and N).  The desktop at three players waits for N's run there.
+    // on the desktop 442 ms at four players, 437 at three and 380 at two; as
+    // wasm on the web 377 ms at four players, 365 at three and 320 at two
+    // (`doc/eval.md`, L, M and N).
     let budget = match (search, measured, rules.players) {
-        (true, true, 4 | 2) => 8_000_000,
+        (true, true, _) => 8_000_000,
         (false, true, _) => 5_000_000,
         _ => 0,
     };
