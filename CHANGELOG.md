@@ -17,8 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   130,000 deals, seed base 1796926308, `RESHUFFLE=8`, declared before the
   data): 70,448 deals part; candidate minus control +0.167 ± 0.015 points a
   deal, 95% CI [+0.138, +0.197]; wasm timing on an Apple M4 goes from 20.10 to
-  319.68 ms on the slowest move and 0.79 to 68.34 ms mean.  It is a win, not
-  shipped: the call is the maintainer's.
+  319.68 ms on the slowest move and 0.79 to 68.34 ms mean.  It is a win,
+  shipped 2026-12-11 (`doc/eval.md`, P; see the entry under Changed).
 - Desktop launch-time bot calibration in `tauri/src/main.rs`, picking one of
   two A/B-verdicted tiers for the three opponents and the hint with no scaled
   budget and no user setting (`doc/eval.md`, O).  While the window opens, the
@@ -711,6 +711,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 10 for the web at four players at
+  8 胡 with no 底 or 點花 (`doc/eval.md`, P; shipped 2026-12-11, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(5_000_000)` (was 0, off; the same budget as the web's at
+  every table of 10 胡 with no 底 or 點花) when `search` is off, which is the
+  web, where this bot is the hint.  The gate stays at 10.  Past it the bot
+  plays a graph one claim deep at 11 to 20 cards, as before, and whole layers
+  deeper for as long as the layers expanded weigh 5,000,000 or less together;
+  a hand whose claims run out inside the budget is solved exactly.  A/B
+  (pueue `web-budget-eight-run`, control `d36b53e`, `RESHUFFLE=8`, 130,000
+  deals declared before the data, seed base 1796926308): 70,448 deals part,
+  seat 1 wins 25.97% against 25.56%, candidate minus control +0.167 ± 0.015
+  points a deal, 95% CI [+0.138, +0.197], a win.  Timed as wasm under node on
+  an Apple M4 over 300 rounds (`expect_time 300 1000 10 0 0 5000000 4 8`), the
+  slowest move rose from 20.10 to 319.68 ms, under the 455 ms limit (about
+  0.70 s on an iPhone 11), p99 from 3.83 to 258.57 ms, and the mean over every
+  decision from 0.79 to 68.34 ms.  The desktop's lower calibration tier, the
+  web's bot run natively, follows.  The web's other 8 胡 tables, every table
+  under a 底 or 點花, and the desktop's upper tier are unchanged.
 - Layer-budget search past the gate of 15 for the desktop at three players at
   10 胡 with no 底 or 點花 (`doc/eval.md`, N; shipped 2026-12-11, on the
   maintainer's call): `bot` in `web/src/lib.rs` now calls
