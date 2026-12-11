@@ -1414,6 +1414,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; shipped on the web 2026-12-09 | L's win on the web |
 | N | The desktop's budget at tables of two and three players at 10 胡 (see below) | Yes at two players: a win, +0.075 ± 0.009 at a budget of 8,000,000, shipped on the desktop 2026-12-09; three players' run (180,000 deals) is read on its own | M's wins on the web |
 | P | The web's budget at four players at 8 胡 (see below) | Yes: a win, +0.167 ± 0.015 at a budget of 5,000,000 (slowest move 320 ms); shipped on the web 2026-12-11 | The maintainer's ask of 2026-12-11, after N |
+| Q | The desktop's budget at four players at 8 胡 (see below) | Candidate: timing and trials declared 2026-12-11 | The maintainer's ask of 2026-12-11, after P shipped |
 
 ### F: the web two claims deep to 17 cards
 
@@ -3056,10 +3057,83 @@ the wasm time in O, about 224 ms on this table, under the 274 ms O's floor of
 tables (three and two players), every table under a 底 or 點花, and the
 desktop's upper tier are unchanged.
 
+### Q: the desktop's budget at four players at 8 胡
+
+Declared 2026-12-11, before any deal of it is played or timed.
+
+The maintainer asked for this on 2026-12-11, after P shipped on the web.  The
+desktop has the budget (`ExpectBot::budget`, section L) at every table of
+10 胡 with no 底 or 點花: 8,000,000 at four, three and two players (L, N).
+Every 8 胡 table and every table under a 底 or 點花 has a budget of 0 on the
+desktop.  Q is one table on one client: the desktop, four players, 8 胡, no
+底, no 點花.
+
+Today that table plays `bot(rules, true)` in `web/src/lib.rs`: `(15, 17)`,
+the exact DP at 15 cards or fewer, a graph two claims deep at 16 and 17 cards
+and one deep at 18 to 20, no third claim, its leaves read from `Eval::of`,
+which at this table is four's 8-胡 table (`src/eval-16-8.bin`), under
+`ExpectBot::new`'s 8-胡 `Outlook`.  On the desktop this bot is the opponents
+as well as the hint.  It is the desktop's upper tier (O); the lower tier,
+`bot(rules, false)` run natively, already has P's budget of 5,000,000 here
+and is not part of Q.  With a budget, the depths by card count stay as a
+floor; past them whole layers are expanded while the layers expanded weigh
+the budget or less together, and a hand whose claims run out inside the
+budget is solved exactly.  The gate stays at 15, so the budget reaches only
+hands of 16 to 20 cards.  There is no figure for the prize.  For scale, N
+started from this same floor at 10 胡 and won +0.075 ± 0.009 at two players
+and +0.130 ± 0.010 at three; L on the desktop at four players at 10 胡 won
++0.041 ± 0.007 from a deeper floor (two deep to 20, three deep to 18).  P's
++0.167 ± 0.015 does not carry over: the web's gate there is 10 and its floor
+one claim deep.  The arms differ only in the budget; raising the floor
+instead (G's two deep to 20, or J's and K's three deep to 18) is not part of
+Q and would be its own run.
+
+This declaration covers the timing and the trials.  The counted run is
+declared here, with its budget and deal count, once those are read and
+before it is queued, as P's was.
+
+Declaration:
+
+- **Timing:** natively on the Apple M4, release build,
+  `expect_time 300 1000 15 17 0 <budget> 4 8`, at budget 0 (as it ships),
+  5,000,000, 8,000,000 and 12,000,000: four timings, one after another, alone
+  on the machine through the queue, `nice -n19`.  The limit is L's for the
+  desktop: a slowest move of 500 ms natively on the M4, 1 second on a machine
+  half as fast.
+- **Choosing the budget:** the largest of the three whose slowest move over
+  the 300 rounds is under 500 ms with a margin, as L's and N's were picked.
+  If none fits, there is no candidate and the table stays.  If 12,000,000
+  fits with room to spare, a larger budget is another scan, declared then.
+- **Trials:** 400 deals at seed base 1, not counted, for each of the three
+  budgets.  Candidate
+  `THRESHOLD=8 EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=<b>`; control
+  `THRESHOLD=8 BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=17`, the
+  desktop's bot as it ships at this table, from `main` HEAD, whose bots play
+  as `0e52e89`'s do.  Four players.  The other seats are `HeuristicBot`, the
+  score is the plain score of the deal, `RESHUFFLE=8`.  They give the
+  standard error and the time a deal, nothing else; they do not change the
+  budget.
+- **Counted run, to come:** at the chosen budget, the arms as in the trial,
+  the seed base the clock at its start.  Its deal count is the fewest, in
+  whole tens of thousands, that brings the standard error to 0.010 by its
+  trial (N's target, as the gain may be N's size); capped at 36 hours of the
+  machine.
+- **Queue:** one pueue task, `desktop-budget-eight`, from one frozen copy of
+  the working tree (`target/budget-eight-desktop/batch.sh`): the four
+  timings, then the three trials.  Nothing else is in the queue.
+
+How to read it: a win ships nothing by itself.  The call is the maintainer's
+against the timing.  On their call `bot` gets `.budget(<b>)` at four players
+at 8 胡 with no 底 or 點花 when `search` is on (the desktop's upper tier).  At
+a standard error of 0.010 a gain under about 0.02 reads as insufficient data,
+which is not "no gain".  On insufficient data or a loss the table stays as it
+is; on a loss the deals that moved the most are traced first.  The web and
+the desktop's lower tier are not touched.
+
 ## What is left
 
 As of 2026-12-11, applications A to P are read and closed or shipped, and
-the queue is empty.  What follows is undeclared:
+Q is declared.  What follows is undeclared:
 none of it has a declaration, a deal count or a run.  Each item that changes
 play needs its own timing (where it costs time), declaration and A/B.  In
 the order they would be taken up:
@@ -3069,7 +3143,7 @@ the order they would be taken up:
    Elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`, both with
    no third claim and a budget of 0, but for the web at four players at
    8 胡 (P).  Unmeasured, each table and each client
-   its own run: 8 胡 at four players (web: P, above, shipped; desktop not declared),
+   its own run: 8 胡 at four players (web: P, above, shipped; desktop: Q, above),
    at three and at two; a 底 of 1 at 10 胡 and at 8 胡 at each table size;
    any other 底.  At these web tables the floor itself is also
    unmeasured: H's two deep to 17, and at four players the gate of 15 with
