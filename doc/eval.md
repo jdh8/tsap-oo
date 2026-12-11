@@ -1414,7 +1414,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; shipped on the web 2026-12-09 | L's win on the web |
 | N | The desktop's budget at tables of two and three players at 10 胡 (see below) | Yes at two players: a win, +0.075 ± 0.009 at a budget of 8,000,000, shipped on the desktop 2026-12-09; three players' run (180,000 deals) is read on its own | M's wins on the web |
 | P | The web's budget at four players at 8 胡 (see below) | Yes: a win, +0.167 ± 0.015 at a budget of 5,000,000 (slowest move 320 ms); shipped on the web 2026-12-11 | The maintainer's ask of 2026-12-11, after N |
-| Q | The desktop's budget at four players at 8 胡 (see below) | Candidate: timing and trials declared 2026-12-11 | The maintainer's ask of 2026-12-11, after P shipped |
+| Q | The desktop's budget at four players at 8 胡 (see below) | Candidate: a budget of 8,000,000 (slowest move 441 ms); counted run of 180,000 deals declared 2026-12-11 | The maintainer's ask of 2026-12-11, after P shipped |
 
 ### F: the web two claims deep to 17 cards
 
@@ -3130,10 +3130,65 @@ which is not "no gain".  On insufficient data or a loss the table stays as it
 is; on a loss the deals that moved the most are traced first.  The web and
 the desktop's lower tier are not touched.
 
+Read 2026-12-11, the timings and the trials.  None of it is counted.  The
+first task, `desktop-budget-eight`, ran the four timings and then failed:
+its control was mistyped `a0322e59` (the declaration's commit is `a0322e54`),
+so no trial started.  The timings stand, as nothing in them reads the
+control.  The trials were queued again on their own from the same frozen
+tree, as `desktop-budget-eight-trials`, control `a0322e5` (11 minutes on the
+Apple M4).  The timings are native, release build,
+`expect_time 300 1000 15 17 0 <budget> 4 8`, seed base 1000, 300 rounds,
+times in ms over every decision, against the limit of 500 ms:
+
+| Budget | Mean | p99 | Slowest |
+| ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 10.87 | 139.90 | 263.34 |
+| 5,000,000 | 54.12 | 208.38 | 277.23 |
+| 8,000,000 | 84.62 | 323.64 | 441.39 |
+| 12,000,000 | 116.00 | 481.18 | 624.02 |
+
+12,000,000 breaks the limit (624 ms; its slowest moves are at 20 cards, the
+opening discards).  8,000,000 is the largest that fits, at 441 ms, about
+0.88 s on the reference client, a machine half as fast: the same margin as
+the desktop's budget at four players at 10 胡 (442 ms, L) and at three (437 ms,
+N).  I therefore take a budget of 8,000,000, which is the desktop's budget
+at every measured table.  Past the gate the cost is in every hand of 16 to
+20 cards: their mean goes from 3.47 to 144.64 ms, while hands of 15 cards or
+fewer, the gate's DP, are unchanged at about 19 ms.
+
+The trials are 400 deals each at seed base 1, `RESHUFFLE=8`, not counted,
+each straddling 0 as a trial of 400 must (seconds include each trial's build,
+a few seconds):
+
+| Budget | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 5,000,000 | 166 | +0.177 ± 0.206 | 21.50% → 21.91% | 143 |
+| 8,000,000 | 174 | +0.217 ± 0.212 | 21.56% → 21.94% | 201 |
+| 12,000,000 | 176 | +0.130 ± 0.224 | 22.16% → 22.38% | 317 |
+
+Declared 2026-12-11, before any deal of it is played: **the counted run.**
+
+- `desktop-budget-eight-run`: four players, candidate
+  `THRESHOLD=8 EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=8000000`, control
+  `THRESHOLD=8 BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=17`,
+  **180,000 deals**.  The trial's standard error of 0.212 at 400 deals takes
+  400 × (0.212 / 0.010)² ≈ 179,800 deals to reach 0.010.
+- `RESHUFFLE=8`, the seed base the clock at its start, the other seats
+  `HeuristicBot`, the plain score of the deal, queued through `ab/queue.sh`,
+  alone in the queue.  The control is `main` HEAD when queued, this
+  declaration's commit, whose bots play as `0e52e89`'s do, so the arms differ
+  only in the budget.
+- Time: the trial at 8,000,000 played 400 deals in 201 seconds, its build
+  included, about 0.50 seconds a deal, so about 25 hours on the M4, inside the
+  cap of 36.
+- Reading: as declared above.  A win ships nothing by itself; at a standard
+  error of 0.010 a gain under about 0.02 reads as insufficient data, which is
+  not "no gain".
+
 ## What is left
 
 As of 2026-12-11, applications A to P are read and closed or shipped, and
-Q is declared.  What follows is undeclared:
+Q's counted run is declared.  What follows is undeclared:
 none of it has a declaration, a deal count or a run.  Each item that changes
 play needs its own timing (where it costs time), declaration and A/B.  In
 the order they would be taken up:
