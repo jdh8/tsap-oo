@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `examples/expect_time` takes an eighth argument, the 胡 to win
   (default 10).  It changes no play; it is for timing the web's budget at four
   players at 8 胡 (`doc/eval.md`, P), declared 2026-12-11.
+  Measured on the web's bot at four players at 8 胡 (no 底, no 點花) with a
+  budget of 5,000,000 (pueue `web-budget-eight-run`, control `d36b53e`,
+  130,000 deals, seed base 1796926308, `RESHUFFLE=8`, declared before the
+  data): 70,448 deals part; candidate minus control +0.167 ± 0.015 points a
+  deal, 95% CI [+0.138, +0.197]; wasm timing on an Apple M4 goes from 20.10 to
+  319.68 ms on the slowest move and 0.79 to 68.34 ms mean.  It is a win, not
+  shipped: the call is the maintainer's.
 - Desktop launch-time bot calibration in `tauri/src/main.rs`, picking one of
   two A/B-verdicted tiers for the three opponents and the hint with no scaled
   budget and no user setting (`doc/eval.md`, O).  While the window opens, the
