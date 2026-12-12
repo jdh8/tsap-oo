@@ -6,13 +6,12 @@ edition = "2024"
 rust-version = "1.93"
 description = "十胡 (Tsa̍p-ôo), the Taiwanese Four Color Cards game: rules, round state machine, scoreboard, and bots"
 repository = "https://github.com/jdh8/tsap-oo"
-homepage = "https://github.com/jdh8/tsap-oo"
 documentation = "https://docs.rs/tsap-oo"
 readme = "README.md"
 license = "Apache-2.0"
 categories = ["game-development", "games", "simulation"]
 keywords = ["four-color-cards", "si-se-pai", "card-game", "taiwan", "bot"]
-exclude = [".cargo/", ".claude/","CLAUDE.md", "ab/", "doc/", "research/", "tauri/", "web/"]
+exclude = [".cargo/", ".claude/", ".github/", "CLAUDE.md", "ab/", "doc/", "research/", "tauri/", "web/"]
 
 [package.metadata.docs.rs]
 all-features = true

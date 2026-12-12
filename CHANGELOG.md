@@ -717,6 +717,261 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   10.  `ab/run.sh` renames the control with `perl` instead of GNU `sed`,
   so it runs on macOS.
 
+- `expect`: the table model of `doc/expectation.md`, batch 2, measured
+  from `HeuristicBot` self-play by `examples/outlook.rs` (10,000 rounds,
+  seed 20; `research/outlook.md`).  The chance another seat ends the
+  round and the public cards a draw both move a lot with the pile (h
+  0.018 to 0.12 a card, cards 3.2 to 1.3 a draw), so `Outlook` holds both
+  as tables by draws left, and `Graph::values` takes the draws left
+  rather than the cards to come.  `Outlook::default()` is the measured
+  model: e 0.277, L −12.3, a general the seat's own draw 0.216.
+  Calibrated on 10,000 fresh rounds (seed 21, 22,853 decisions leaving 10
+  cards or fewer), the predicted chance to win runs high in nine of ten
+  bins, 0.382 against 0.291 won, but rises with the wins; changing one
+  constant at a time (seed 23), h × 1.5 takes most of it, 0.306 against
+  0.290 with the four lowest bins inside their 95% intervals, while e and
+  the cards barely move it.  The bias has one direction and one constant
+  explains it, so the gate for batch 3 passes.  No bot uses it:
+  `ab/run.sh 200000` against `c0aea83` (seed base 1794984588), 0 deals
+  part.
+- `expect`: the single-player DP of `doc/expectation.md`, batch 1.
+  `Graph::new` lays out every (hand, exposed 胡) a chain of claims reaches
+  from the roots of one decision, pruned by the ceiling and optionally by
+  discard (`Prune`, `Discards`); `Graph::values` sweeps it once per public
+  card to come under an `Outlook` of the other seats, in points or as the
+  chance to win (`Payoff`).  Tested against a brute-force expansion of the
+  recurrence that judges claims by the round's own rules.  No bot uses it
+  yet.  `examples/nodes.rs` now builds it at every discard of
+  `HeuristicBot` self-play (200 rounds, seed 2): a decision left with 10
+  cards builds in 13.0 ms and sweeps in 0.9 ms, within the 50 ms gate
+  declared before; 12 cards take 52 ms and 13 take 132 ms.  Pruning the
+  discards changes the best root in 1% to 8% of decisions at about 0.02
+  points each, so the default prunes none (`research/dp-nodes.md`).
+  `ab/run.sh 200000` against `7d3157a` (seed base 1794971744): 0 deals
+  part.
+- The pair rule in `draw`, measured and not shipped (`doc/hu-ceiling.md`,
+  batch 4): `HeuristicBot::draw` leaving out the pair eats that
+  `claims` leaves out since batch 3.  `ab/run.sh 400000` against
+  `39d37b2` (seed base 1794956595, `RESHUFFLE=8`), 3,072 deals part:
+  −0.002 ± 0.000 a deal, 95% CI [−0.003, −0.001], a loss.  Every split is
+  the control passing and the candidate claiming: the next seat's pass is
+  graded by the draw it foresees, which is worth less without those eats,
+  so claims that lost to it before now win.  A trace of the first 100,000
+  deals has the loss spread over pair eats (−0.88 a split), 車馬包 and
+  將士象 eats, and pongs.  Kept as `research/hu-ceiling-draw-pairs.patch`.
+
+- `examples/nodes.rs`, a census of the single-player DP that route 3 of
+  `doc/stronger-bot.md` sketched: from every settled hand of `HeuristicBot`
+  self-play, the (hand, exposed 胡) states a chain of claims and discards
+  reaches while `ceiling` still meets the threshold, and the edges between
+  them.  A fresh hand of twenty has about 7 × 10⁵ states and 6 × 10⁷
+  edges and takes 22 s to walk, two to three orders above the sketch's
+  guess; only hands of twelve cards or fewer are in the tens of
+  milliseconds (`research/dp-nodes.md`).  Batch 4 of `doc/hu-ceiling.md`
+  stays four separate candidates.  No bot changes.
+
+- `examples/nodes.rs` takes a pruning level and counts the same graph when
+  a node discards only loose cards: 1 the cards loose in one of
+  `HeuristicBot`'s two layouts, 2 only those no other loose card goes
+  with, 3 as 2 while a card that finishes the two is still live.  A fresh
+  hand of twenty falls from 7.0 × 10⁵ states to 1.0 × 10⁵, 3.4 × 10⁴ and
+  3.5 × 10⁴ (22 s to 5.2 s, 1.2 s and 1.3 s), still too slow; thirteen
+  cards fall from 114 ms to 30 ms and sixteen cost 74 ms, so the pruning
+  widens the gate rather than removing it.  Leaving hands of N cards or
+  fewer unpruned doubles the cost at N = 7 and quadruples it at N = 10.
+  Sizes only: what the pruning costs in value waits for the core of
+  `doc/expectation.md` (`research/dp-nodes.md`).  No bot changes.
+
+- `ceiling`, the most 胡 a hand can still win with if every card it wants
+  came and at most a given number of generals from outside; `None` when no
+  layout of 21 cards exists (`doc/hu-ceiling.md`, batch 1).  It lays the
+  hand out block by block — each colour's 將士象 and 車馬包, and the
+  soldiers — every meld either dealt or finished by one outside card, and
+  ignores who could supply the cards and in what order, so it is an upper
+  bound.  Guarded by hand-worked cases and by `tests/round.rs`: at every
+  decision of the eventual winner, the ceiling is at least the 胡 won.
+  No bot changes: `ab/run.sh 20000` against `1aab13e` (seed base
+  1795100000, `RESHUFFLE=8`) read 0 deals that part.
+
+- The 胡 ceiling's probe, measured and not shipped (`doc/hu-ceiling.md`,
+  batch 2): `HeuristicBot::claims` dropping a pair eat that lowers
+  `ceiling(generals = 0)`.  `ab/run.sh 800000` against `168e1e4` (seed base
+  1794940763, `RESHUFFLE=8`), 357,189 deals part: −2.173 ± 0.008 a deal,
+  95% CI [−2.189, −2.156], a loss.  By the groups declared beforehand, C
+  (ceiling still reaches the threshold) −2.213 [−2.229, −2.196]; B +0.0254
+  [+0.0228, +0.0279]; A +0.0143 [+0.0133, +0.0154].  Since A and B lie
+  above 0, batch 3 blocks only those.  The probe and its trace are kept as
+  `research/hu-ceiling-probe.patch` and `research/hu-ceiling-trace.patch`.
+
+- `research/seven-slots.md` and the `census` example: where a winning
+  hand's 胡 come from.  A winning hand is 21 cards, seven slots of three at
+  1 胡 each, so 胡 = 7 + 2k + 將士象 + 2 × (concealed triplets, soldiers
+  and kongs) + the bonus of four-card melds, k = (singles − pairs) / 3.
+  The identity held on all 19404 wins of 20000 rounds of four
+  `HeuristicBot`s (seed 1795000000); k is 0 on 56.4% of them and +1 on
+  35.2%.  It is the arithmetic `doc/hu-ceiling.md` builds on.  No bot
+  changes.
+
+- `tauri/`, a desktop client: `web/`'s page in a Tauri window, the engine as
+  native code on its own thread (`cd tauri && cargo run --release`).  Its
+  three opponents search: `MonteCarloBot`s of 128 samples gated to 10
+  concealed cards or fewer, the gate that won its A/B below, about a second
+  a searched decision.  Neither number is a setting, as no other gate has a
+  verdict.  The hint is still `HeuristicBot`'s.  `web/app.js` reaches the
+  engine through one object, the wasm in a browser and Tauri commands in the
+  window; `WebGame::searching` seats the searching opponents.  The browser
+  page deals and plays as before.
+
+- `HeuristicBot::shanten`: how many claims a hand is from
+  waiting once the seat has answered, searched up to a limit, since a count
+  of melds and 搭子 cannot see the 10 胡 a win needs.  A hand that eating
+  or ponging the offer would leave waiting counts as waiting;
+  `View::claim_options` is public for that.  It is not a term of the grade,
+  and `MonteCarloBot::gated` uses it: a `MonteCarloBot` that searches only
+  with so many concealed cards or fewer, or within so many claims of
+  waiting, and plays the greedy choice elsewhere.  `ab/` reads the gate
+  from `GATE_CARDS` and `GATE_SHANTEN`.  Ungated, a 128-sample decision
+  takes 3.1 s and a round 25 CPU-s; decisions at 10 cards or fewer are 9.7%
+  of them and 2.7% of the compute (`gate` example, 256 rounds, seed base
+  1794901984).  `HeuristicBot` plays as before
+  (`ab/run.sh 20000`, control 4596efe, seed base 1794866617): 0 of 20000
+  deals part.
+
+  Three gates against `HeuristicBot` (`research/gated-monte-carlo.md`):
+  four seats, 128 samples, `RESHUFFLE=0`, control 4596efe, 40000 deals
+  each, declared before the data.  Searching only with 10 concealed cards
+  or fewer (`GATE_CARDS=10`, seed base 1794910000): +0.070 ± 0.026 points
+  a deal, 95% CI [+0.019, +0.121], 1518 deals part, win.  Only while
+  waiting (`GATE_CARDS=0 GATE_SHANTEN=0`, seed base 1794950000): +0.048 ±
+  0.030, 95% CI [−0.011, +0.108], 1161 deals part, inconclusive.  Either
+  (`GATE_CARDS=10 GATE_SHANTEN=0`, seed base 1794990000): +0.061 ± 0.035,
+  95% CI [−0.009, +0.130], 2302 deals part, inconclusive.  The three lie
+  within one another's error, so the data do not rank the gates.  No bot's
+  default changes: `MonteCarloBot::new` is still ungated and the web page
+  still plays `HeuristicBot`.  The `gate` example times where an ungated
+  search spends its time.
+
+- The web page shows your waits (聽牌): while you are one card from
+  winning, a row under the hand lists every card that wins, each with the
+  胡 it wins at and the copies you have not seen.  While you discard, each
+  card whose discard leaves you waiting is marked 聽, and pointing at it
+  shows those waits.  `Round::win` is public for it and takes the hand to
+  try, so a discard can be tried before it is made.
+
+- `ab/` averages out the luck after the two bots part: at the candidate's
+  first choice the control would not make, it reshuffles the pile left 8
+  times and plays both choices out on each (`RESHUFFLE`, 0 for the plain
+  paired estimate).  The pile's order is still uniform there, so the
+  estimate stays unbiased; no library change is needed, as the deal is
+  rebuilt with `Round::from_pile` and replayed to the split.  Calibrated on
+  1b644f2 against 6fc8f21 (`research/reshuffle.md`): within one split the
+  shuffles spread by 18 to 19 points, the splits' true means by only 4.4 to
+  4.7.  At K = 8 (40000 deals, seed base 1794846881) +0.289 ± 0.017, 95% CI
+  [+0.256, +0.322], against +0.283 ± 0.018 from 200000 plain deals: a fifth
+  of the deals, a quarter of the compute.  The same tree against itself
+  (`ab/run.sh 20000`, control e40cca4, seed base 1794846981): 0 of 20000
+  deals part.  The iron rules in `CLAUDE.md` now name this estimate.
+- `research/feed-next-seat.md`: not feeding the next seat, by taking off
+  each discard's grade `FEED` times the chance the next seat can eat it;
+  the bot is unchanged.  All against e40cca4 with 8 reshuffles.  `FEED` 32
+  overrides the order of loose cards and loses at four seats (100000 deals,
+  seed base 1794847173): −0.172 ± 0.017, 95% CI [−0.205, −0.140].  `FEED`
+  4, which only picks among like cards, is inconclusive at four seats twice
+  (100000 deals, seed base 1794848292: +0.015 ± 0.008, [−0.002, +0.031];
+  400000 deals, seed base 1794849203: −0.007 ± 0.004, [−0.015, +0.001]) and
+  wins at two (200000 deals, seed base 1794848696: +0.007 ± 0.003, [+0.002,
+  +0.012]).  The patch is kept beside it to replay.
+- The Peeker, in `ab/src/peeker.rs`: `MonteCarloBot` with every hand in
+  sight, sampling only the pile, through the hidden `View::peek` behind the
+  new non-default `peek` feature.  `SAMPLES=n PEEK=1` seats it.  It cheats,
+  so it stays out of the library; it measures the most that reading the
+  other seats could be worth.
+- `View::safe`: the cards a seat is proven not to win on.  Winning is
+  compulsory and a hand changes only when its seat claims, so a card that
+  came up and ended nothing stays safe against every seat it was offered to
+  until that seat's next eat, pong or kong.  A playout test holds every win
+  to it.
+- The `safe` example and `research/safe-cards.md`: over 20000 rounds (seed
+  base 20261117) the proof never fails but covers only about 5% of the cards
+  a seat could discard, taken against one other seat; what sets a card's
+  danger is how many concealed cards that seat has left, from 0.02% at
+  twenty to between 3% and 5% at eight or fewer.
+- `doc/stronger-bot.md`: the ways to a stronger bot other than Monte Carlo,
+  and where the first two of them, reading the other seats and fitting the
+  grade's weights to data, stand.  It now opens with what the survey below
+  found and adds two ways that leave the bot alone: measuring better, by
+  replaying each deal from where the two bots first differ over reshuffled
+  piles, and a table of two seats to try ideas at.  The bot that is to
+  measure the ceiling by peeking at the other hands is named Peeker and kept
+  out of the library, behind a `peek` feature the web does not enable.
+- `research/prior-art.md`: what mahjong and rummy bots do that could carry
+  over.  No paper on four-colour cards was found.  Mahjong bots model the
+  other seats to price dealing in, which does not pay here; the gin rummy
+  champion grades a discard by how useful it is to the opponent; and paired
+  deals leave the noise that follows the first differing move, which
+  backgammon rollouts and poker's luck-adjusted scores remove.
+- `research/two-seats.md`: the same rules at two seats, by changing
+  `Seat::COUNT` in a scratch copy; the library and the bots are unchanged.
+  Two changes that won at four seats win at two, each on 200000 paired
+  deals, but no more clearly.  Keeping a waiting hand (3526146 against
+  a74b951, seed base 1794830208, 3901 differ): +0.030 ± 0.005 points a
+  deal, 95% CI [+0.021, +0.040], for 1.8 times the compute of the four-seat
+  verdict.  Not eating into a whole meld (1b644f2 against 6fc8f21, seed
+  base 1794830528, 21854 differ): +0.222 ± 0.011, 95% CI [+0.199, +0.244],
+  for 0.4 times.  `MonteCarloBot` at 128 samples against `HeuristicBot`,
+  both at 3aa5b0c (3200 deals, seed base 1794830779, 1251 differ): +0.347 ±
+  0.175, 95% CI [+0.005, +0.689], winning 50.41% of rounds for 49.44%; a
+  win by the rule, on one run with its bound at zero, where four seats gave
+  +0.148 ± 0.276.  A second run on a fresh seed base did not repeat it
+  (both at e40cca4, 3200 deals, seed base 1794846583, 1202 differ): +0.050 ±
+  0.172, 95% CI [−0.287, +0.388], winning 51.47% for 51.47%; inconclusive.
+  The Peeker at 128 samples wins at two seats (e40cca4 with the Peeker
+  against e40cca4, `RESHUFFLE=0`, 3200 deals, seed base 1794847090, 1616
+  differ): +2.824 ± 0.192, 95% CI [+2.449, +3.200], winning 60.88% of rounds
+  for 49.31%.  Less the rerun that is +2.77 ± 0.26 points a deal, the most
+  that reading the other hand could be worth at two seats.
+- `HeuristicBot::terms` and `Terms`: the seven counts a hand's grade is the
+  weighted sum of.  Play is unchanged: on paired deals against 10a046f
+  (`ab/run.sh 20000`, seed base 1794823476), 0 of 20000 deals differ.
+- The `fit` example and `research/fitted-weights.md`: what each term is
+  worth in points, by least squares over 60000 rounds (seed base 20261119),
+  once across the hands held at every discard and once between the choices
+  of one discard, each played out.  A 胡 in the hand is worth about 1.4 points.
+  Both fits weigh a loose card at about −48 where the bot has −128, a
+  half-胡 short of the threshold at −11 to −18 against −64, and a card the
+  hand wins on at about 25 against 8; yet the bot's own pick beats the
+  discards graded within 16 of it by 0.46 points on average.
+- The `fit` example also puts the grade in points, and
+  `research/grade-in-points.md` reads it (60000 rounds, seed base 20261119;
+  the earlier tables print unchanged).  Across hands the grade maps to
+  points by a rising curve, about 0.5 points for each 32 below a grade of 0 and
+  1.4 above, and by the stage of the round: a grade of 0 is worth +8.2 points
+  with 23 cards or more in the pile, −2.0 with 14 to 22 and −4.9 with fewer.
+  Between the choices of one discard it does not: the curve, fitted on half
+  the rounds, tells a third of what a choice within 64 of the pick costs
+  on the other half, and the cost itself does not rise with the gap, 4.1
+  points at 32 to 64 behind and 1.6 at 64 to 128.  Choices within 8 of the
+  pick cost nothing measurable (+0.04 ± 0.10).  The example prints the grade
+  whole, where a 胡 held counts 32; its tables are those of d3bbb27 row for
+  row (1600 rounds, seed base 20261119), their grades 32 times as large.
+- The `dealt` example: the 胡 already in a dealt hand of twenty cards, the
+  melds they come from, and the cards left outside every meld.  No bot
+  plays.  Over 100000 deals (seed 20261118) a hand holds 6.63 胡 and 7.28
+  loose cards on average.
+- The web hint grades every move: each card in your hand and each claim
+  button shows how far the bot grades it behind its pick, and 死 marks a
+  move that leaves the hand short of the 胡 to win.  Equal moves show as
+  equal.  The number is the bot's own grade, a whole number without a unit:
+  it orders the moves and is no price (`research/grade-in-points.md`).
+- `HeuristicBot::claims` and `HeuristicBot::discards` are public and return
+  each move with its grade, best first.  The grade is the `i32` the bot
+  sorts by, a priority without a unit: a 胡 held counts 32 in it, but it is
+  not 胡.  Play is unchanged: on paired
+  deals against fd5b9b2 (`ab/run.sh 20000`, seed base 1794786340), 0 of
+  20000 deals differ.  Nor does returning the grade whole change it:
+  against d3bbb27 (`ab/run.sh 20000`, seed base 1794845426), 0 of 20000
+  deals differ.
+
 ### Changed
 
 - Layer-budget search past the gate of 15 for the desktop at four players at
@@ -1265,331 +1520,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   waits are now one block for both ways up, and on its side the page is
   pixel for pixel as it was.
 
-### Removed
-
-- `research/hand-layout-and-general-marks.md`: its question is closed and
-  its account of the code is out of date.  The web hand has been in card
-  order, without melds set apart, since `293463d`, and the generals carry
-  the coin it found on the real cards (`web/style.css`).
-- `doc/hand-planning.md`, added and removed within this cycle: rules of
-  thumb for a person, which is the book's ground, and the book dropped
-  that chapter.  Its arithmetic and statistics are those of
-  `research/seven-slots.md`.
-
-### Fixed
-
-- A general's coin came out jagged, its hole off centre and its rim
-  uneven, most at a display scale of 125 to 175%: it was a box turned 45°
-  with a hard-edged gradient for the hole.  It is now the book's coin drawn
-  as a vector mask, its box snapped to whole pixels, on the web and the
-  desktop alike.  Its rim follows the book's, a little heavier than before.
-- The GitHub Pages site had no tab icon: the deploy staged `index.html`,
-  `app.js`, `style.css` and `pkg/` but not `icon.svg`.
-- `expect_time` with a gate of 20 printed its first row and panicked on
-  the empty one for the decisions past the gate; it skips a row with no
-  decision.  `doc/expectation.md`, D3, declares the A/B of a desktop gate
-  of 19 that its timing is for; nothing is run yet.
-- A phone's hand is big enough to tap, either way up.  Upright, the hand
-  takes two rows, so a 390px screen gives each card about 34px instead of
-  17px.  On its side the phone layout now applies at all: it started at a
-  width of 40rem, so at 844×390 the page fell back to the desktop one and
-  the hand sat below the fold.  It now also starts at a height of 30rem;
-  on its side the header takes one row, the top seat sits beside its name,
-  the status shares a row with the buttons, and the hand's one row has
-  cards about 37px wide.  On a phone an opponent's backs are one back and
-  a count, the page keeps clear of a notch, and the claim buttons come up
-  in a panel over the table beside a copy of the card on offer, at least
-  2.9rem tall, so five 吃 no longer squeeze the table out of view.
-- An unchanged `tauri/` no longer recompiles on every build.  `tauri-build`
-  watches `tauri/capabilities`, and cargo treats a missing watched path as
-  always stale, so the build script reran and the app crate rebuilt each
-  time.  An empty `capabilities/` (a `.gitkeep`, which the capability parser
-  skips) makes a no-op build a no-op.
-
-- At a table of two or three the web's hint and the desktop's opponents
-  broke concealed triplets from the deal on: `ExpectBot::shallow` read a row
-  of `Eval` no label had reached.  The labels come from rounds of four,
-  which start with 45 public cards to come, and the table ran to 46, its
-  last row still as initialised; a sweep longer than that held it for every
-  leaf, from 26 draws left (the order turned at 28 in the hand traced, see
-  `doc/eval.md`).  `eval::CARDS` is now 45 and the unlearnt row is cut from
-  `src/eval-16.bin`; while more public cards are to come than that, the bot
-  plays past its gate as `HeuristicBot`, and `ExpectBot::searches` takes the
-  `View` to say so.  Holding the last learnt row instead, or sweeping only
-  the table's length, each lost to `HeuristicBot` past the gate in trials at
-  two (−2.8 ± 0.3 and −2.1 ± 0.3 points a deal, 400 deals, not counted).
-  A/B against `3ddb8f3`, `RESHUFFLE=8`, the control playing the shallow
-  graph as shipped.  At four, play is unchanged: 0 of 20,000 deals part on
-  the web's settings (seed base 1795094000) and 0 of 2,000 on the desktop's
-  (1795114000).  On the web's, at two +11.342 ± 0.157 points a deal, 95% CI
-  [+11.035, +11.649], 2,000 deals, seed base 1795124000, win; at three
-  +11.099 ± 0.230, [+10.648, +11.550], 2,000 deals, 1795134000, win.  On the
-  desktop's, at two +10.367 ± 0.296, [+9.786, +10.948], 500 deals,
-  1795144000, win; at three +10.554 ± 0.431, [+9.709, +11.398], 500 deals,
-  1795154000, win.  `ab/` takes `PLAYERS` and `BASELINE_SHALLOW`.
-
-- The web test `waits_foretell_the_win` checked stale waits when the round
-  ended on the draw that the human's discard brought on.
-
-### Added
-
-- `expect`: the table model of `doc/expectation.md`, batch 2, measured
-  from `HeuristicBot` self-play by `examples/outlook.rs` (10,000 rounds,
-  seed 20; `research/outlook.md`).  The chance another seat ends the
-  round and the public cards a draw both move a lot with the pile (h
-  0.018 to 0.12 a card, cards 3.2 to 1.3 a draw), so `Outlook` holds both
-  as tables by draws left, and `Graph::values` takes the draws left
-  rather than the cards to come.  `Outlook::default()` is the measured
-  model: e 0.277, L −12.3, a general the seat's own draw 0.216.
-  Calibrated on 10,000 fresh rounds (seed 21, 22,853 decisions leaving 10
-  cards or fewer), the predicted chance to win runs high in nine of ten
-  bins, 0.382 against 0.291 won, but rises with the wins; changing one
-  constant at a time (seed 23), h × 1.5 takes most of it, 0.306 against
-  0.290 with the four lowest bins inside their 95% intervals, while e and
-  the cards barely move it.  The bias has one direction and one constant
-  explains it, so the gate for batch 3 passes.  No bot uses it:
-  `ab/run.sh 200000` against `c0aea83` (seed base 1794984588), 0 deals
-  part.
-- `expect`: the single-player DP of `doc/expectation.md`, batch 1.
-  `Graph::new` lays out every (hand, exposed 胡) a chain of claims reaches
-  from the roots of one decision, pruned by the ceiling and optionally by
-  discard (`Prune`, `Discards`); `Graph::values` sweeps it once per public
-  card to come under an `Outlook` of the other seats, in points or as the
-  chance to win (`Payoff`).  Tested against a brute-force expansion of the
-  recurrence that judges claims by the round's own rules.  No bot uses it
-  yet.  `examples/nodes.rs` now builds it at every discard of
-  `HeuristicBot` self-play (200 rounds, seed 2): a decision left with 10
-  cards builds in 13.0 ms and sweeps in 0.9 ms, within the 50 ms gate
-  declared before; 12 cards take 52 ms and 13 take 132 ms.  Pruning the
-  discards changes the best root in 1% to 8% of decisions at about 0.02
-  points each, so the default prunes none (`research/dp-nodes.md`).
-  `ab/run.sh 200000` against `7d3157a` (seed base 1794971744): 0 deals
-  part.
-- The pair rule in `draw`, measured and not shipped (`doc/hu-ceiling.md`,
-  batch 4): `HeuristicBot::draw` leaving out the pair eats that
-  `claims` leaves out since batch 3.  `ab/run.sh 400000` against
-  `39d37b2` (seed base 1794956595, `RESHUFFLE=8`), 3,072 deals part:
-  −0.002 ± 0.000 a deal, 95% CI [−0.003, −0.001], a loss.  Every split is
-  the control passing and the candidate claiming: the next seat's pass is
-  graded by the draw it foresees, which is worth less without those eats,
-  so claims that lost to it before now win.  A trace of the first 100,000
-  deals has the loss spread over pair eats (−0.88 a split), 車馬包 and
-  將士象 eats, and pongs.  Kept as `research/hu-ceiling-draw-pairs.patch`.
-
-- `examples/nodes.rs`, a census of the single-player DP that route 3 of
-  `doc/stronger-bot.md` sketched: from every settled hand of `HeuristicBot`
-  self-play, the (hand, exposed 胡) states a chain of claims and discards
-  reaches while `ceiling` still meets the threshold, and the edges between
-  them.  A fresh hand of twenty has about 7 × 10⁵ states and 6 × 10⁷
-  edges and takes 22 s to walk, two to three orders above the sketch's
-  guess; only hands of twelve cards or fewer are in the tens of
-  milliseconds (`research/dp-nodes.md`).  Batch 4 of `doc/hu-ceiling.md`
-  stays four separate candidates.  No bot changes.
-
-- `examples/nodes.rs` takes a pruning level and counts the same graph when
-  a node discards only loose cards: 1 the cards loose in one of
-  `HeuristicBot`'s two layouts, 2 only those no other loose card goes
-  with, 3 as 2 while a card that finishes the two is still live.  A fresh
-  hand of twenty falls from 7.0 × 10⁵ states to 1.0 × 10⁵, 3.4 × 10⁴ and
-  3.5 × 10⁴ (22 s to 5.2 s, 1.2 s and 1.3 s), still too slow; thirteen
-  cards fall from 114 ms to 30 ms and sixteen cost 74 ms, so the pruning
-  widens the gate rather than removing it.  Leaving hands of N cards or
-  fewer unpruned doubles the cost at N = 7 and quadruples it at N = 10.
-  Sizes only: what the pruning costs in value waits for the core of
-  `doc/expectation.md` (`research/dp-nodes.md`).  No bot changes.
-
-- `ceiling`, the most 胡 a hand can still win with if every card it wants
-  came and at most a given number of generals from outside; `None` when no
-  layout of 21 cards exists (`doc/hu-ceiling.md`, batch 1).  It lays the
-  hand out block by block — each colour's 將士象 and 車馬包, and the
-  soldiers — every meld either dealt or finished by one outside card, and
-  ignores who could supply the cards and in what order, so it is an upper
-  bound.  Guarded by hand-worked cases and by `tests/round.rs`: at every
-  decision of the eventual winner, the ceiling is at least the 胡 won.
-  No bot changes: `ab/run.sh 20000` against `1aab13e` (seed base
-  1795100000, `RESHUFFLE=8`) read 0 deals that part.
-
-- The 胡 ceiling's probe, measured and not shipped (`doc/hu-ceiling.md`,
-  batch 2): `HeuristicBot::claims` dropping a pair eat that lowers
-  `ceiling(generals = 0)`.  `ab/run.sh 800000` against `168e1e4` (seed base
-  1794940763, `RESHUFFLE=8`), 357,189 deals part: −2.173 ± 0.008 a deal,
-  95% CI [−2.189, −2.156], a loss.  By the groups declared beforehand, C
-  (ceiling still reaches the threshold) −2.213 [−2.229, −2.196]; B +0.0254
-  [+0.0228, +0.0279]; A +0.0143 [+0.0133, +0.0154].  Since A and B lie
-  above 0, batch 3 blocks only those.  The probe and its trace are kept as
-  `research/hu-ceiling-probe.patch` and `research/hu-ceiling-trace.patch`.
-
-- `research/seven-slots.md` and the `census` example: where a winning
-  hand's 胡 come from.  A winning hand is 21 cards, seven slots of three at
-  1 胡 each, so 胡 = 7 + 2k + 將士象 + 2 × (concealed triplets, soldiers
-  and kongs) + the bonus of four-card melds, k = (singles − pairs) / 3.
-  The identity held on all 19404 wins of 20000 rounds of four
-  `HeuristicBot`s (seed 1795000000); k is 0 on 56.4% of them and +1 on
-  35.2%.  It is the arithmetic `doc/hu-ceiling.md` builds on.  No bot
-  changes.
-
-- `tauri/`, a desktop client: `web/`'s page in a Tauri window, the engine as
-  native code on its own thread (`cd tauri && cargo run --release`).  Its
-  three opponents search: `MonteCarloBot`s of 128 samples gated to 10
-  concealed cards or fewer, the gate that won its A/B below, about a second
-  a searched decision.  Neither number is a setting, as no other gate has a
-  verdict.  The hint is still `HeuristicBot`'s.  `web/app.js` reaches the
-  engine through one object, the wasm in a browser and Tauri commands in the
-  window; `WebGame::searching` seats the searching opponents.  The browser
-  page deals and plays as before.
-
-- `HeuristicBot::shanten`: how many claims a hand is from
-  waiting once the seat has answered, searched up to a limit, since a count
-  of melds and 搭子 cannot see the 10 胡 a win needs.  A hand that eating
-  or ponging the offer would leave waiting counts as waiting;
-  `View::claim_options` is public for that.  It is not a term of the grade,
-  and `MonteCarloBot::gated` uses it: a `MonteCarloBot` that searches only
-  with so many concealed cards or fewer, or within so many claims of
-  waiting, and plays the greedy choice elsewhere.  `ab/` reads the gate
-  from `GATE_CARDS` and `GATE_SHANTEN`.  Ungated, a 128-sample decision
-  takes 3.1 s and a round 25 CPU-s; decisions at 10 cards or fewer are 9.7%
-  of them and 2.7% of the compute (`gate` example, 256 rounds, seed base
-  1794901984).  `HeuristicBot` plays as before
-  (`ab/run.sh 20000`, control 4596efe, seed base 1794866617): 0 of 20000
-  deals part.
-
-  Three gates against `HeuristicBot` (`research/gated-monte-carlo.md`):
-  four seats, 128 samples, `RESHUFFLE=0`, control 4596efe, 40000 deals
-  each, declared before the data.  Searching only with 10 concealed cards
-  or fewer (`GATE_CARDS=10`, seed base 1794910000): +0.070 ± 0.026 points
-  a deal, 95% CI [+0.019, +0.121], 1518 deals part, win.  Only while
-  waiting (`GATE_CARDS=0 GATE_SHANTEN=0`, seed base 1794950000): +0.048 ±
-  0.030, 95% CI [−0.011, +0.108], 1161 deals part, inconclusive.  Either
-  (`GATE_CARDS=10 GATE_SHANTEN=0`, seed base 1794990000): +0.061 ± 0.035,
-  95% CI [−0.009, +0.130], 2302 deals part, inconclusive.  The three lie
-  within one another's error, so the data do not rank the gates.  No bot's
-  default changes: `MonteCarloBot::new` is still ungated and the web page
-  still plays `HeuristicBot`.  The `gate` example times where an ungated
-  search spends its time.
-
-- The web page shows your waits (聽牌): while you are one card from
-  winning, a row under the hand lists every card that wins, each with the
-  胡 it wins at and the copies you have not seen.  While you discard, each
-  card whose discard leaves you waiting is marked 聽, and pointing at it
-  shows those waits.  `Round::win` is public for it and takes the hand to
-  try, so a discard can be tried before it is made.
-
-- `ab/` averages out the luck after the two bots part: at the candidate's
-  first choice the control would not make, it reshuffles the pile left 8
-  times and plays both choices out on each (`RESHUFFLE`, 0 for the plain
-  paired estimate).  The pile's order is still uniform there, so the
-  estimate stays unbiased; no library change is needed, as the deal is
-  rebuilt with `Round::from_pile` and replayed to the split.  Calibrated on
-  1b644f2 against 6fc8f21 (`research/reshuffle.md`): within one split the
-  shuffles spread by 18 to 19 points, the splits' true means by only 4.4 to
-  4.7.  At K = 8 (40000 deals, seed base 1794846881) +0.289 ± 0.017, 95% CI
-  [+0.256, +0.322], against +0.283 ± 0.018 from 200000 plain deals: a fifth
-  of the deals, a quarter of the compute.  The same tree against itself
-  (`ab/run.sh 20000`, control e40cca4, seed base 1794846981): 0 of 20000
-  deals part.  The iron rules in `CLAUDE.md` now name this estimate.
-- `research/feed-next-seat.md`: not feeding the next seat, by taking off
-  each discard's grade `FEED` times the chance the next seat can eat it;
-  the bot is unchanged.  All against e40cca4 with 8 reshuffles.  `FEED` 32
-  overrides the order of loose cards and loses at four seats (100000 deals,
-  seed base 1794847173): −0.172 ± 0.017, 95% CI [−0.205, −0.140].  `FEED`
-  4, which only picks among like cards, is inconclusive at four seats twice
-  (100000 deals, seed base 1794848292: +0.015 ± 0.008, [−0.002, +0.031];
-  400000 deals, seed base 1794849203: −0.007 ± 0.004, [−0.015, +0.001]) and
-  wins at two (200000 deals, seed base 1794848696: +0.007 ± 0.003, [+0.002,
-  +0.012]).  The patch is kept beside it to replay.
-- The Peeker, in `ab/src/peeker.rs`: `MonteCarloBot` with every hand in
-  sight, sampling only the pile, through the hidden `View::peek` behind the
-  new non-default `peek` feature.  `SAMPLES=n PEEK=1` seats it.  It cheats,
-  so it stays out of the library; it measures the most that reading the
-  other seats could be worth.
-- `View::safe`: the cards a seat is proven not to win on.  Winning is
-  compulsory and a hand changes only when its seat claims, so a card that
-  came up and ended nothing stays safe against every seat it was offered to
-  until that seat's next eat, pong or kong.  A playout test holds every win
-  to it.
-- The `safe` example and `research/safe-cards.md`: over 20000 rounds (seed
-  base 20261117) the proof never fails but covers only about 5% of the cards
-  a seat could discard, taken against one other seat; what sets a card's
-  danger is how many concealed cards that seat has left, from 0.02% at
-  twenty to between 3% and 5% at eight or fewer.
-- `doc/stronger-bot.md`: the ways to a stronger bot other than Monte Carlo,
-  and where the first two of them, reading the other seats and fitting the
-  grade's weights to data, stand.  It now opens with what the survey below
-  found and adds two ways that leave the bot alone: measuring better, by
-  replaying each deal from where the two bots first differ over reshuffled
-  piles, and a table of two seats to try ideas at.  The bot that is to
-  measure the ceiling by peeking at the other hands is named Peeker and kept
-  out of the library, behind a `peek` feature the web does not enable.
-- `research/prior-art.md`: what mahjong and rummy bots do that could carry
-  over.  No paper on four-colour cards was found.  Mahjong bots model the
-  other seats to price dealing in, which does not pay here; the gin rummy
-  champion grades a discard by how useful it is to the opponent; and paired
-  deals leave the noise that follows the first differing move, which
-  backgammon rollouts and poker's luck-adjusted scores remove.
-- `research/two-seats.md`: the same rules at two seats, by changing
-  `Seat::COUNT` in a scratch copy; the library and the bots are unchanged.
-  Two changes that won at four seats win at two, each on 200000 paired
-  deals, but no more clearly.  Keeping a waiting hand (3526146 against
-  a74b951, seed base 1794830208, 3901 differ): +0.030 ± 0.005 points a
-  deal, 95% CI [+0.021, +0.040], for 1.8 times the compute of the four-seat
-  verdict.  Not eating into a whole meld (1b644f2 against 6fc8f21, seed
-  base 1794830528, 21854 differ): +0.222 ± 0.011, 95% CI [+0.199, +0.244],
-  for 0.4 times.  `MonteCarloBot` at 128 samples against `HeuristicBot`,
-  both at 3aa5b0c (3200 deals, seed base 1794830779, 1251 differ): +0.347 ±
-  0.175, 95% CI [+0.005, +0.689], winning 50.41% of rounds for 49.44%; a
-  win by the rule, on one run with its bound at zero, where four seats gave
-  +0.148 ± 0.276.  A second run on a fresh seed base did not repeat it
-  (both at e40cca4, 3200 deals, seed base 1794846583, 1202 differ): +0.050 ±
-  0.172, 95% CI [−0.287, +0.388], winning 51.47% for 51.47%; inconclusive.
-  The Peeker at 128 samples wins at two seats (e40cca4 with the Peeker
-  against e40cca4, `RESHUFFLE=0`, 3200 deals, seed base 1794847090, 1616
-  differ): +2.824 ± 0.192, 95% CI [+2.449, +3.200], winning 60.88% of rounds
-  for 49.31%.  Less the rerun that is +2.77 ± 0.26 points a deal, the most
-  that reading the other hand could be worth at two seats.
-- `HeuristicBot::terms` and `Terms`: the seven counts a hand's grade is the
-  weighted sum of.  Play is unchanged: on paired deals against 10a046f
-  (`ab/run.sh 20000`, seed base 1794823476), 0 of 20000 deals differ.
-- The `fit` example and `research/fitted-weights.md`: what each term is
-  worth in points, by least squares over 60000 rounds (seed base 20261119),
-  once across the hands held at every discard and once between the choices
-  of one discard, each played out.  A 胡 in the hand is worth about 1.4 points.
-  Both fits weigh a loose card at about −48 where the bot has −128, a
-  half-胡 short of the threshold at −11 to −18 against −64, and a card the
-  hand wins on at about 25 against 8; yet the bot's own pick beats the
-  discards graded within 16 of it by 0.46 points on average.
-- The `fit` example also puts the grade in points, and
-  `research/grade-in-points.md` reads it (60000 rounds, seed base 20261119;
-  the earlier tables print unchanged).  Across hands the grade maps to
-  points by a rising curve, about 0.5 points for each 32 below a grade of 0 and
-  1.4 above, and by the stage of the round: a grade of 0 is worth +8.2 points
-  with 23 cards or more in the pile, −2.0 with 14 to 22 and −4.9 with fewer.
-  Between the choices of one discard it does not: the curve, fitted on half
-  the rounds, tells a third of what a choice within 64 of the pick costs
-  on the other half, and the cost itself does not rise with the gap, 4.1
-  points at 32 to 64 behind and 1.6 at 64 to 128.  Choices within 8 of the
-  pick cost nothing measurable (+0.04 ± 0.10).  The example prints the grade
-  whole, where a 胡 held counts 32; its tables are those of d3bbb27 row for
-  row (1600 rounds, seed base 20261119), their grades 32 times as large.
-- The `dealt` example: the 胡 already in a dealt hand of twenty cards, the
-  melds they come from, and the cards left outside every meld.  No bot
-  plays.  Over 100000 deals (seed 20261118) a hand holds 6.63 胡 and 7.28
-  loose cards on average.
-- The web hint grades every move: each card in your hand and each claim
-  button shows how far the bot grades it behind its pick, and 死 marks a
-  move that leaves the hand short of the 胡 to win.  Equal moves show as
-  equal.  The number is the bot's own grade, a whole number without a unit:
-  it orders the moves and is no price (`research/grade-in-points.md`).
-- `HeuristicBot::claims` and `HeuristicBot::discards` are public and return
-  each move with its grade, best first.  The grade is the `i32` the bot
-  sorts by, a priority without a unit: a 胡 held counts 32 in it, but it is
-  not 胡.  Play is unchanged: on paired
-  deals against fd5b9b2 (`ab/run.sh 20000`, seed base 1794786340), 0 of
-  20000 deals differ.  Nor does returning the grade whole change it:
-  against d3bbb27 (`ab/run.sh 20000`, seed base 1794845426), 0 of 20000
-  deals differ.
-
-### Changed
-
 - The web help sheet is cut to the essentials: six rules and the 胡 table,
   with links to the book for the rest.  It opens with the rule that sets
   the game apart from mahjong: a drawn card is turned face up on the table
@@ -1677,6 +1607,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seed base 1794777431, 1082 of 3200 deals differ), it scores +0.148 ±
   0.276 points a deal, 95% CI [-0.392, +0.689], and wins 24.97% of rounds
   against 24.47%.  Verdict: inconclusive.
+
+### Removed
+
+- `research/hand-layout-and-general-marks.md`: its question is closed and
+  its account of the code is out of date.  The web hand has been in card
+  order, without melds set apart, since `293463d`, and the generals carry
+  the coin it found on the real cards (`web/style.css`).
+- `doc/hand-planning.md`, added and removed within this cycle: rules of
+  thumb for a person, which is the book's ground, and the book dropped
+  that chapter.  Its arithmetic and statistics are those of
+  `research/seven-slots.md`.
+
+### Fixed
+
+- A general's coin came out jagged, its hole off centre and its rim
+  uneven, most at a display scale of 125 to 175%: it was a box turned 45°
+  with a hard-edged gradient for the hole.  It is now the book's coin drawn
+  as a vector mask, its box snapped to whole pixels, on the web and the
+  desktop alike.  Its rim follows the book's, a little heavier than before.
+- The GitHub Pages site had no tab icon: the deploy staged `index.html`,
+  `app.js`, `style.css` and `pkg/` but not `icon.svg`.
+- `expect_time` with a gate of 20 printed its first row and panicked on
+  the empty one for the decisions past the gate; it skips a row with no
+  decision.  `doc/expectation.md`, D3, declares the A/B of a desktop gate
+  of 19 that its timing is for; nothing is run yet.
+- A phone's hand is big enough to tap, either way up.  Upright, the hand
+  takes two rows, so a 390px screen gives each card about 34px instead of
+  17px.  On its side the phone layout now applies at all: it started at a
+  width of 40rem, so at 844×390 the page fell back to the desktop one and
+  the hand sat below the fold.  It now also starts at a height of 30rem;
+  on its side the header takes one row, the top seat sits beside its name,
+  the status shares a row with the buttons, and the hand's one row has
+  cards about 37px wide.  On a phone an opponent's backs are one back and
+  a count, the page keeps clear of a notch, and the claim buttons come up
+  in a panel over the table beside a copy of the card on offer, at least
+  2.9rem tall, so five 吃 no longer squeeze the table out of view.
+- An unchanged `tauri/` no longer recompiles on every build.  `tauri-build`
+  watches `tauri/capabilities`, and cargo treats a missing watched path as
+  always stale, so the build script reran and the app crate rebuilt each
+  time.  An empty `capabilities/` (a `.gitkeep`, which the capability parser
+  skips) makes a no-op build a no-op.
+
+- At a table of two or three the web's hint and the desktop's opponents
+  broke concealed triplets from the deal on: `ExpectBot::shallow` read a row
+  of `Eval` no label had reached.  The labels come from rounds of four,
+  which start with 45 public cards to come, and the table ran to 46, its
+  last row still as initialised; a sweep longer than that held it for every
+  leaf, from 26 draws left (the order turned at 28 in the hand traced, see
+  `doc/eval.md`).  `eval::CARDS` is now 45 and the unlearnt row is cut from
+  `src/eval-16.bin`; while more public cards are to come than that, the bot
+  plays past its gate as `HeuristicBot`, and `ExpectBot::searches` takes the
+  `View` to say so.  Holding the last learnt row instead, or sweeping only
+  the table's length, each lost to `HeuristicBot` past the gate in trials at
+  two (−2.8 ± 0.3 and −2.1 ± 0.3 points a deal, 400 deals, not counted).
+  A/B against `3ddb8f3`, `RESHUFFLE=8`, the control playing the shallow
+  graph as shipped.  At four, play is unchanged: 0 of 20,000 deals part on
+  the web's settings (seed base 1795094000) and 0 of 2,000 on the desktop's
+  (1795114000).  On the web's, at two +11.342 ± 0.157 points a deal, 95% CI
+  [+11.035, +11.649], 2,000 deals, seed base 1795124000, win; at three
+  +11.099 ± 0.230, [+10.648, +11.550], 2,000 deals, 1795134000, win.  On the
+  desktop's, at two +10.367 ± 0.296, [+9.786, +10.948], 500 deals,
+  1795144000, win; at three +10.554 ± 0.431, [+9.709, +11.398], 500 deals,
+  1795154000, win.  `ab/` takes `PLAYERS` and `BASELINE_SHALLOW`.
+
+- The web test `waits_foretell_the_win` checked stale waits when the round
+  ended on the draw that the human's discard brought on.
 
 ## [0.2.1] - 2026-11-16
 
