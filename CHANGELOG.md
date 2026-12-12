@@ -19,6 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deal, 95% CI [+0.138, +0.197]; wasm timing on an Apple M4 goes from 20.10 to
   319.68 ms on the slowest move and 0.79 to 68.34 ms mean.  It is a win,
   shipped 2026-12-11 (`doc/eval.md`, P; see the entry under Changed).
+  Measured on the desktop's upper-tier bot at four players at 8 胡 (no 底, no
+  點花) with a budget of 8,000,000 (`doc/eval.md`, Q; pueue
+  `desktop-budget-eight-run`, control `14742e7`, 180,000 deals, seed base
+  1796983342, `RESHUFFLE=8`, declared before the data): 70,843 deals part;
+  candidate minus control +0.092 ± 0.011 points a deal, 95% CI [+0.072,
+  +0.113]; native timing on an Apple M4 goes from 263.34 to 441.39 ms on the
+  slowest move and 10.87 to 84.62 ms mean.  It is a win, not shipped: the call
+  is the maintainer's.
 - Desktop launch-time bot calibration in `tauri/src/main.rs`, picking one of
   two A/B-verdicted tiers for the three opponents and the hint with no scaled
   budget and no user setting (`doc/eval.md`, O).  While the window opens, the
