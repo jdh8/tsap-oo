@@ -3496,12 +3496,114 @@ Declared 2026-12-13, before any deal of it is played: **the counted run.**
   error of 0.015 a gain under about 0.03 reads as insufficient data, which is
   not "no gain".
 
+### T: the budget inside the gate, on the desktop
+
+Declared 2026-12-13, before any deal of it is played or timed.
+
+R's timing at 12,000,000 met a 15-card hand whose exact DP, the gate's, took
+526.39 ms natively on the M4, past the desktop's 500 ms limit; the same DP's
+slowest in the timing of the bot as it ships there was 397.81 ms.  No budget
+touches the gate's DP: a hand of 15 cards or fewer is expanded whole whatever
+it costs.  On 2026-12-13 the maintainer decided: "budget DP too.  The budget
+is based on UI/UX, so it should be the same regardless of algorithm.  Feel
+free to move the gate based on the budget."  This lifts, for this purpose,
+the decision of 2026-12-02 that every client's gate stays at 15
+(`expectation.md`, D5); what ships stays at 15 until T's verdicts.
+
+T measures the same budget on both sides of the gate, which the code already
+has as a gate of 0 cards, `ExpectBot::gated(0)`, with no new algorithm.
+Every hand is then built as a hand past the gate is today: the depths by card
+count are a floor (two claims deep to `deep` cards, three to `deeper`), whole
+layers are expanded past the floor while the layers expanded weigh the budget
+or less together, and a hand whose claims run out inside the budget is solved
+exactly, as the DP solves it.  A hand of 15 cards or fewer whose whole graph
+fits 8,000,000 plays exactly as now (the same graph, the same values); one
+whose graph does not fit is cut at the layer where the budget runs out and
+its leaves read from `Eval::of`, instead of being expanded whole.  The gate
+by card count goes; the budget is the gate.  Hands of 16 cards or more play
+the same in both arms.  The shipped desktop bot (`bot(rules, true)` in
+`web/src/lib.rs`) does not use `ExpectBot::dealing`, and at these tables
+`Eval::of`'s tables are learnt on the whole 胡, so nothing else differs
+between a whole graph inside the gate and one outside.
+
+T covers the four desktop tables that have a budget, all at 8,000,000 with no
+底 or 點花: four players at 10 胡 (`(15, 20)`, three deep to 18; shipped
+slowest move 442 ms, L); three players at 10 胡 (`(15, 17)`; 437 ms, N); two
+players at 10 胡 (`(15, 17)`; 380 ms, N); and four players at 8 胡
+(`(15, 17)`; 441 ms, Q).  The budget itself is not rescanned: it is the
+maintainer's point that it is one number whatever the algorithm.  Three
+players at 8 胡 on the desktop is not in T, having no budget until R is read
+(a gate of 0 with a budget of 0 would cut every hand at its floor); if R
+ships, that table gets its own run.  The web is not in T either: only four
+players at 10 胡 gates at 15 there (budget 5,000,000, shipped slowest 377 ms
+as wasm), and its other tables gate at 10, where the DP's slowest move is
+under 10 ms; the web's table is proposed to the maintainer, not declared.
+The desktop's lower tier is the web's bot and is not touched.  Few deals are
+expected to part, since only the rare hand of 15 cards or fewer whose graph
+outweighs 8,000,000 plays differently.  There is no figure for the size or
+the sign: the cut replaces an exact answer with a deep graph read from
+tables, so a small loss would not surprise.  What T buys is the limit: the
+slowest move inside the gate becomes bounded by the budget like every other.
+
+This declaration covers the timing and the trials.  The counted runs are
+declared here, with their deal counts, once those are read and before any is
+queued.
+
+Declaration:
+
+- **Timing:** natively on the Apple M4, release build, at each table
+  `expect_time 300 1000 <gate> <deep> <deeper> 8000000 <players> <胡>` with
+  gate 15 (as it ships) and gate 0: eight timings, one after another through
+  the queue at `nice -n19`.  They run behind the counted runs of R and S, so
+  the machine is quiet.  The limit is the iron rule's 500 ms natively on the
+  M4.  The commands: four players at 10 胡, `... <gate> 20 18 8000000 4 10`;
+  three, `... <gate> 17 0 8000000 3 10`; two, `... <gate> 17 0 8000000 2 10`;
+  four at 8 胡, `... <gate> 17 0 8000000 4 8`.  Read: the slowest move, p99
+  and mean of each, and of hands of 15 cards or fewer on their own.  Caveat:
+  300 rounds seldom meet the DP's worst hand (R's four timings met one), so
+  the gate-15 timings may show no move past 500 ms; the gate-0 arm is
+  bounded by construction and its timing checks that the bound sits where the
+  budget's other moves do.
+- **Trials:** one per table, 400 deals at seed base 1, `RESHUFFLE=8`, not
+  counted.  Candidate `EXPECT=new GATE_CARDS=0 SHALLOW=<deep>
+  DEEPER=<deeper> BUDGET=8000000`; control `BASELINE_EXPECT=new
+  BASELINE_GATE=15 BASELINE_SHALLOW=<deep> BASELINE_DEEPER=<deeper>
+  BASELINE_BUDGET=8000000`, the desktop's bot as it ships at that table, with
+  `PLAYERS` and `THRESHOLD` for the table.  Control from `main` HEAD, this
+  declaration's commit, whose bots play as `555be5c`'s do.  `BASELINE_BUDGET`
+  is new in `ab/src/main.rs` with this declaration: the control's budget, as
+  `BASELINE_DEEPER` is its depth; a harness knob, no bot's play changes.  The
+  other seats are `HeuristicBot`, and the score is the plain score of the
+  deal.  The trials give the share of deals that part, the standard error and
+  the time a deal, nothing else.
+- **Counted runs, to come:** one per table, declared here with their deal
+  counts once the trials are read and before any is queued: the fewest deals,
+  in whole tens of thousands, for a standard error of 0.010 by the table's
+  trial (the desktop's target), capped at 36 hours each.  If a trial has no
+  deal that parts, the gate of 0 plays as the gate of 15 on those deals and
+  the count is declared from the timing's evidence instead, with the
+  maintainer.
+- **Queue:** one pueue task, `desktop-gate-budget`, from a frozen copy of the
+  working tree at this declaration's commit (`~/ab/tsap-oo-gate-budget`,
+  script `target/gate-budget/desktop.sh`): the eight timings, then the four
+  trials, about an hour.  It waits behind `desktop-budget-eight-three-run`
+  (R) and `web-budget-eight-three-run` (S).
+
+How to read it: per table, each on its own.  A win ships on the maintainer's
+call: `bot` gets a gate of 0 where `search` is on and the table has a budget.
+A loss is traced first (the deals that moved the most), then is the
+maintainer's call against the limit, since T is asked for the limit's sake
+and not for points.  A CI that straddles 0 is insufficient data, not "no
+loss", and is also the maintainer's call, weighed with the timing.  Nothing
+ships from the timing or the trials.
+
 ## What is left
 
 As of 2026-12-13, applications A to Q are read and closed or shipped; R and
 S, 8 胡 at three players on the desktop and on the web, are declared above,
-their timings and trials read and their counted runs queued.  What follows is
-undeclared:
+their timings and trials read and their counted runs queued; T, the budget
+inside the gate on the desktop, is declared above and its timings and trials
+queued behind them.  What follows is undeclared:
 none of it has a declaration, a deal count or a run.  Each item that changes
 play needs its own timing (where it costs time), declaration and A/B.  In
 the order they would be taken up:
@@ -3538,8 +3640,9 @@ the order they would be taken up:
    features.  That document gives no reason to expect the first to win and
    puts the second at two million deals or more.
 
-Decided and not to be reopened: no client's gate goes past 15
-(`expectation.md`, D5, 2026-12-02); the opponents batches are closed with no
+Decided and not to be reopened: no client's gate by card count goes past 15
+(`expectation.md`, D5, 2026-12-02; since 2026-12-13 the gate may move by the
+budget, T); the opponents batches are closed with no
 sampler (`opponents.md`); 點花 is out of scope.
 
 ## Known approximations

@@ -34,7 +34,8 @@
 //! or with `BASELINE_EXPECT=ten` by 10 胡's `Outlook`, its cards drawn evenly,
 //! and `Eval::default`: the desktop's hold-back at four and three players at
 //! 8 胡 under a 底 (`bot` in `web/src/lib.rs`);
-//! and `BASELINE_DEEPER` is its `DEEPER`; the control must have the method.
+//! and `BASELINE_DEEPER` is its `DEEPER` and `BASELINE_BUDGET` its `BUDGET`; the
+//! control must have the method.
 //! `PLAYERS` (default 4) is the table's size on both sides, and
 //! `THRESHOLD` (default 10) the 胡 to win: 8 is `Rules::eight`.  `BASE` is
 //! the 底 on both sides (`Rules::base`), none unless set; the control must
@@ -235,6 +236,9 @@ fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>>
         }
         if let Ok(cards) = std::env::var("BASELINE_DEEPER") {
             bot = bot.deeper(cards.parse().unwrap());
+        }
+        if let Ok(budget) = std::env::var("BASELINE_BUDGET") {
+            bot = bot.budget(budget.parse().unwrap());
         }
         return Some(Box::new(bot));
     }

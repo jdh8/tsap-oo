@@ -86,6 +86,9 @@ Decided 2026-12-05 (`doc/eval.md`, L).
 - The gate stays at 15 cards on every client (`doc/expectation.md`, D5).
   Past it depth is bought inside the limit: `ExpectBot::budget`, each
   table's budget timed on its own.
+- Decided 2026-12-13: the limit binds the gate's DP too, with the same
+  budget whatever the algorithm, and the gate may move by the budget
+  (`doc/eval.md`, T).  Until T's verdicts what ships gates at 15.
 
 ### Workflow
 
