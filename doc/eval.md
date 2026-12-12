@@ -3537,7 +3537,7 @@ players at 8 胡 on the desktop is not in T, having no budget until R is read
 ships, that table gets its own run.  The web is not in T either: only four
 players at 10 胡 gates at 15 there (budget 5,000,000, shipped slowest 377 ms
 as wasm), and its other tables gate at 10, where the DP's slowest move is
-under 10 ms; the web's table is proposed to the maintainer, not declared.
+under 10 ms; the web's table is U, below, declared the same day.
 The desktop's lower tier is the web's bot and is not touched.  Few deals are
 expected to part, since only the rare hand of 15 cards or fewer whose graph
 outweighs 8,000,000 plays differently.  There is no figure for the size or
@@ -3597,13 +3597,74 @@ and not for points.  A CI that straddles 0 is insufficient data, not "no
 loss", and is also the maintainer's call, weighed with the timing.  Nothing
 ships from the timing or the trials.
 
+### U: the budget inside the gate, on the web
+
+Declared 2026-12-13, before any deal of it is played or timed.
+
+U is T's counterpart on the web, asked for by the maintainer on the same day,
+after T was declared ("declare the web table too").  It covers one table on
+one client: the web, four players at 10 胡, no 底, no 點花.  This is the
+web's only table that gates at 15; its other tables gate at 10, where the
+DP's slowest move is under 10 ms as wasm, so a gate of 0 has nothing to cut
+there and they are not measured.  Today it plays `bot(rules, false)` in
+`web/src/lib.rs`: `(15, 20)`, the exact DP at 15 cards or fewer, two claims
+deep to all 20 cards past it, no third claim, and a budget of 5,000,000 (L);
+shipped slowest move 377 ms as wasm on the M4 against the limit of 455 ms
+(1 second on an iPhone 11).  No timing so far has met a move of the gate's DP
+past 455 ms at this table; T's reason holds all the same, since nothing
+bounds that DP.
+
+U measures a gate of 0 against the gate of 15, both with the budget of
+5,000,000 and two deep to 20: as in T, a hand of 15 cards or fewer whose
+whole graph fits the budget plays as now, and one whose graph does not is cut
+where the budget runs out.  The web's budget is smaller than the desktop's,
+so more hands may be cut than in T.  The page is also the mobile client,
+where the hint blocks the main thread.  This bot is also the desktop's lower
+tier (section O), run natively; that tier follows the web's table, as it did
+after P.
+
+This declaration covers the timing and the trial.  The counted run is declared
+here, with its deal count, once those are read and before it is queued.
+
+Declaration:
+
+- **Timing:** as wasm under node (`wasm32-wasip1`) on the Apple M4,
+  `expect_time 300 1000 <gate> 20 0 5000000 4 10` with gate 15 (as it ships)
+  and gate 0: two timings through the queue at `nice -n19`.  The limit is the
+  iron rule's 455 ms as wasm on the M4.  Read as in T: the slowest move, p99
+  and mean, and hands of 15 cards or fewer on their own.  T's caveat about
+  300 rounds holds.
+- **Trial:** 400 deals at seed base 1, `RESHUFFLE=8`, not counted.  Candidate
+  `EXPECT=new GATE_CARDS=0 SHALLOW=20 BUDGET=5000000`; control
+  `BASELINE_EXPECT=new BASELINE_GATE=15 BASELINE_SHALLOW=20
+  BASELINE_BUDGET=5000000`, the web's bot as it ships at this table, four
+  players at 10 胡.  Control `42901b5`, T's declaration, whose bots play as
+  `555be5c`'s do.  The other seats are `HeuristicBot`, and the score is the
+  plain score of the deal.  The trial gives the share of deals that part, the
+  standard error and the time a deal, nothing else.
+- **Counted run, to come:** declared here with its deal count once the trial
+  is read and before it is queued: the fewest deals, in whole tens of
+  thousands, for a standard error of 0.015 by the trial (the web's target),
+  capped at 36 hours.  If no deal of the trial parts, as in T.
+- **Queue:** one pueue task, `web-gate-budget`, from T's frozen copy
+  (`~/ab/tsap-oo-gate-budget`, at `42901b5`; script
+  `target/gate-budget/web.sh`), behind T's task `desktop-gate-budget`: the
+  two timings, then the trial, about a quarter of an hour.
+
+How to read it: as in T, on its own, not waiting on T's verdicts.  A win ships
+on the maintainer's call: `bot` gets a gate of 0 at four players at 10 胡
+when `search` is off, and the desktop's lower tier with it.  A loss is traced
+first, then is the maintainer's call against the limit.  A CI that straddles
+0 is insufficient data, not "no loss", also the maintainer's call.  Nothing
+ships from the timing or the trial.
+
 ## What is left
 
 As of 2026-12-13, applications A to Q are read and closed or shipped; R and
 S, 8 胡 at three players on the desktop and on the web, are declared above,
-their timings and trials read and their counted runs queued; T, the budget
-inside the gate on the desktop, is declared above and its timings and trials
-queued behind them.  What follows is undeclared:
+their timings and trials read and their counted runs queued; T and U,
+the budget inside the gate on the desktop and on the web, are declared above
+and their timings and trials queued behind them.  What follows is undeclared:
 none of it has a declaration, a deal count or a run.  Each item that changes
 play needs its own timing (where it costs time), declaration and A/B.  In
 the order they would be taken up:
