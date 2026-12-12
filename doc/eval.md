@@ -3309,6 +3309,73 @@ which is not "no gain".  On insufficient data or a loss the table stays as it
 is; on a loss the deals that moved the most are traced first.  The web and the
 desktop's lower tier are not touched by R.
 
+Read 2026-12-13, the timings and the trials.  None of it is counted.  One
+pueue task, `desktop-budget-eight-three`, control `28d4b09`, ran alone on the
+machine through the queue at `nice -n19` and succeeded (21.6 minutes in all
+on the Apple M4).  The timings are native, release build,
+`expect_time 300 1000 15 17 0 <budget> 3 8`, seed base 1000, 300 rounds,
+times in ms over every decision, against the limit of 500 ms:
+
+| Budget | Mean | p99 | Slowest |
+| ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 11.36 | 147.89 | 397.81 |
+| 5,000,000 | 53.75 | 221.16 | 307.34 |
+| 8,000,000 | 82.46 | 310.44 | 433.99 |
+| 12,000,000 | 114.95 | 474.85 | 658.57 |
+
+12,000,000 breaks the limit (659 ms at 17 cards, with 20 cards at 621 ms and
+19 at 535 ms also past 500).  8,000,000 is the largest that fits, at 434 ms,
+about 0.87 s on the reference client, a machine half as fast: the same margin
+as the desktop's budget at four players at 10 胡 (442 ms, L), at three at
+10 胡 (437 ms, N) and at four at 8 胡 (441 ms, Q).  I therefore take a
+budget of 8,000,000, which is the desktop's budget at every measured table.
+Past the gate the cost is in every hand of 16 to 20 cards: their mean goes
+from 3.35 to 143.54 ms, while hands of 15 cards or fewer, the gate's DP, are
+unchanged at about 19 ms mean.
+
+The slowest move with no budget, 397.81 ms, is the gate's exact DP at 15
+cards, which no budget touches.  Each arm plays its own rounds past the first
+move that differs, so each meets different 15-card hands: the DP's slowest at
+15 cards was 397.81 ms (budget 0), 307.34 ms (5,000,000), 305.52 ms
+(8,000,000) and 526.39 ms (12,000,000).  So the 526 ms in the 12,000,000
+timing is the bot as it ships meeting a harder 15-card hand, not the budget's
+cost, and it is past 500 ms.  It does not change R's choice (the budget's own
+moves at 12,000,000 break the limit anyway, and at 8,000,000 its slowest
+budgeted move is 433.99 ms at 20 cards), but it says the 15-card DP at this
+table sits near the limit on rare hands whatever the budget.  That is the
+gate's cost, outside R, and is raised with the maintainer.
+
+The trials are 400 deals each at seed base 1, `RESHUFFLE=8`, not counted,
+each inconclusive as a trial of 400 must be (seconds include each trial's
+build).  The point estimates say nothing at this size; the trials only give
+the standard error and the time a deal, as declared:
+
+| Budget | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 5,000,000 | 148 | −0.002 ± 0.170 | 35.50% → 35.59% | 135 |
+| 8,000,000 | 151 | −0.028 ± 0.161 | 35.19% → 35.28% | 222 |
+| 12,000,000 | 148 | +0.075 ± 0.166 | 35.22% → 35.62% | 313 |
+
+Declared 2026-12-13, before any deal of it is played: **the counted run.**
+
+- `desktop-budget-eight-three-run`: three players, candidate
+  `PLAYERS=3 THRESHOLD=8 EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=8000000`,
+  control `PLAYERS=3 THRESHOLD=8 BASELINE_EXPECT=new BASELINE_GATE=15
+  BASELINE_SHALLOW=17`, **110,000 deals**.  The trial's standard error of
+  0.161 at 400 deals takes 400 × (0.161 / 0.010)² ≈ 103,700 deals to reach
+  0.010.
+- `RESHUFFLE=8`, the seed base the clock at its start, the other seats
+  `HeuristicBot`, the plain score of the deal, queued through `ab/queue.sh`,
+  first in the queue with S's counted run behind it.  The control is `main`
+  HEAD when queued, this declaration's commit, whose bots play as `555be5c`'s
+  do, so the arms differ only in the budget.
+- Time: the trial at 8,000,000 played 400 deals in 222 seconds, its build
+  included, about 0.56 s a deal, so about 17 hours on the M4, inside the cap
+  of 36.
+- Reading: as declared above.  A win ships nothing by itself; at a standard
+  error of 0.010 a gain under about 0.02 reads as insufficient data, which is
+  not "no gain".
+
 ### S: the web's budget at three players at 8 胡
 
 Declared 2026-12-13, before any deal of it is played or timed, together with
