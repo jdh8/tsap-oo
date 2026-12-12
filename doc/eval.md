@@ -1414,7 +1414,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | M | The web's budget at tables of two and three players at 10 胡 (see below) | Yes: wins at both at a budget of 5,000,000, +0.078 ± 0.014 at two players and +0.150 ± 0.015 at three; shipped on the web 2026-12-09 | L's win on the web |
 | N | The desktop's budget at tables of two and three players at 10 胡 (see below) | Yes at two players: a win, +0.075 ± 0.009 at a budget of 8,000,000, shipped on the desktop 2026-12-09; three players' run (180,000 deals) is read on its own | M's wins on the web |
 | P | The web's budget at four players at 8 胡 (see below) | Yes: a win, +0.167 ± 0.015 at a budget of 5,000,000 (slowest move 320 ms); shipped on the web 2026-12-11 | The maintainer's ask of 2026-12-11, after N |
-| Q | The desktop's budget at four players at 8 胡 (see below) | Yes: a win, +0.092 ± 0.011 at a budget of 8,000,000 (slowest move 441 ms); not shipped, the maintainer's call | The maintainer's ask of 2026-12-11, after P shipped |
+| Q | The desktop's budget at four players at 8 胡 (see below) | Yes: a win, +0.092 ± 0.011 at a budget of 8,000,000 (slowest move 441 ms); shipped on the desktop 2026-12-13 | The maintainer's ask of 2026-12-11, after P shipped |
 
 ### F: the web two claims deep to 17 cards
 
@@ -3217,11 +3217,30 @@ players at 8 胡 with no 底 or 點花 when `search` is on (the desktop's upper
 tier).  The web and the desktop's lower tier are not touched.  This closes Q's
 runs.
 
+Shipped on the desktop 2026-12-13, on the maintainer's call, after Q's win:
+`bot` in `web/src/lib.rs` now calls `ExpectBot::budget(8_000_000)` (was 0,
+off; the same budget as the desktop's at every table of 10 胡 with no 底 or
+點花) at four players at 8 胡 with no 底 or 點花 when `search` is on, which is
+the desktop's upper calibration tier (section O), where this bot is the three
+opponents as well as the hint.  The gate stays at 15.  Past it the bot plays a
+graph two claims deep at 16 and 17 cards and one deep at 18 to 20, as before,
+and whole layers deeper for as long as the layers expanded weigh 8,000,000 or
+less together; a hand whose claims run out inside the budget is solved
+exactly.  The A/B gain is +0.092 ± 0.011 points a deal (95% CI [+0.072,
++0.113], a win; seat 1 wins 26.07% against 25.85%, 70,843 of 180,000 deals
+parting).  Timed natively, release build, on an Apple M4 over 300 rounds
+(`expect_time 300 1000 15 17 0 8000000 4 8`), the slowest move goes from
+263.34 to 441.39 ms, under the 500 ms limit (about 0.88 s on the reference
+client, a machine half as fast), p99 from 139.90 to 323.64 ms, and the mean
+over every decision from 10.87 to 84.62 ms.  Q is closed.  The web and the
+desktop's lower tier (which already have P's budget of 5,000,000 at this
+table), the desktop's other 8 胡 tables (three and two players), and every
+table under a 底 or 點花 are unchanged.
+
 ## What is left
 
-As of 2026-12-13, applications A to Q are read, and all but Q closed or
-shipped; Q waits on the maintainer's call, and the queue is empty.  What
-follows is undeclared:
+As of 2026-12-13, applications A to Q are read and closed or shipped, and
+the queue is empty.  What follows is undeclared:
 none of it has a declaration, a deal count or a run.  Each item that changes
 play needs its own timing (where it costs time), declaration and A/B.  In
 the order they would be taken up:
@@ -3229,9 +3248,9 @@ the order they would be taken up:
 1. The budget and the depths at the other rule sets.  `bot` turns the
    budget, `deep` and `deeper` on only at 10 胡 with no 底 and no 點花.
    Elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`, both with
-   no third claim and a budget of 0, but for the web at four players at
-   8 胡 (P).  Unmeasured, each table and each client
-   its own run: 8 胡 at four players (web: P, above, shipped; desktop: Q, above, a win awaiting the maintainer's call),
+   no third claim and a budget of 0, but for both at four players at
+   8 胡 (P and Q).  Unmeasured, each table and each client
+   its own run: 8 胡 at four players (web: P, above, shipped; desktop: Q, above, shipped),
    at three and at two; a 底 of 1 at 10 胡 and at 8 胡 at each table size;
    any other 底.  At these web tables the floor itself is also
    unmeasured: H's two deep to 17, and at four players the gate of 15 with

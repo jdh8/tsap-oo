@@ -25,8 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1796983342, `RESHUFFLE=8`, declared before the data): 70,843 deals part;
   candidate minus control +0.092 ± 0.011 points a deal, 95% CI [+0.072,
   +0.113]; native timing on an Apple M4 goes from 263.34 to 441.39 ms on the
-  slowest move and 10.87 to 84.62 ms mean.  It is a win, not shipped: the call
-  is the maintainer's.
+  slowest move and 10.87 to 84.62 ms mean.  It is a win, shipped 2026-12-13
+  (see the entry under Changed).
 - Desktop launch-time bot calibration in `tauri/src/main.rs`, picking one of
   two A/B-verdicted tiers for the three opponents and the hint with no scaled
   budget and no user setting (`doc/eval.md`, O).  While the window opens, the
@@ -719,6 +719,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Layer-budget search past the gate of 15 for the desktop at four players at
+  8 胡 with no 底 or 點花 (`doc/eval.md`, Q; shipped 2026-12-13, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(8_000_000)` (was 0, off; the same budget as the desktop's
+  at every table of 10 胡 with no 底 or 點花) when `search` is on, which is
+  the desktop's upper calibration tier, where this bot is the three opponents
+  as well as the hint.  The gate stays at 15.  Past it the bot plays a graph
+  two claims deep at 16 and 17 cards and one deep at 18 to 20, as before, and
+  whole layers deeper for as long as the layers expanded weigh 8,000,000 or
+  less together; a hand whose claims run out inside the budget is solved
+  exactly.  A/B (pueue `desktop-budget-eight-run`, control `14742e7`,
+  `RESHUFFLE=8`, 180,000 deals declared before the data, seed base
+  1796983342): 70,843 deals part, seat 1 wins 26.07% against 25.85%, candidate
+  minus control +0.092 ± 0.011 points a deal, 95% CI [+0.072, +0.113], a win.
+  Timed natively, release build, on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 15 17 0 8000000 4 8`), the slowest move rose from
+  263.34 to 441.39 ms, under the 500 ms limit (about 0.88 s on the reference
+  client, a machine half as fast), p99 from 139.90 to 323.64 ms, and the mean
+  over every decision from 10.87 to 84.62 ms.  The web and the desktop's lower
+  tier (which already have P's budget of 5,000,000 at this table), the
+  desktop's other 8 胡 tables, and every table under a 底 or 點花 are
+  unchanged.
 - Layer-budget search past the gate of 10 for the web at four players at
   8 胡 with no 底 or 點花 (`doc/eval.md`, P; shipped 2026-12-11, on the
   maintainer's call): `bot` in `web/src/lib.rs` now calls
