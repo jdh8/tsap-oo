@@ -3376,6 +3376,37 @@ Declared 2026-12-13, before any deal of it is played: **the counted run.**
   error of 0.010 a gain under about 0.02 reads as insufficient data, which is
   not "no gain".
 
+Read 2026-12-14, the counted run (pueue `desktop-budget-eight-three-run`,
+control `c6dac10`, measured from a frozen copy of that same commit, 110,000
+deals declared before the data, seed base 1797113725, `RESHUFFLE=8`; 18.7 hours
+on the Apple M4 through the queue at `nice -n19`, against an estimate of about
+17, inside the declared cap of 36): 47,385 of 110,000 deals part, 43.1%, and
+among them the mean is +0.140, with a standard deviation of 14.67 within a deal
+and 2.30 between deals.  Seat 1 wins 34.59% against the control's 34.38%.
+**Candidate minus control: +0.060 ± 0.011 points a deal, 95% CI [+0.038,
++0.082], a win**, between 5 and 6 standard errors from zero; the standard error
+came out at 0.011, just over the 0.010 aimed at.  The arms are candidate
+`PLAYERS=3 THRESHOLD=8 EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=8000000`
+against control `PLAYERS=3 THRESHOLD=8 BASELINE_EXPECT=new BASELINE_GATE=15
+BASELINE_SHALLOW=17`, three players at 8 胡, no 底, no 點花, with
+`HeuristicBot` in the other seats.  Because the arms differ only in the budget,
+this is what a budget of 8,000,000 adds on top of the desktop's upper-tier bot
+as it ships at this table.  For scale, it sits below Q's +0.092 ± 0.011 at four
+players at 8 胡 and N's +0.130 ± 0.010 at three players at 10 胡 and
++0.075 ± 0.009 at two, all from the same floor.
+
+Nothing ships from this by itself, as declared.  The call is the maintainer's,
+against the timing above (native, release build, on the Apple M4): the slowest
+move goes from 397.81 to 433.99 ms, under the 500 ms limit (about 0.87 s on the
+reference client, a machine half as fast), p99 from 147.89 to 310.44 ms, and
+the mean over every decision from 11.36 to 82.46 ms.  The gate's own 15-card
+DP, which took 526.39 ms on one hand in the 12,000,000 timing, is outside R and
+is T's subject (T does not cover this table; a gate-0 run here would need its
+own declaration).  On their call, `bot` in `web/src/lib.rs` gets
+`.budget(8_000_000)` at three players at 8 胡 with no 底 or 點花 when `search`
+is on (the desktop's upper tier).  The web and the lower tier are not touched.
+This closes R's runs.
+
 ### S: the web's budget at three players at 8 胡
 
 Declared 2026-12-13, before any deal of it is played or timed, together with
@@ -3809,16 +3840,16 @@ verdict.
 
 ## What is left
 
-As of 2026-12-13, applications A to Q are read and closed or shipped; R and
+As of 2026-12-14, applications A to Q are read and closed or shipped; R and
 S, 8 胡 at three players on the desktop and on the web, are declared above,
-their timings and trials read and their counted runs queued; T and U, the
-budget inside the gate on the desktop and on the web, are declared above and
-their timings and trials queued behind them; V and W, 8 胡 at two players on
-the desktop and on the web, are declared above and their timings and trials
-queued behind T's and U's.  What follows is undeclared: none of it has a
-declaration, a deal count or a run.  Each item that changes play needs its
-own timing (where it costs time), declaration and A/B.  In the order they
-would be taken up:
+their timings and trials read, with R's counted run read (a win, not shipped,
+the call the maintainer's) and S's still running; T and U, the budget inside
+the gate on the desktop and on the web, are declared above and their timings
+and trials queued behind S's; V and W, 8 胡 at two players on the desktop and
+on the web, are declared above and their timings and trials queued behind T's
+and U's.  What follows is undeclared: none of it has a declaration, a deal
+count or a run.  Each item that changes play needs its own timing (where it
+costs time), declaration and A/B.  In the order they would be taken up:
 
 1. The budget and the depths at the other rule sets.  `bot` turns the
    budget, `deep` and `deeper` on only at 10 胡 with no 底 and no 點花.

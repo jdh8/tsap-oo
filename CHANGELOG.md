@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Measured on the desktop's upper-tier bot at three players at 8 胡 (no 底,
+  no 點花) with a budget of 8,000,000 (`doc/eval.md`, R; pueue
+  `desktop-budget-eight-three-run`, control `c6dac10`, 110,000 deals declared
+  before the data, seed base 1797113725, `RESHUFFLE=8`): 47,385 of 110,000
+  deals part (43.1%), +0.060 ± 0.011 points a deal, 95% CI [+0.038, +0.082];
+  slowest move 397.81 to 433.99 ms and mean 11.36 to 82.46 ms on the Apple M4.
+  It is a win, not shipped: the call is the maintainer's.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added
