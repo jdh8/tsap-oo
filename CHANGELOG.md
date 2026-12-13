@@ -15,7 +15,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the data, seed base 1797113725, `RESHUFFLE=8`): 47,385 of 110,000
   deals part (43.1%), +0.060 ± 0.011 points a deal, 95% CI [+0.038, +0.082];
   slowest move 397.81 to 433.99 ms and mean 11.36 to 82.46 ms on the Apple M4.
-  It is a win, not shipped: the call is the maintainer's.
+  It is a win, shipped 2026-12-14 (see the entry under Changed).
+
+### Changed
+
+- Layer-budget search past the gate of 15 for the desktop at three players at
+  8 胡 with no 底 or 點花 (`doc/eval.md`, R; shipped 2026-12-14, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(8_000_000)` (was 0, off; the same budget as the desktop's
+  at every table of 10 胡 with no 底 or 點花 and at four players at 8 胡) when
+  `search` is on, which is the desktop's upper calibration tier, where this
+  bot is the two opponents as well as the hint.  The gate stays at 15.  Past it
+  the bot plays a graph two claims deep at 16 and 17 cards and one deep at 18
+  to 20, as before, and whole layers deeper for as long as the layers expanded
+  weigh 8,000,000 or less together; a hand whose claims run out inside the
+  budget is solved exactly.  A/B (pueue `desktop-budget-eight-three-run`,
+  control `c6dac10`, `RESHUFFLE=8`, 110,000 deals declared before the data,
+  seed base 1797113725): 47,385 deals part, seat 1 wins 34.59% against 34.38%,
+  candidate minus control +0.060 ± 0.011 points a deal, 95% CI [+0.038,
+  +0.082], a win.  Timed natively, release build, on an Apple M4 over 300
+  rounds (`expect_time 300 1000 15 17 0 8000000 3 8`), the slowest move rose
+  from 397.81 to 433.99 ms, under the 500 ms limit (about 0.87 s on the
+  reference client, a machine half as fast), p99 from 147.89 to 310.44 ms, and
+  the mean over every decision from 11.36 to 82.46 ms.  The web and the
+  desktop's lower tier (budget 0 at this table; S's run is in flight), the
+  desktop at two players at 8 胡, and every table under a 底 or 點花 are
+  unchanged.
 
 ## [0.3.0] - 2026-12-13
 

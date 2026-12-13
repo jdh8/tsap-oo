@@ -32,7 +32,8 @@ const HUMAN: Seat = Seat::ALL[0];
 /// budget (`doc/eval.md`, L), as the web does at two and three players too
 /// (`doc/eval.md`, M) and the desktop at two and three (`doc/eval.md`, N).
 /// Both have the budget at four players at 8 胡 with no 底 or 點花 too
-/// (`doc/eval.md`, P for the web and Q for the desktop).
+/// (`doc/eval.md`, P for the web and Q for the desktop), and the desktop at
+/// three (`doc/eval.md`, R).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
@@ -51,14 +52,15 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     };
     // The budgets that keep the slowest move inside the time limit: natively
     // on the desktop 442 ms at four players, 437 at three and 380 at two,
-    // and 441 at four players at 8 胡 with no 底 or 點花; as wasm on the web
-    // 377 ms at four players, 365 at three and 320 at two, and 320 at four
-    // players at 8 胡 with no 底 or 點花 (`doc/eval.md`, L, M, N, P and Q).
+    // and at 8 胡 with no 底 or 點花 441 at four players and 434 at three; as
+    // wasm on the web 377 ms at four players, 365 at three and 320 at two,
+    // and 320 at four players at 8 胡 with no 底 or 點花 (`doc/eval.md`, L,
+    // M, N, P, Q and R).
     let eight = rules.threshold == 8 && rules.base.is_none() && !rules.flower;
     let budget = match (search, measured, rules.players) {
         (true, true, _) => 8_000_000,
         (false, true, _) => 5_000_000,
-        (true, false, 4) if eight => 8_000_000,
+        (true, false, 3 | 4) if eight => 8_000_000,
         (false, false, 4) if eight => 5_000_000,
         _ => 0,
     };
