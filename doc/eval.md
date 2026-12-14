@@ -3771,6 +3771,26 @@ a win shown.  The exception to the iron rule is written in `CLAUDE.md`, under
   from a frozen copy of this declaration's commit (`~/ab/tsap-oo-gate-check`,
   script `target/gate-budget/check.sh`).
 
+Declared 2026-12-15, before any of its data: **the check at two players at
+8 胡, on the desktop.**  T's amendment said the desktop at two players at 8 胡
+joins only if V wins and ships.  It has.  This check is declared before any
+result of the check of T and U is read, and no trial at a gate of 0 has been
+played at this table.  It runs `examples/gate_budget.rs` under the same pass
+rule, reading, and caveats as T's amended check, with no new rule.
+
+- **Table:** desktop, two players, 8 胡, no 底, no 點花, `(15, 17)`, no third
+  claim, budget 8,000,000: `gate_budget 3000 <seed> 17 0 8000000 2 8 500`.
+- **Size:** 3,000 rounds on its own fresh seed base, the clock when the task
+  starts.
+- **Pass rule:** upper 95% end of points lost a deal under 0.01, and every
+  gate-0 move on a hand of 15 cards or fewer inside 500 ms natively.  **On a
+  pass** the gate of 0 may ship at this table on the maintainer's call with no
+  A/B; **on a fail** it stays at 15.
+- **Queue:** one pueue task, `gate-budget-check-eight-two`, behind
+  `gate-budget-check`, single-threaded and alone on the machine, `nice -n19`,
+  about 35 minutes, from a frozen copy of this declaration's commit
+  (`~/ab/tsap-oo-gate-check-eight-two`).
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4182,7 +4202,8 @@ their timings, trials and counted runs read (R a win, shipped on the desktop;
 S a win, shipped on the web); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts) and a check of 3,000 rounds a table
-declared in place of their counted runs and queued; V and W, 8 胡 at two players on the desktop and
+declared in place of their counted runs and queued, with the desktop at two
+players at 8 胡 declared behind it; V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with V's
 counted run read (a win, shipped on the desktop) and W's
 still running.  What follows is undeclared: none of it has a declaration, a deal
