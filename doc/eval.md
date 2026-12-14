@@ -3673,6 +3673,47 @@ and not for points.  A CI that straddles 0 is insufficient data, not "no
 loss", and is also the maintainer's call, weighed with the timing.  Nothing
 ships from the timing or the trials.
 
+Read 2026-12-14, the timings and the trials.  None of it is counted.  One
+pueue task, `desktop-gate-budget`, control `42901b5`, ran alone on the machine
+through the queue at `nice -n19` and succeeded (37.8 minutes in all on the
+Apple M4).  The timings are native, release build, seed base 1000, 300 rounds,
+budget 8,000,000, times in ms, against the limit of 500 ms; each cell is gate
+15 → gate 0:
+
+| Table | Mean | p99 | Slowest | 15 or fewer: p99 at 15 cards | 15 or fewer: slowest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| four at 10 胡 | 80.44 → 80.43 | 329.11 → 329.38 | 422.90 → 421.81 | 201.11 → 201.28 | 225.01 → 224.45 |
+| three at 10 胡 | 78.28 → 78.30 | 328.14 → 327.49 | 450.45 → 451.86 | 219.09 → 219.58 | 327.06 → 328.29 |
+| two at 10 胡 | 68.54 → 68.37 | 291.59 → 289.47 | 391.55 → 391.35 | 222.82 → 220.09 | 385.58 → 323.67 |
+| four at 8 胡 | 87.65 → 87.57 | 333.50 → 332.37 | 456.56 → 456.26 | 237.54 → 237.03 | 287.32 → 285.21 |
+
+Both gates made the same number of decisions at each card count at every
+table (2430, 2541, 2841 and 2255 in all), and no move passed 500 ms in
+either arm, so these rounds did not meet a hand like R's 526 ms one.  The one
+gap inside the gate is at two players, 385.58 against 323.67 ms at 15 cards:
+it may be a hand the budget cuts or a stall of the machine (a 17-card maximum,
+where both arms run the same code, moved by 28 ms at four players), and the
+timing does not tell them apart.  So the timing shows that a gate of 0 costs
+nothing; it does not show the bound at work.
+
+The trials are 400 deals each at seed base 1, `RESHUFFLE=8`, not counted
+(seconds include each trial's build):
+
+| Table | Deals that part | Candidate minus control | Seat 1 wins, both arms | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| four at 10 胡 | 0 | +0.000 ± 0.000 | 22.25% | 172 |
+| three at 10 胡 | 0 | +0.000 ± 0.000 | 31.00% | 170 |
+| two at 10 胡 | 0 | +0.000 ± 0.000 | 52.50% | 167 |
+| four at 8 胡 | 0 | +0.000 ± 0.000 | 23.50% | 175 |
+
+No deal parts at any table.  A standard error of zero sizes no run, and none
+parting in 400 only says that fewer than about 0.75% do (95%).  As declared,
+the deal counts are then to be settled with the maintainer, so **no counted
+run is declared or queued**, and the gate stays at 15.  Proposed to them:
+10,000 deals a table, about 1.2 hours each at the trials' 0.43 s a deal, read
+first for the share of deals that part; a share too small for a verdict in
+points leaves the call to the limit alone.
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -3889,8 +3930,9 @@ As of 2026-12-14, applications A to Q are read and closed or shipped; R and
 S, 8 胡 at three players on the desktop and on the web, are declared above,
 their timings, trials and counted runs read (R a win, shipped on the desktop;
 S a win, not shipped, the call the maintainer's); T and U, the budget inside
-the gate on the desktop and on the web, are declared above and their timings
-and trials queued; V and W, 8 胡 at two players on the desktop and
+the gate on the desktop and on the web, are declared above, T's timings and
+trials read (no deal parts, its deal counts the maintainer's call) and U's
+queued; V and W, 8 胡 at two players on the desktop and
 on the web, are declared above and their timings and trials queued behind T's
 and U's.  What follows is undeclared: none of it has a declaration, a deal
 count or a run.  Each item that changes play needs its own timing (where it
