@@ -3723,6 +3723,53 @@ run is declared or queued**, and the gate stays at 15.  Proposed to them:
 first for the share of deals that part; a share too small for a verdict in
 points leaves the call to the limit alone.
 
+Amended 2026-12-14, with the maintainer, before any of the check's data: **a
+check in place of the counted runs.**  The 10,000 deals proposed above would
+not give a verdict.  If 0.75% of deals parted, the most the trials leave
+likely, and each moved by S's +0.292 points, the effect would be about 0.002
+points a deal, which takes about 250,000 deals, 30 hours a table, to tell from
+zero.  And a win is not to be expected, since the cut replaces an exact answer.
+So T is judged by what it is for, the limit, with the harm bounded instead of
+a win shown.  The exception to the iron rule is written in `CLAUDE.md`, under
+"Time limit", and covers only changes made to keep that limit.
+
+- **The check:** `examples/gate_budget.rs`.  The bot as it ships at the table,
+  gated at 15, sits in seat 1 among `HeuristicBot`s and plays every move.  At
+  each hand of 15 cards or fewer the same bot gated at 0 is asked too.  Where
+  the budget cuts its graph some value differs, and the program records
+  whether the move changes and what the changed move loses by the gate-15
+  graph's values, which are exact for the model.  Both are timed at every such
+  hand, taking turns to go first.  A move past the limit is timed three times
+  more on the same hand, and the median of those counts.
+- **Tables:** T's four, and the desktop at three players at 8 胡, `(15, 17)`,
+  which has a budget of 8,000,000 since R shipped and is where the 526 ms hand
+  was met.  U's table is declared below.  The desktop at two players at 8 胡
+  joins only if V wins and ships; with no budget, a gate of 0 would cut every
+  hand at its floor.
+- **Size:** 3,000 rounds a table, ten times the timings above, on one fresh
+  seed base for all tables, the clock when the task starts.
+- **A table passes** when both hold.  (1) The points lost a deal, summed over
+  each deal's changed moves, have an upper 95% end (the mean plus 1.96 standard
+  errors over deals) under 0.01.  (2) Every gate-0 move on a hand of 15 cards
+  or fewer is inside the limit, 500 ms natively.  Past 15 cards the two bots
+  are one, so those moves are timed and reported but are not part of the test;
+  so are the gate-15 bot's own overruns, which are evidence for the change but
+  not required.
+- **No hand cut at a table** still passes, reported as "no cut seen" and not as
+  proof that the bound works.
+- **On a pass** the table's gate of 0 may ship on the maintainer's call with no
+  A/B.  **On a fail** the table keeps its gate of 15, and the worst hands go to
+  the maintainer.  Each table is read on its own.
+- **Caveats:** the loss is the model's opinion, with the model's known errors
+  ("Known approximations", below), not points won or lost at the table.  With
+  few changed moves the normal interval is rough, so the count of them and the
+  worst are reported beside it.
+- **Queue:** one pueue task, `gate-budget-check`, behind V's and W's counted
+  runs, single-threaded and alone on the machine: T's five tables natively,
+  then U's as wasm, about 35 minutes a table by the timings above.  It runs
+  from a frozen copy of this declaration's commit (`~/ab/tsap-oo-gate-check`,
+  script `target/gate-budget/check.sh`).
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -3810,6 +3857,13 @@ As in T, a standard error of zero sizes no run, so **no counted run is
 declared or queued**: the deal count is to be settled with the maintainer, and
 the gate stays at 15.  Proposed to them: 10,000 deals, about 0.8 hours at the
 trial's 0.28 s a deal, read as T's would be.
+
+Amended 2026-12-14, with the maintainer, before any of the check's data: as in
+T, the check `examples/gate_budget.rs` takes the place of the counted run, with
+T's rules for a pass and a fail.  Here it runs as wasm under node
+(`wasm32-wasip1`) with the web's `(15, 20)` and budget of 5,000,000 at four
+players at 10 胡, 3,000 rounds on the same seed base, against the limit of
+455 ms, last in the same task.
 
 ### V: the desktop's budget at two players at 8 胡
 
@@ -4073,8 +4127,8 @@ S, 8 胡 at three players on the desktop and on the web, are declared above,
 their timings, trials and counted runs read (R a win, shipped on the desktop;
 S a win, shipped on the web); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
-timings and trials read (no deal parts, the deal counts the maintainer's
-call); V and W, 8 胡 at two players on the desktop and
+timings and trials read (no deal parts) and a check of 3,000 rounds a table
+declared in place of their counted runs and queued; V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read and their
 counted runs queued.  What follows is undeclared: none of it has a declaration, a deal
 count or a run.  Each item that changes play needs its own timing (where it

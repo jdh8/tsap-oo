@@ -89,6 +89,10 @@ Decided 2026-12-05 (`doc/eval.md`, L).
 - Decided 2026-12-13: the limit binds the gate's DP too, with the same
   budget whatever the algorithm, and the gate may move by the budget
   (`doc/eval.md`, T).  Until T's verdicts what ships gates at 15.
+- Decided 2026-12-14: a change made only to keep this limit may ship without
+  an A/B win, on the maintainer's call each time, once a check declared before
+  its data bounds the harm (T and U: under 0.01 points a deal at the upper 95%
+  end, every move inside the limit).  It covers no other change to play.
 
 ### Workflow
 

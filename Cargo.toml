@@ -64,6 +64,10 @@ name = "gate"
 required-features = ["rand"]
 
 [[example]]
+name = "gate_budget"
+required-features = ["rand"]
+
+[[example]]
 name = "giveaway"
 required-features = ["rand"]
 
