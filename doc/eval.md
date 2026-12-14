@@ -4005,6 +4005,58 @@ the table stays as it is; on a loss the deals that moved the most are traced
 first.  V and W are read each on its own: neither waits on the other's
 verdict.
 
+Read 2026-12-14, the timings and the trials.  None of it is counted.  One
+pueue task, `web-budget-eight-two`, control `2393712`, ran after V's task from
+the same frozen tree and succeeded (18.7 minutes in all on the Apple M4).  The
+timings are wasm under node (`wasm32-wasip1`),
+`expect_time 300 1000 10 0 0 <budget> 2 8`, seed base 1000, 300 rounds, times
+in ms over every decision, against the limit of 455 ms:
+
+| Budget | Mean | p99 | Slowest |
+| ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 0.80 | 3.68 | 19.98 |
+| 3,000,000 | 39.35 | 146.15 | 206.77 |
+| 5,000,000 | 63.07 | 241.87 | 338.56 |
+| 8,000,000 | 98.21 | 395.19 | 500.17 |
+
+8,000,000 breaks the limit (500 ms at 20 cards and 493 ms at 17).  5,000,000
+is the largest that fits, at 339 ms, about 0.74 s on an iPhone 11 by the
+benchmark ratio (no phone timed).  I therefore take a budget of 5,000,000,
+which is the web's budget at every measured table.  The cost is in the mean:
+0.80 ms to 63.07 ms over every decision, on a page that is also the mobile
+client, where the hint blocks the main thread.  Hands of 10 cards or fewer,
+the gate's DP, are unchanged at about 0.6 ms.
+
+The trials are 400 deals each at seed base 1, `RESHUFFLE=8`, not counted,
+each inconclusive (seconds include each trial's build); as in V, they share
+their deals:
+
+| Budget | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 3,000,000 | 235 | −0.115 ± 0.147 | 52.28% → 51.69% | 118 |
+| 5,000,000 | 239 | −0.118 ± 0.145 | 53.31% → 52.84% | 182 |
+| 8,000,000 | 243 | −0.051 ± 0.143 | 51.78% → 51.81% | 274 |
+
+Declared 2026-12-14, before any deal of it is played: **the counted run.**
+
+- `web-budget-eight-two-run`: two players, candidate
+  `PLAYERS=2 THRESHOLD=8 EXPECT=new GATE_CARDS=10 SHALLOW=0 BUDGET=5000000`,
+  control `PLAYERS=2 THRESHOLD=8 BASELINE_EXPECT=new BASELINE_GATE=10
+  BASELINE_SHALLOW=0`, **40,000 deals**.  The trial's standard error of
+  0.145 at 400 deals takes 400 × (0.145 / 0.015)² ≈ 37,400 deals to reach
+  0.015.
+- `RESHUFFLE=8`, the seed base the clock at its start, the other seat
+  `HeuristicBot`, the plain score of the deal, queued through `ab/queue.sh`,
+  behind V's counted run (`desktop-budget-eight-two-run`).  The control is
+  `main` HEAD when queued, this declaration's commit, whose bots play as
+  `2393712`'s do at this table, so the arms differ only in the budget.
+- Time: the trial at 5,000,000 played 400 deals in 182 seconds, its build
+  included, about 0.46 s a deal, so about 5 hours on the M4, inside the cap
+  of 36.
+- Reading: as declared above.  A win ships nothing by itself; at a standard
+  error of 0.015 a gain under about 0.03 reads as insufficient data, which is
+  not "no gain".
+
 ## What is left
 
 As of 2026-12-14, applications A to Q are read and closed or shipped; R and
@@ -4014,8 +4066,8 @@ S a win, not shipped, the call the maintainer's); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts, the deal counts the maintainer's
 call); V and W, 8 胡 at two players on the desktop and
-on the web, are declared above, V's timings and trials read and its counted
-run declared, W's timings and trials queued.  What follows is undeclared: none of it has a declaration, a deal
+on the web, are declared above, their timings and trials read and their
+counted runs queued.  What follows is undeclared: none of it has a declaration, a deal
 count or a run.  Each item that changes play needs its own timing (where it
 costs time), declaration and A/B.  In the order they would be taken up:
 
