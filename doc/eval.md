@@ -3775,6 +3775,33 @@ first, then is the maintainer's call against the limit.  A CI that straddles
 0 is insufficient data, not "no loss", also the maintainer's call.  Nothing
 ships from the timing or the trial.
 
+Read 2026-12-14, the timings and the trial.  None of it is counted.  One pueue
+task, `web-gate-budget`, control `42901b5`, ran after T's task from the same
+frozen tree and succeeded (7.7 minutes in all on the Apple M4).  The timings
+are wasm under node (`wasm32-wasip1`), `expect_time 300 1000 <gate> 20 0
+5000000 4 10`, seed base 1000, 300 rounds, times in ms, against the limit of
+455 ms:
+
+| Hands | Gate 15: mean, p99, slowest | Gate 0: mean, p99, slowest |
+| --- | ---: | ---: |
+| all | 71.04, 271.78, 367.60 | 70.56, 271.08, 362.99 |
+| 14 cards | 29.99, 159.35, 264.30 | 29.78, 159.29, 260.18 |
+| 15 cards | 55.50, 302.95, 342.99 | 53.98, 253.76, 282.27 |
+
+Both gates made the same 2406 decisions at each card count, and no move passed
+455 ms in either arm.  At 15 cards p99 falls by 49 ms and the slowest move by
+61 ms with a gate of 0, while every other card count stays within 5 ms.  That
+is what cutting the few heaviest hands at the budget would look like, though
+the timing does not count the hands cut.
+
+The trial, 400 deals at seed base 1, `RESHUFFLE=8`, not counted: 0 deals part,
++0.000 ± 0.000, seat 1 wins 22.00% in both arms, 111 seconds with its build.
+
+As in T, a standard error of zero sizes no run, so **no counted run is
+declared or queued**: the deal count is to be settled with the maintainer, and
+the gate stays at 15.  Proposed to them: 10,000 deals, about 0.8 hours at the
+trial's 0.28 s a deal, read as T's would be.
+
 ### V: the desktop's budget at two players at 8 胡
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -3930,11 +3957,10 @@ As of 2026-12-14, applications A to Q are read and closed or shipped; R and
 S, 8 胡 at three players on the desktop and on the web, are declared above,
 their timings, trials and counted runs read (R a win, shipped on the desktop;
 S a win, not shipped, the call the maintainer's); T and U, the budget inside
-the gate on the desktop and on the web, are declared above, T's timings and
-trials read (no deal parts, its deal counts the maintainer's call) and U's
-queued; V and W, 8 胡 at two players on the desktop and
-on the web, are declared above and their timings and trials queued behind T's
-and U's.  What follows is undeclared: none of it has a declaration, a deal
+the gate on the desktop and on the web, are declared above, their
+timings and trials read (no deal parts, the deal counts the maintainer's
+call); V and W, 8 胡 at two players on the desktop and
+on the web, are declared above and their timings and trials queued.  What follows is undeclared: none of it has a declaration, a deal
 count or a run.  Each item that changes play needs its own timing (where it
 costs time), declaration and A/B.  In the order they would be taken up:
 
