@@ -29,8 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on main), 50,000 deals declared before the data, seed base 1797239842,
   `RESHUFFLE=8`): 22,100 of 50,000 deals part (44.2%), +0.060 ± 0.010 points
   a deal, 95% CI [+0.040, +0.081]; slowest move 459.92 to 465.51 ms and mean
-  10.19 to 71.74 ms on the Apple M4.  It is a win, not shipped: the call is
-  the maintainer's.
+  10.19 to 71.74 ms on the Apple M4.  It is a win, shipped 2026-12-15 (see
+  the entry under Changed).
 
 ### Changed
 
@@ -54,8 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reference client, a machine half as fast), p99 from 147.89 to 310.44 ms, and
   the mean over every decision from 11.36 to 82.46 ms.  The web and the
   desktop's lower tier (S, the next entry), the
-  desktop at two players at 8 胡, and every table under a 底 or 點花 are
-  unchanged.
+  desktop at two players at 8 胡 (V, below), and every table under a 底 or
+  點花 are unchanged.
 - Layer-budget search past the gate of 10 for the web at three players at 8 胡
   with no 底 or 點花 (`doc/eval.md`, S; shipped 2026-12-14, on the maintainer's
   call): `bot` in `web/src/lib.rs` now calls `ExpectBot::budget(5_000_000)`
@@ -72,6 +72,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   benchmark ratio, no phone timed), p99 from 3.53 to 245.50 ms, and the mean
   over every decision from 0.80 to 66.66 ms.  The web at two players at 8 胡
   and every table under a 底 or 點花 are unchanged.
+- Layer-budget search past the gate of 15 for the desktop at two players at
+  8 胡 with no 底 or 點花 (`doc/eval.md`, V; shipped 2026-12-15, on the
+  maintainer's call): `bot` in `web/src/lib.rs` now calls
+  `ExpectBot::budget(8_000_000)` (was 0, off) when `search` is on, which is
+  the desktop's upper calibration tier, where this bot is the one opponent as
+  well as the hint.  The desktop's upper tier now has this same budget at
+  every table size at 10 胡 and at 8 胡 with no 底 or 點花.  The gate stays at
+  15.  Past it the bot plays a graph two claims deep at 16 and 17 cards and
+  one deep at 18 to 20, as before, and whole layers deeper for as long as the
+  layers expanded weigh 8,000,000 or less together; a hand whose claims run
+  out inside the budget is solved exactly.  A/B (pueue
+  `desktop-budget-eight-two-run`, control `ae049d7`, same tree as `e688a32`,
+  `RESHUFFLE=8`, 50,000 deals declared before the data, seed base 1797239842):
+  22,100 deals part, seat 1 wins 51.20% against 50.91%, candidate minus
+  control +0.060 ± 0.010 points a deal, 95% CI [+0.040, +0.081], a win.  Timed
+  natively, release build, on an Apple M4 over 300 rounds (`expect_time 300
+  1000 15 17 0 8000000 2 8`), the slowest move rose from 459.92 to 465.51 ms,
+  under the 500 ms limit (about 0.93 s on the reference client, a machine half
+  as fast; the gate's own 15-card DP in both), p99 from 124.06 to 281.11 ms,
+  and the mean over every decision from 10.19 to 71.74 ms.  The web and the
+  desktop's lower tier (budget 0 at this table; W's run is in flight) and
+  every table under a 底 or 點花 are unchanged.
 
 ## [0.3.0] - 2026-12-13
 
