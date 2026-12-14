@@ -3881,6 +3881,60 @@ which is not "no gain".  On insufficient data or a loss the table stays as it
 is; on a loss the deals that moved the most are traced first.  The web and the
 desktop's lower tier are not touched by V.
 
+Read 2026-12-14, the timings and the trials.  None of it is counted.  One
+pueue task, `desktop-budget-eight-two`, control `2393712`, ran alone on the
+machine through the queue at `nice -n19` and succeeded (25.7 minutes in all on
+the Apple M4).  The timings are native, release build,
+`expect_time 300 1000 15 17 0 <budget> 2 8`, seed base 1000, 300 rounds, times
+in ms, against the limit of 500 ms:
+
+| Budget | Mean | p99 | Slowest | Slowest over 15 cards | Slowest at 15 or fewer |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 10.19 | 124.06 | 459.92 | 44.56 | 459.92 |
+| 5,000,000 | 46.31 | 189.08 | 461.22 | 245.59 | 461.22 |
+| 8,000,000 | 71.74 | 281.11 | 465.51 | 403.96 | 465.51 |
+| 12,000,000 | 100.12 | 429.76 | 625.67 | 625.67 | 455.91 |
+
+12,000,000 breaks the limit (626 ms at 20 cards, and 508 ms at 18).
+8,000,000 is the largest that fits: its slowest budgeted move is 404 ms, at 20
+cards.  I therefore take a budget of 8,000,000, which is the desktop's budget
+at every measured table.  The slowest move of all, about 460 ms whatever the
+budget, is the gate's exact DP at 15 cards, which the bot plays today; it is
+inside the limit, but nearer to it than any budgeted move at 8,000,000, and is
+T's subject, not V's.  The mean over every decision goes from 10.19 to
+71.74 ms.
+
+The trials are 400 deals each at seed base 1, `RESHUFFLE=8`, not counted,
+each inconclusive (seconds include each trial's build).  The point estimates
+are all below zero, but the trials share their deals, so that is one
+observation, about one standard error from zero, and not three:
+
+| Budget | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 5,000,000 | 174 | −0.128 ± 0.102 | 51.88% → 51.31% | 216 |
+| 8,000,000 | 187 | −0.144 ± 0.109 | 51.00% → 50.47% | 306 |
+| 12,000,000 | 189 | −0.034 ± 0.120 | 50.69% → 50.72% | 411 |
+
+Declared 2026-12-14, before any deal of it is played: **the counted run.**
+
+- `desktop-budget-eight-two-run`: two players, candidate
+  `PLAYERS=2 THRESHOLD=8 EXPECT=new GATE_CARDS=15 SHALLOW=17 BUDGET=8000000`,
+  control `PLAYERS=2 THRESHOLD=8 BASELINE_EXPECT=new BASELINE_GATE=15
+  BASELINE_SHALLOW=17`, **50,000 deals**.  The trial's standard error of
+  0.109 at 400 deals takes 400 × (0.109 / 0.010)² ≈ 47,500 deals to reach
+  0.010.
+- `RESHUFFLE=8`, the seed base the clock at its start, the other seat
+  `HeuristicBot`, the plain score of the deal, queued through `ab/queue.sh`,
+  first in the queue with W's counted run behind it.  The control is `main`
+  HEAD when queued, whose bots play as `2393712`'s do at this table, so the
+  arms differ only in the budget.
+- Time: the trial at 8,000,000 played 400 deals in 306 seconds, its build
+  included, about 0.77 s a deal, so about 11 hours on the M4, inside the cap
+  of 36.
+- Reading: as declared above.  A win ships nothing by itself; at a standard
+  error of 0.010 a gain under about 0.02 reads as insufficient data, which is
+  not "no gain".
+
 ### W: the web's budget at two players at 8 胡
 
 Declared 2026-12-13, before any deal of it is played or timed, together with
@@ -3960,7 +4014,8 @@ S a win, not shipped, the call the maintainer's); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts, the deal counts the maintainer's
 call); V and W, 8 胡 at two players on the desktop and
-on the web, are declared above and their timings and trials queued.  What follows is undeclared: none of it has a declaration, a deal
+on the web, are declared above, V's timings and trials read and its counted
+run declared, W's timings and trials queued.  What follows is undeclared: none of it has a declaration, a deal
 count or a run.  Each item that changes play needs its own timing (where it
 costs time), declaration and A/B.  In the order they would be taken up:
 
