@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1797181147, `RESHUFFLE=8`): 57,500 of 100,000 deals part (57.5%), +0.168 ±
   0.014 points a deal, 95% CI [+0.140, +0.196]; slowest move 22.93 to
   360.69 ms and mean 0.80 to 66.66 ms as wasm on the Apple M4.  It is a win,
-  not shipped: the call is the maintainer's.
+  shipped 2026-12-14 (see the entry under Changed).
 
 ### Changed
 
@@ -45,9 +45,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from 397.81 to 433.99 ms, under the 500 ms limit (about 0.87 s on the
   reference client, a machine half as fast), p99 from 147.89 to 310.44 ms, and
   the mean over every decision from 11.36 to 82.46 ms.  The web and the
-  desktop's lower tier (budget 0 at this table; S's run is in flight), the
+  desktop's lower tier (S, the next entry), the
   desktop at two players at 8 胡, and every table under a 底 or 點花 are
   unchanged.
+- Layer-budget search past the gate of 10 for the web at three players at 8 胡
+  with no 底 or 點花 (`doc/eval.md`, S; shipped 2026-12-14, on the maintainer's
+  call): `bot` in `web/src/lib.rs` now calls `ExpectBot::budget(5_000_000)`
+  (was 0, off; the same budget as the web's at every table of 10 胡 with no 底
+  or 點花 and at four players at 8 胡) when `search` is off: the web's hint,
+  and the desktop's lower calibration tier run natively.  The gate stays at 10
+  and the floor at one claim deep.  A/B (pueue `web-budget-eight-three-run`,
+  control `99909af`, `RESHUFFLE=8`, 100,000 deals declared before the data,
+  seed base 1797181147): 57,500 deals part, seat 1 wins 34.58% against 33.99%,
+  candidate minus control +0.168 ± 0.014 points a deal, 95% CI [+0.140,
+  +0.196], a win.  Timed as wasm under node on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 10 0 0 5000000 3 8`), the slowest move rose from 22.93
+  to 360.69 ms, under the 455 ms limit (about 0.79 s on an iPhone 11 by the
+  benchmark ratio, no phone timed), p99 from 3.53 to 245.50 ms, and the mean
+  over every decision from 0.80 to 66.66 ms.  The web at two players at 8 胡
+  and every table under a 底 or 點花 are unchanged.
 
 ## [0.3.0] - 2026-12-13
 

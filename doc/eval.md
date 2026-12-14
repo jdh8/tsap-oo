@@ -1416,6 +1416,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | P | The web's budget at four players at 8 胡 (see below) | Yes: a win, +0.167 ± 0.015 at a budget of 5,000,000 (slowest move 320 ms); shipped on the web 2026-12-11 | The maintainer's ask of 2026-12-11, after N |
 | Q | The desktop's budget at four players at 8 胡 (see below) | Yes: a win, +0.092 ± 0.011 at a budget of 8,000,000 (slowest move 441 ms); shipped on the desktop 2026-12-13 | The maintainer's ask of 2026-12-11, after P shipped |
 | R | The desktop's budget at three players at 8 胡 (see below) | Yes: a win, +0.060 ± 0.011 at a budget of 8,000,000 (slowest move 434 ms); shipped on the desktop 2026-12-14 | The maintainer's ask of 2026-12-13, after Q shipped |
+| S | The web's budget at three players at 8 胡 (see below) | Yes: a win, +0.168 ± 0.014 at a budget of 5,000,000 (slowest move 361 ms); shipped on the web 2026-12-14 | The maintainer's ask of 2026-12-13, with R |
 
 ### F: the web two claims deep to 17 cards
 
@@ -3572,6 +3573,14 @@ the page.  On their call, `bot` in `web/src/lib.rs` gets `.budget(5_000_000)`
 at three players at 8 胡 with no 底 or 點花 when `search` is off; the
 desktop's lower tier follows.  This closes S's runs.
 
+Shipped on the web 2026-12-14, on the maintainer's call, after S's win: `bot`
+in `web/src/lib.rs` now calls `ExpectBot::budget(5_000_000)` (was 0, off) at
+three players at 8 胡 with no 底 or 點花 when `search` is off, which is the
+web's hint and, run natively, the desktop's lower calibration tier.  The gate
+stays at 10 and the floor at one claim deep; the numbers are those above.  S
+is closed.  The desktop's upper tier, the web at two players at 8 胡 (W), and
+every table under a 底 or 點花 are unchanged.
+
 ### T: the budget inside the gate, on the desktop
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4062,7 +4071,7 @@ Declared 2026-12-14, before any deal of it is played: **the counted run.**
 As of 2026-12-14, applications A to Q are read and closed or shipped; R and
 S, 8 胡 at three players on the desktop and on the web, are declared above,
 their timings, trials and counted runs read (R a win, shipped on the desktop;
-S a win, not shipped, the call the maintainer's); T and U, the budget inside
+S a win, shipped on the web); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts, the deal counts the maintainer's
 call); V and W, 8 胡 at two players on the desktop and
@@ -4075,9 +4084,9 @@ costs time), declaration and A/B.  In the order they would be taken up:
    budget, `deep` and `deeper` on only at 10 胡 with no 底 and no 點花.
    Elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`, both with
    no third claim and a budget of 0, but for both at four players at
-   8 胡 (P and Q) and the desktop at three (R).  Unmeasured, each table and each client
+   8 胡 (P and Q) and at three (S and R).  Unmeasured, each table and each client
    its own run: 8 胡 at four players (web: P, above, shipped; desktop: Q, above, shipped),
-   at three (desktop: R, above, shipped; web: S, above, a win, not shipped) and at two; a 底 of 1 at 10 胡 and at 8 胡 at each table size;
+   at three (desktop: R, above, shipped; web: S, above, shipped) and at two; a 底 of 1 at 10 胡 and at 8 胡 at each table size;
    any other 底.  At these web tables the floor itself is also
    unmeasured: H's two deep to 17, and at four players the gate of 15 with
    two deep to 20.  Likeliest to win: every extension of the budget so far
