@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deals part (43.1%), +0.060 ± 0.011 points a deal, 95% CI [+0.038, +0.082];
   slowest move 397.81 to 433.99 ms and mean 11.36 to 82.46 ms on the Apple M4.
   It is a win, shipped 2026-12-14 (see the entry under Changed).
+- Measured on the web's bot at three players at 8 胡 (no 底, no 點花) with a
+  budget of 5,000,000 (`doc/eval.md`, S; pueue `web-budget-eight-three-run`,
+  control `99909af`, 100,000 deals declared before the data, seed base
+  1797181147, `RESHUFFLE=8`): 57,500 of 100,000 deals part (57.5%), +0.168 ±
+  0.014 points a deal, 95% CI [+0.140, +0.196]; slowest move 22.93 to
+  360.69 ms and mean 0.80 to 66.66 ms as wasm on the Apple M4.  It is a win,
+  not shipped: the call is the maintainer's.
 
 ### Changed
 
