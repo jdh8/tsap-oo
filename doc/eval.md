@@ -4306,6 +4306,15 @@ thread of the page, which is also the mobile client.  On their call, `bot` in
 or 點花 when `search` is off; the desktop's lower tier follows.  This closes
 W's runs.
 
+Shipped on the web 2026-12-15, on the maintainer's call, after W's win: `bot`
+in `web/src/lib.rs` calls `ExpectBot::budget(5_000_000)` (was 0, off) at two
+players at 8 胡 with no 底 or 點花 when `search` is off (the web's hint and,
+run natively, the desktop's lower calibration tier).  The gate stays 10 and
+the floor stays one claim deep; the A/B and timing numbers are those above.
+The web now has this same budget at every table size at 10 胡 and at 8 胡 with
+no 底 or 點花.  W is closed; the desktop's upper tier and every table under a
+底 or 點花 are unchanged.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -4318,8 +4327,8 @@ in place of their counted runs read (all six tables pass, and so does the
 desktop at two players at 8 胡, checked behind them; not shipped, the
 maintainer's call); V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
-their counted runs read (V a win, shipped on the desktop; W a win, not
-shipped, the maintainer's call).  What follows is undeclared: none of it has a declaration, a deal
+their counted runs read (V a win, shipped on the desktop; W a win,
+shipped on the web).  What follows is undeclared: none of it has a declaration, a deal
 count or a run.  Each item that changes play needs its own timing (where it
 costs time), declaration and A/B.  In the order they would be taken up:
 
@@ -4327,9 +4336,9 @@ costs time), declaration and A/B.  In the order they would be taken up:
    budget, `deep` and `deeper` on only at 10 胡 with no 底 and no 點花.
    Elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`, both with
    no third claim and a budget of 0, but for both at four players at
-   8 胡 (P and Q) and at three (S and R) and the desktop at two (V).  Unmeasured, each table and each client
+   8 胡 (P and Q) and at three (S and R) and at two (W and V).  Unmeasured, each table and each client
    its own run: 8 胡 at four players (web: P, above, shipped; desktop: Q, above, shipped),
-   at three (desktop: R, above, shipped; web: S, above, shipped) and at two (desktop: V, above, shipped; web: W, above, a win, not shipped); a 底 of 1 at 10 胡 and at 8 胡 at each table size;
+   at three (desktop: R, above, shipped; web: S, above, shipped) and at two (desktop: V, above, shipped; web: W, above, shipped); a 底 of 1 at 10 胡 and at 8 胡 at each table size;
    any other 底.  At these web tables the floor itself is also
    unmeasured: H's two deep to 17, and at four players the gate of 15 with
    two deep to 20.  Likeliest to win: every extension of the budget so far

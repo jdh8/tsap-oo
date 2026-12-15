@@ -37,8 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the data, seed base 1797274268, `RESHUFFLE=8`): 23,084 of 40,000
   deals part (57.7%), +0.101 ± 0.014 points a deal, 95% CI [+0.073, +0.129];
   slowest move 19.98 to 338.56 ms and mean 0.80 to 63.07 ms in wasm under
-  node on the Apple M4.  It is a win, and not shipped: whether it ships is
-  the maintainer's call.
+  node on the Apple M4.  It is a win, shipped 2026-12-15 (see the entry
+  under Changed).
 - Checked a gate of 0 against the shipped gate of 15 (`doc/eval.md`, T and U;
   `examples/gate_budget.rs`, pueue `gate-budget-check`, frozen copy `afa4a1d`,
   same tree as `02a0a0f` on main, seed base 1797290750, 3,000 rounds a table,
@@ -120,9 +120,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   under the 500 ms limit (about 0.93 s on the reference client, a machine half
   as fast; the gate's own 15-card DP in both), p99 from 124.06 to 281.11 ms,
   and the mean over every decision from 10.19 to 71.74 ms.  The web and the
-  desktop's lower tier (budget 0 at this table; W, above, is measured
-  and not shipped) and
+  desktop's lower tier (budget 0 at this table; W, the next entry) and
   every table under a 底 or 點花 are unchanged.
+- Layer-budget search past the gate of 10 for the web at two players at 8 胡
+  with no 底 or 點花 (`doc/eval.md`, W; shipped 2026-12-15, on the
+  maintainer's call): `bot` in `web/src/lib.rs` calls
+  `ExpectBot::budget(5_000_000)` (was 0, off) when `search` is off (also the
+  desktop's lower calibration tier); gate stays 10, floor one claim deep.  The
+  web now has this budget at every table size at 10 胡 and at 8 胡 with no 底
+  or 點花.  A/B (`web-budget-eight-two-run`, control `ae049d7`, same tree as
+  `e688a32`, `RESHUFFLE=8`, 40,000 deals declared before the data, seed base
+  1797274268): 23,084 deals part, seat 1 wins 51.10% against 50.60%,
+  +0.101 ± 0.014 points a deal, 95% CI [+0.073, +0.129], a win.  Wasm timing
+  under node on an Apple M4 over 300 rounds
+  (`expect_time 300 1000 10 0 0 5000000 2 8`): slowest 19.98 to 338.56 ms
+  (limit 455 ms; about 0.74 s on an iPhone 11 by the benchmark ratio, no phone
+  timed), p99 3.68 to 241.87 ms, mean 0.80 to 63.07 ms.  The desktop's upper
+  tier and every table under a 底 or 點花 are unchanged.
 
 ## [0.3.0] - 2026-12-13
 
