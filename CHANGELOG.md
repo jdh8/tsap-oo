@@ -58,6 +58,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   move inside the gate 408.23 ms at gate 15 and 314.12 ms at gate 0 (none past 500 ms; past 15
   cards, slowest 463.51 ms in 13,093 moves).  Gate 0 has now passed at every
   desktop table with a budget; shipped 2026-12-15 (see the entry under Changed).
+- Timed the desktop's moves past 15 cards again (`doc/eval.md`, T; pueue
+  `past-gate-retime`, frozen copy `6206ae9`, unsigned twin of `2ec16ed` on
+  main, same tree; seed base 1797290750, 3,000 rounds a table): four players
+  at 10 胡 had three real overruns and one undecided, three at 10 胡 had one
+  real overrun, and three at 8 胡 had none (slowest 489.12 ms).  In an
+  undeclared replay, all four-player medians were under 500 ms and the
+  three-player hand's medians were 489.00 to 506.56 ms.  The budget stays at
+  8,000,000 until the maintainer decides; no bot's play changes.
 
 ### Changed
 

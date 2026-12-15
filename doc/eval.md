@@ -3882,6 +3882,44 @@ the median.
   about 1.8 hours, from a frozen copy of this declaration's commit
   (`~/ab/tsap-oo-past-gate-retime`).
 
+Read 2026-12-15, the desktop's moves past 15 cards, timed again (pueue
+`past-gate-retime`, `examples/gate_budget.rs`, frozen copy `6206ae9`, the
+unsigned twin, same tree, of `2ec16ed` on main; seed base 1797290750; 3,000
+rounds a table; 1.8 hours on the Apple M4 through the queue at `nice -n19`):
+by the declared rule (a real overrun when the median of three repeats is past
+500 ms; undecided when the first time is past but the median is not), two
+tables had real overruns, so the budget of 8,000,000 stays until the
+maintainer decides.  Four players at 10 胡 had three real overruns and one
+undecided; three players at 10 胡 had one real overrun; three players at 8 胡
+had none (slowest 489.12 ms), and the budget stays there.
+
+| Table | Seed | Cards | First ms | Median ms | Reading | Replay medians, ms |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| four at 10 胡 | 1797291393 | 18 | 521.79 | 503.54 | overrun | 446.85, 452.16, 465.91 |
+| four at 10 胡 | 1797291407 | 18 | 552.62 | 507.07 | overrun | 455.40, 462.62, 472.42 |
+| four at 10 胡 | 1797291915 | 20 | 619.85 | 1563.28 | overrun | 362.79, 373.38, 381.54 |
+| four at 10 胡 | 1797293520 | 18 | 502.40 | 493.90 | undecided | 477.87, 485.45, 489.17 |
+| three at 10 胡 | 1797291418 | 20 | 521.90 | 516.70 | overrun | 489.00, 501.86, 506.56 |
+
+The median of 1563.28 ms cannot be the bot's own cost: T's check played the
+same hand and its slowest move at that table was 537.24 ms.  The machine was
+slowed for longer than one move, and a median of three back-to-back repeats
+does not remove that.  Therefore an undeclared replay was run after the data,
+a diagnostic that does not change the verdict: the same frozen binary
+replayed only those five rounds, three passes on the same day, queue empty,
+at `nice -n19`.  The last column is the median from each pass.  In a replay
+the bot starts cold at that round rather than carrying over the earlier
+rounds.
+
+In the replay, every median at four players was under 500 ms, though one
+first time (seed 1797293520) reached 500.39 ms.  The three-player hand stayed
+at the limit: first times were 500.42, 511.07 and 519.97 ms, and two of three
+medians passed 500 ms.  There the budget itself, not a stall, took the move
+to the limit; the excess is about 1% on the replay's medians.
+
+Nothing ships, and no bot's play changes.  A smaller budget would be its own
+declaration, with its own timing and check.
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4379,8 +4417,9 @@ the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts) and a check of 3,000 rounds a table
 in place of their counted runs read (all six tables pass, and so does the
 desktop at two players at 8 胡, checked behind them; shipped
-2026-12-15 at all seven), with the desktop's slow moves past 15 cards declared
-to be timed again; V and W, 8 胡 at two players on the desktop and
+2026-12-15 at all seven), with the desktop's slow moves past 15 cards timed
+again and read (real overruns at four and three players at 10 胡 by the
+declared rule; the budget of 8,000,000 waits on the maintainer); V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
 their counted runs read (V a win, shipped on the desktop; W a win,
 shipped on the web).  What follows is undeclared: none of it has a declaration, a deal
