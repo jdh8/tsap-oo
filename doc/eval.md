@@ -3966,6 +3966,30 @@ The gate of 0 may ship on the maintainer's call with no A/B, the desktop's
 lower tier with it; nothing ships from this by itself, no bot's play changes,
 and the gate stays at 15 until then.
 
+Shipped 2026-12-15, on the maintainer's call, after the checks of T and U
+passed: `bot` in `web/src/lib.rs` gates at 0 (was 15) at the desktop's six
+tables with a budget of 8,000,000 (four, three and two players, at 10 胡 and
+at 8 胡, no 底, no 點花, `search` on) and at the web's four players at 10 胡
+(no 底, no 點花, budget 5,000,000, `search` off; the desktop's lower tier with
+it).  A gate of 0 puts every hand under the budget: a hand whose whole graph
+fits is still solved exactly, and one whose graph does not fit is cut where
+the budget runs out and its leaves read from the `Eval` tables.  Unchanged:
+the web's other tables gate at 10, where the DP takes under 10 ms; the
+desktop's tables under a 底 or 點花 gate at 15, since they have no budget and
+a gate of 0 there would cut every hand at its floor.
+
+No A/B was run: the change shipped under the exception of 2026-12-14 in
+`CLAUDE.md`, "Time limit", for a change made only to keep the limit, its harm
+bounded by checks declared before their data (`examples/gate_budget.rs`, pueue
+`gate-budget-check`, seed base 1797290750, and `gate-budget-check-eight-two`,
+seed base 1797303595, 3,000 rounds a table).  In those checks 50 of 87,162
+hands of 15 cards or fewer are cut over the seven tables and 4 change the
+move, each losing 0.0000 points, with the upper 95% end of points lost 0.00000
+a deal at every table.  Slowest move inside the old gate: desktop 617.21 to
+382.31 ms across the tables (limit 500 ms); web 717.51 to 347.01 ms (limit
+455 ms).  Hands past the limit inside the old gate drop from 4 (two desktop,
+two web) to 0.  T and U are closed.
+
 ### V: the desktop's budget at two players at 8 胡
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4324,8 +4348,8 @@ S a win, shipped on the web); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts) and a check of 3,000 rounds a table
 in place of their counted runs read (all six tables pass, and so does the
-desktop at two players at 8 胡, checked behind them; not shipped, the
-maintainer's call); V and W, 8 胡 at two players on the desktop and
+desktop at two players at 8 胡, checked behind them; shipped
+2026-12-15 at all seven); V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
 their counted runs read (V a win, shipped on the desktop; W a win,
 shipped on the web).  What follows is undeclared: none of it has a declaration, a deal
@@ -4366,7 +4390,7 @@ costs time), declaration and A/B.  In the order they would be taken up:
 
 Decided and not to be reopened: no client's gate by card count goes past 15
 (`expectation.md`, D5, 2026-12-02; since 2026-12-13 the gate may move by the
-budget, T); the opponents batches are closed with no
+budget, and since 2026-12-15 it does: T and U); the opponents batches are closed with no
 sampler (`opponents.md`); 點花 is out of scope.
 
 ## Known approximations

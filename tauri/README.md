@@ -6,17 +6,17 @@ window shows the browser client's own page ([`web/`](../web): `index.html`,
 maintain.  Only the engine differs: `app.js` finds `window.__TAURI__` and
 calls the commands in `src/main.rs` instead of loading the wasm.
 
-What native buys is opponents that search.  The three bots are
-`ExpectBot`s that play by the single-player DP of
-[`doc/expectation.md`](../doc/expectation.md) with 15 concealed cards or
-fewer, and before by a graph three claims deep at 16 to 18 cards and two
-deep to 20, and whole layers deeper within a budget, at four players at 10
-胡 with no 底 or 點花, and two deep to 17 cards and one beyond elsewhere,
-its leaves valued by the pattern tables of
-[`doc/eval.md`](../doc/eval.md).  At that table a decision takes some 83 ms
-of native code on average, 0.44 s at worst (9 ms and 0.22 s elsewhere), on an
-engine thread, so the window never stalls on it.  The gate is not a setting:
-no other gate has a verdict.
+What native buys is opponents that search.  The three bots are `ExpectBot`s
+that solve a hand exactly by the single-player DP of
+[`doc/expectation.md`](../doc/expectation.md) if it fits the budget (with a 底
+or 點花, a gate of 15 cards still holds), and otherwise search a graph three
+claims deep at 16 to 18 and two deep to 20 at four players at 10 胡 with no 底
+or 點花, two deep to 17 and one beyond elsewhere, and whole layers deeper
+where budgeted, its leaves valued by the pattern tables of
+[`doc/eval.md`](../doc/eval.md).  Where budgeted, a decision
+averages about 70 to 90 ms of native code (slowest in the check about 0.55 s
+on an Apple M4), on an engine thread, so the window never stalls.  The gate
+is not a setting.
 
 How deep those opponents and the hint search depends on the machine, with no
 user setting.  At launch, while the window opens, the engine thread runs one

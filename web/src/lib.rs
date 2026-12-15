@@ -17,26 +17,28 @@ use wasm_bindgen::prelude::*;
 
 const HUMAN: Seat = Seat::ALL[0];
 
-/// The hint's bot, and with `search` the opponents' too.  It plays by the DP
-/// with 15 concealed cards or fewer: as wasm only at four players at 10 胡
-/// with no 底 or 點花, the table D4 of `doc/expectation.md` won at, 0.53 s
-/// at the slowest; at every other web table 10; and at every table as the
-/// desktop's native code, which must not gate below the web, 9 ms a decision
-/// on average and 0.22 s at the slowest.  Past the gate it plays by a
-/// graph one claim deep, two to 17 cards on the desktop (`doc/eval.md`,
-/// batch 4) and on the web at 10 胡 with no 底 or 點花 (`doc/eval.md`, F
-/// and H), its leaves read from the tables of that table.  Both go two
-/// deep to all 20 cards at four players at 10 胡 with no 底 or 點花
-/// (`doc/eval.md`, G), and there the desktop goes three deep at 16 to 18
-/// cards (`doc/eval.md`, J and K) and both whole layers deeper within a
-/// budget (`doc/eval.md`, L), as the web does at two and three players too
-/// (`doc/eval.md`, M) and the desktop at two and three (`doc/eval.md`, N).
-/// Both have the budget at every table size at 8 胡 with no 底 or 點花 too
+/// The hint's bot, and with `search` the opponents' too.  Where it has a
+/// budget on the desktop, and as wasm at four players at 10 胡 with no 底 or
+/// 點花, the budget is the gate: a gate of 0, every hand solved whole if its
+/// graph fits and cut there if not (`doc/eval.md`, T and U).  Elsewhere it
+/// solves a hand whole by card count, whatever it costs: 15 concealed cards
+/// or fewer as the desktop's native code, 10 as wasm.  Past the gate it
+/// plays by a graph one claim deep, two to 17 cards on the desktop
+/// (`doc/eval.md`, batch 4) and on the web at 10 胡 with no 底 or 點花
+/// (`doc/eval.md`, F and H), its leaves read from the tables of that
+/// table.  Both go two deep to all 20 cards at four players at 10 胡 with no
+/// 底 or 點花 (`doc/eval.md`, G), and there the desktop goes three deep at 16
+/// to 18 cards (`doc/eval.md`, J and K) and both whole layers deeper within
+/// a budget (`doc/eval.md`, L), as the web does at two and three players
+/// too (`doc/eval.md`, M) and the desktop at two and three (`doc/eval.md`,
+/// N).  Both have the budget at every table size at 8 胡 with no 底 or 點花 too
 /// (`doc/eval.md`, P, S and W for the web, Q, R and V for the desktop).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
+    let eight = rules.threshold == 8 && rules.base.is_none() && !rules.flower;
     let (gate, deep) = match (search, measured, rules.players) {
-        (_, true, 4) => (15, 20),
+        (_, true, 4) => (0, 20),
+        (true, ..) if measured || eight => (0, 17),
         (true, ..) => (15, 17),
         (false, true, _) => (10, 17),
         (false, false, _) => (10, 0),
@@ -55,7 +57,6 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     // 466 at two; as wasm on the web 377 ms at four players, 365 at three
     // and 320 at two, and at 8 胡 with no 底 or 點花 320 at four players, 361
     // at three and 339 at two (`doc/eval.md`, L, M, N, P, Q, R, S, V and W).
-    let eight = rules.threshold == 8 && rules.base.is_none() && !rules.flower;
     let budget = match (search, measured, rules.players) {
         (true, true, _) => 8_000_000,
         (false, true, _) => 5_000_000,
@@ -63,6 +64,10 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         (false, false, _) if eight => 5_000_000,
         _ => 0,
     };
+    debug_assert!(
+        gate > 0 || budget > 0,
+        "a gate of 0 with no budget cuts every hand at its floor"
+    );
     let bot = ExpectBot::new(rules)
         .gated(gate)
         .deeper(deeper)
@@ -774,6 +779,21 @@ mod tests {
 
     /// A table of three shows three seats and is dealt to three; a table
     /// the engine cannot deal is the nearest it can.
+    /// `bot` asserts that a gate of 0 comes with a budget
+    #[test]
+    fn every_table_has_a_gate_or_a_budget() {
+        for i in 0..24 {
+            let mut rules = Rules::new();
+            rules.threshold = [8, 10][i % 2];
+            rules.base = [None, Some(1)][i / 2 % 2];
+            rules.flower = i / 4 % 2 == 1;
+            rules.players = 2 + i / 8;
+            for search in [false, true] {
+                bot(&rules, search);
+            }
+        }
+    }
+
     #[test]
     fn settings_pick_the_table() {
         assert_eq!(Settings::parse("{}").players, 4);

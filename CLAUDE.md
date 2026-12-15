@@ -83,12 +83,14 @@ Decided 2026-12-05 (`doc/eval.md`, L).
   as wasm under node here.  Desktop: half this M4, so 500 ms natively here.
 - Time a candidate against the limit before its A/B.  One that takes the
   slowest move past it does not ship, whatever it wins.
-- The gate stays at 15 cards on every client (`doc/expectation.md`, D5).
-  Past it depth is bought inside the limit: `ExpectBot::budget`, each
-  table's budget timed on its own.
+- No gate by card count goes past 15 (`doc/expectation.md`, D5).  Past it
+  depth is bought inside the limit: `ExpectBot::budget`, each table's budget
+  timed on its own.
 - Decided 2026-12-13: the limit binds the gate's DP too, with the same
-  budget whatever the algorithm, and the gate may move by the budget
-  (`doc/eval.md`, T).  Until T's verdicts what ships gates at 15.
+  budget whatever the algorithm, and the gate may move by the budget.
+  Shipped 2026-12-15 (`doc/eval.md`, T and U): a gate of 0 at the desktop's
+  tables with a budget and at the web's four players at 10 胡.  A gate of 0
+  needs a budget, or it cuts every hand at its floor.
 - Decided 2026-12-14: a change made only to keep this limit may ship without
   an A/B win, on the maintainer's call each time, once a check declared before
   its data bounds the harm (T and U: under 0.01 points a deal at the upper 95%

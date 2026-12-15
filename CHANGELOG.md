@@ -49,8 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   table (four players at 10 胡, `(15, 20)`, budget 5,000,000, wasm under node,
   limit 455 ms) passes (23 hands cut at 15 cards, 1 move change losing 0.0000
   points, upper 95% end 0.00000; slowest 717.51 → 347.01 ms, past 455 ms
-  2 → 0).  No bot's play changes and the gate stays at 15; each table may ship
-  on the maintainer's call with no A/B, the desktop's lower tier with the web.
+  2 → 0).  Shipped 2026-12-15 (see the entry under Changed).
 - Record in `doc/eval.md` the passing gate-0 check (`examples/gate_budget.rs`)
   at desktop two-player 8 胡 (no 底, no 點花, `(15, 17)`, budget 8,000,000;
   3,000 rounds, seed base 1797303595, frozen copy `40d7d7f`, unsigned twin of
@@ -58,7 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no move changed, 0.00000 points lost a deal (upper 95% end 0.00000), slowest
   move inside the gate 408.23 ms at gate 15 and 314.12 ms at gate 0 (none past 500 ms; past 15
   cards, slowest 463.51 ms in 13,093 moves).  Gate 0 has now passed at every
-  desktop table with a budget; gate stays at 15, and no bot's play changes.
+  desktop table with a budget; shipped 2026-12-15 (see the entry under Changed).
 
 ### Changed
 
@@ -137,6 +136,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (limit 455 ms; about 0.74 s on an iPhone 11 by the benchmark ratio, no phone
   timed), p99 3.68 to 241.87 ms, mean 0.80 to 63.07 ms.  The desktop's upper
   tier and every table under a 底 or 點花 are unchanged.
+- Gate of 0 (was 15) on budgeted tables (`doc/eval.md`, T and U; shipped
+  2026-12-15, on the maintainer's call): `bot` in `web/src/lib.rs` gates at 0
+  at the desktop's six 8,000,000-budget tables (four, three and two players,
+  10 胡 and 8 胡, no 底, no 點花, `search` on) and the web's four players at
+  10 胡 (no 底, no 點花, budget 5,000,000, `search` off; desktop lower tier
+  with it).  Hands whose graph fits are solved exactly; larger ones are cut at
+  the budget using `Eval`.  No A/B: shipped under the 2026-12-14 exception in
+  `CLAUDE.md`, "Time limit", via `examples/gate_budget.rs`
+  (`gate-budget-check`, seed base 1797290750; `gate-budget-check-eight-two`,
+  seed base 1797303595; 3,000 rounds a table): 50 of 87,162 hands of 15 cards
+  or fewer cut, 4 moves changed, 0.0000 points lost each, upper 95% end
+  0.00000 a deal at every table.  Slowest move inside the old gate: desktop
+  617.21 to 382.31 ms (limit 500), web 717.51 to 347.01 ms (limit 455);
+  overruns 4 (two desktop, two web) to 0.  Unchanged: web's other tables (gate
+  10, DP under 10 ms) and desktop tables under a 底 or 點花 (gate 15, no
+  budget).
 
 ## [0.3.0] - 2026-12-13
 
