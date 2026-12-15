@@ -51,6 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   points, upper 95% end 0.00000; slowest 717.51 → 347.01 ms, past 455 ms
   2 → 0).  No bot's play changes and the gate stays at 15; each table may ship
   on the maintainer's call with no A/B, the desktop's lower tier with the web.
+- Record in `doc/eval.md` the passing gate-0 check (`examples/gate_budget.rs`)
+  at desktop two-player 8 胡 (no 底, no 點花, `(15, 17)`, budget 8,000,000;
+  3,000 rounds, seed base 1797303595, frozen copy `40d7d7f`, unsigned twin of
+  `ef61e3a` on main): 9 of 13,385 hands of 15 cards or fewer cut (all at 15),
+  no move changed, 0.00000 points lost a deal (upper 95% end 0.00000), slowest
+  move inside the gate 408.23 ms at gate 15 and 314.12 ms at gate 0 (none past 500 ms; past 15
+  cards, slowest 463.51 ms in 13,093 moves).  Gate 0 has now passed at every
+  desktop table with a budget; gate stays at 15, and no bot's play changes.
 
 ### Changed
 

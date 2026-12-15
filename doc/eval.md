@@ -3832,6 +3832,26 @@ ships from this by itself, no bot's play changes, and the gate stays at 15
 until then.  The desktop at two players at 8 胡 has its own check,
 `gate-budget-check-eight-two`.
 
+Read 2026-12-15, the check at two players at 8 胡 (pueue
+`gate-budget-check-eight-two`, `examples/gate_budget.rs` on frozen copy
+`40d7d7f`, the unsigned twin of `ef61e3a` on main with the same tree;
+desktop, no 底, no 點花, `(15, 17)`, budget 8,000,000; seed base 1797303595;
+3,000 rounds; 36 minutes on the Apple M4 through the queue at `nice -n19`,
+alone in the queue): **the table passes**.  Across 13,385 hands of 15
+cards or fewer, 9 are cut (all at 15 cards) and none changes the move:
+points lost are 0.00000 a deal, upper 95% end 0.00000 (limit 0.01).  Inside
+the gate, the slowest move is 408.23 ms at gate 15 and 314.12 ms at gate 0
+(mean 15.82 and 15.79 ms), with no move past 500 ms in either arm.  Past 15
+cards, where the two are one bot: 13,093 moves, slowest 463.51 ms, none
+past the limit.
+
+The gate-15 bot did not overrun here, so this run shows the cut lowering the
+slowest move, not a limit broken and repaired.  With this, the gate of 0 has
+passed at every desktop table that has a budget (the five other desktop
+tables and the web's one had already passed).  It may ship on the
+maintainer's call with no A/B; nothing ships from this by itself, the gate
+stays at 15 until then, and no bot's play changes.
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4294,9 +4314,9 @@ their timings, trials and counted runs read (R a win, shipped on the desktop;
 S a win, shipped on the web); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts) and a check of 3,000 rounds a table
-in place of their counted runs read (all six tables pass; not shipped, the
-maintainer's call), with the check of the desktop at two players at 8 胡
-declared behind it; V and W, 8 胡 at two players on the desktop and
+in place of their counted runs read (all six tables pass, and so does the
+desktop at two players at 8 胡, checked behind them; not shipped, the
+maintainer's call); V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
 their counted runs read (V a win, shipped on the desktop; W a win, not
 shipped, the maintainer's call).  What follows is undeclared: none of it has a declaration, a deal
