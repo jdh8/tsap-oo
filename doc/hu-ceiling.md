@@ -1,7 +1,7 @@
 # The 胡 ceiling: design
 
-Written 2026-11-18, base `6d5a2a8`; batches 0 to 3 are complete and two items
-of batch 4 are done, with the progress in the table below.  This document
+Written 2026-11-18, base `6d5a2a8`; batches 0 to 3 are complete and so is
+batch 4, with the progress in the table below.  This document
 replaces the "cap used only to refuse pair eats" experiment in route 2 of
 `doc/stronger-bot.md`: the arithmetic becomes exact, and the engineering is
 split into five batches, each with a gate to pass before the next is done.
@@ -23,7 +23,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The `ceiling` solver and its tests | no, to be measured at zero deals that part | all tests pass | done |
 | 2 | The probe's A/B, with groups declared beforehand | candidate | see batch 2 | done: loss overall (−2.173 ± 0.008, CI [−2.189, −2.156]); A +0.0143 and B +0.0254 points a deal, both CIs above 0 → batch 3 (800,000 deals, seed 1794940763, control 168e1e4) |
 | 3 | The narrowed rule, an A/B on a new seed | yes | commit only on a win | done: win (+0.053 ± 0.002, CI [+0.049, +0.056]; 800,000 deals, seed 1794947206, control 5b62dc6) |
-| 4 | Other uses of the ceiling | candidate | a win in batch 2 or 3 | in progress: the node counts are measured and dynamic programming does not take over (`research/dp-nodes.md`); the floor on `short`, win (+0.002 ± 0.000, CI [+0.001, +0.003]; 200,000 deals, seed 1794954270, control 7ad669b); the pair-eat rule in `draw`, loss (−0.002 ± 0.000, CI [−0.003, −0.001]; 400,000 deals, seed 1794956595, control 39d37b2); `dead` by the ceiling, win (+0.066 ± 0.003, CI [+0.061, +0.071]; 200,000 deals, seed 2100000000, control 7e4d4f8) |
+| 4 | Other uses of the ceiling | candidate | a win in batch 2 or 3 | done: the node counts are measured and dynamic programming does not take over (`research/dp-nodes.md`); the floor on `short`, win (+0.002 ± 0.000, CI [+0.001, +0.003]; 200,000 deals, seed 1794954270, control 7ad669b); the pair-eat rule in `draw`, loss (−0.002 ± 0.000, CI [−0.003, −0.001]; 400,000 deals, seed 1794956595, control 39d37b2); `dead` by the ceiling, win (+0.066 ± 0.003, CI [+0.061, +0.071]; 200,000 deals, seed 2100000000, control 7e4d4f8); the discard rule, insufficient data (−0.002 ± 0.003, CI [−0.008, +0.005]; 250,000 deals, seed 2100300000, control 7e4d4f8) |
 
 ## Why the original experiment was replaced
 
@@ -308,7 +308,7 @@ route 3.  The candidates:
 - **`short` and `hope`.**  Replace the 搭子's count of half 胡 with "how far
   the ceiling is from the threshold".  Done, see below.
 - **Discards.**  Do not discard the card that drops the ceiling below the
-  threshold.
+  threshold.  Done, insufficient data, see below.
 - **`draw`.**  Make the imagined pair eats agree with the actual rule.  The
   floor on `short` already lets `take` see the ceiling, but that is not
   batch 3's rule.  Done, loss, see below.
@@ -417,6 +417,35 @@ ceilings and took off 64 for each half 胡 missing, which moved 0.28% of the
 deals and +0.002 points; calling the same hands dead moves 7.3% and +0.066.
 A pong or a pair eat that leaves no way to the threshold was still being
 taken for the loose cards it saves.
+
+### The discard rule (measured, insufficient data)
+
+The candidate: a discard that leaves the ceiling with no general from outside
+(g = 0) below the threshold comes after every discard that keeps it there,
+whatever their grades.  It ships nothing, and stays as
+`research/hu-ceiling-discard.patch`.
+
+| Deals | seed base | Part | Points a deal | 95% CI | Verdict |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 250,000 | 2100300000 | 7,951 | −0.002 ± 0.003 | [−0.008, +0.005] | insufficient data |
+
+The deal count was set before the run from a smoke test of 5,000 deals (seed
+1, not counted: 3.1% part).  Control `7e4d4f8`, so `dead` by the ceiling is
+in neither bot.
+
+The whole hides two effects that cancel.  This grouping was made after the
+data, so it is a lead and not a verdict:
+
+| Cards left in the pile | Part | Points each | Standard error | Points a deal |
+| --- | ---: | ---: | ---: | ---: |
+| 23 or more | 4,848 | +0.622 | 0.112 | +0.0121 |
+| 14 to 22 | 2,612 | −1.025 | 0.208 | −0.0107 |
+| 13 or fewer | 491 | −1.592 | 0.438 | −0.0031 |
+
+A likely reason: g = 0 asks for a win without drawing another general, and
+late in a round the bot gives up a hand close to winning to keep such a way
+open.  A rule for 23 cards or more only would be a new candidate, against a
+control that has `dead` by the ceiling, on a fresh seed.
 
 ## Wrapping up each batch
 

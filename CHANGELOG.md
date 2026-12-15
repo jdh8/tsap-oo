@@ -66,6 +66,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   undeclared replay, all four-player medians were under 500 ms and the
   three-player hand's medians were 489.00 to 506.56 ms.  The budget stays at
   8,000,000, on the maintainer's call; no bot's play changes.
+- Measured `HeuristicBot` keeping back the discards that drop its 胡 ceiling,
+  with no general from outside, below the threshold (`doc/hu-ceiling.md`, "The
+  discard rule"; pueue `plan-ceiling-discard-run`, control `7e4d4f8`,
+  `RESHUFFLE=8`, 250,000 deals declared before the data, seed base
+  2100300000): 7,951 deals part, −0.002 ± 0.003 points a deal, 95% CI
+  [−0.008, +0.005], insufficient data.  Nothing ships; the patch is
+  `research/hu-ceiling-discard.patch`.
 
 ### Changed
 

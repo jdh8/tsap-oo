@@ -4806,8 +4806,9 @@ costs time), declaration and A/B.  In the order they would be taken up:
 3. Application C, the hint shows the chance to win (`expectation.md`,
    application E adds the expected 胡).  Does not change play; not built:
    `web/` asks for no `Payoff` but points.
-4. The two items left of batch 4 of `hu-ceiling.md` (`expectation.md`,
-   application F, "Not started"): `dead`, and not discarding the card that
+4. (Decided 2026-12-16: `dead` a win, shipped; the discard rule insufficient
+   data.)  The two items left of batch 4 of `hu-ceiling.md`
+   (`expectation.md`, application F): `dead`, and not discarding the card that
    drops the ceiling below the threshold.  They are `HeuristicBot`'s, which
    is the web's opponents.  The other two uses moved play by +0.002
    and −0.002 points a deal, so runs of several hundred thousand deals.
@@ -5384,6 +5385,14 @@ Read 2026-12-16, `plan-ceiling-dead-run` (pueue 49): **a win, shipped on
 +0.066 ± 0.003 points a deal, 95% CI [+0.061, +0.071]; seat 1 wins 24.34%
 against 24.19%.  The reading by kind of decision is in `hu-ceiling.md`,
 "`dead` by the ceiling".
+
+Read 2026-12-16, `plan-ceiling-discard-run` (pueue 50): insufficient data, so
+nothing ships.  250,000 deals, seed base 2,100,300,000, control `7e4d4f8`,
+`RESHUFFLE=8`: 7,951 deals part (3.2%), −0.002 ± 0.003 points a deal, 95% CI
+[−0.008, +0.005]; seat 1 wins 24.40% against 24.39%.  It gains early in a
+round and loses late (`hu-ceiling.md`, "The discard rule").  Item 4 is
+decided: one of the two won, so nothing is rebased and measured again, and
+item 6 may start.
 
 ## Known approximations
 
