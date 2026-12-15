@@ -5370,6 +5370,14 @@ differ in the last bits (1.5384411403768796 against 1.53844114037688).  The
 two sums are the same to about 2 × 10⁻¹⁵, so the assertion is at fault and
 not the bot: it is to allow a rounding error, and the smoke is run again.
 
+Read 2026-12-16, task 28 (`plan-montecarlo-leaf-time`, sound): `gate 8 1 1
+128`, 8 rounds at seed base 1, one thread, without and with `LEAF`.  Searching
+every hand, 219 → 97 ms a decision (70 and 64 decisions) and 1.9 → 0.8 seconds
+a round.  At 10 cards or fewer, the gate the A/B plays at, 89 → 175 ms, over 7
+and 10 decisions only.  The counts differ, so the switch does switch.  The
+short playout is cheap only where `Eval` would be its leaf; inside the gate,
+where the DP is, it looks about twice as dear.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
