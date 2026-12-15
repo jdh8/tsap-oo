@@ -5253,6 +5253,12 @@ Read 2026-12-16, `plan-grade-segments-zero-2`: passes, now with `HeuristicBot`
 in both arms: 0 part on 20,000 deals, seed base 1, control `7e4d4f8`, 11
 seconds.
 
+Read 2026-12-16, `plan-ceiling-dead-smoke-2`, not counted: 402 of 5,000 deals
+part, 8.0%, +0.059 ± 0.017 points a deal, 95% CI [+0.025, +0.093], seed base
+1, control `7e4d4f8`, 5 seconds.  181 of the deals that part move up and 161
+down.  A standard error of 0.003 takes 5,000 × (0.017 / 0.003)² ≈ 161,000
+deals.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
