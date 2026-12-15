@@ -5346,6 +5346,23 @@ and a timing**, queued by `target/plan/runs.sh`, ahead of X's counted runs.
   three is over 500 ms.  Nothing is changed on it before X's verdict at that
   table.
 
+Read 2026-12-16, task 26 (`plan-calibration-smoke-5b`, sound, not counted):
+`EXPECT=1.5 LEAST=18 nodes 20 1 20 1`, each decision's graph built with
+`Loose` and again without pruning.  405 seconds for 20 rounds, 20.2 a round;
+peak memory 5.9 GB (4.3 GB resident).  Bias and RMSE are over the roots, in
+points, unpruned minus `Loose`:
+
+| Cards | Decisions | Best move differs | Regret | Root bias | Root RMSE | Win, `Loose` | Win, unpruned |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 20 | 15.00% | 0.0087 | 0.0504 | 0.1399 | 0.0995 | 0.1017 |
+| 19 | 5 | 0.00% | 0.0000 | 0.0136 | 0.0413 | 0.1565 | 0.1573 |
+| 18 | 23 | 0.00% | 0.0000 | 0.0671 | 0.2218 | 0.1765 | 0.1780 |
+| all | 48 | 6.25% | 0.0036 | 0.0539 | 0.1757 | 0.1423 | 0.1440 |
+
+By the ruling, the largest multiple of 100 rounds that fits in 6 hours is
+1,000 (5.6 hours), which is also its most, and memory is under 12 GB on these
+20 rounds.  48 decisions give no verdict on the question.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
