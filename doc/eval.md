@@ -5249,6 +5249,10 @@ Read 2026-12-16, task 25 (`plan-calibration-time-unpruned`): failed in under a
 second, as foreseen above: `nodes` cannot parse the leaked `EXPECT=new`.
 `plan-calibration-time-unpruned-2` stands in for it.
 
+Read 2026-12-16, `plan-grade-segments-zero-2`: passes, now with `HeuristicBot`
+in both arms: 0 part on 20,000 deals, seed base 1, control `7e4d4f8`, 11
+seconds.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
