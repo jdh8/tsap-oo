@@ -5403,6 +5403,15 @@ policy, is not designed.  The patch is kept as
 `research/montecarlo-leaf.patch`.  B is not closed yet: a loss owes its trace,
 and `ab/` writes none under `RESHUFFLE=0`, so `TRACE` made no file.
 
+Read 2026-12-16, `desktop-base-retime` (pueue 52): **past the limit.**  The
+slowest move at 15 cards took 529.15, 530.49 and 527.18 ms, a median of
+529.15 ms against 500: the desktop as it ships, at three players at 8 胡 under
+a 底 of 1, has one move of 1,126 inside the gate about 6% over.  No other card
+count passes 172 ms, and the 99th percentile at 15 cards is about 310 ms.  As
+declared, nothing is changed on it before X's verdict at that table
+(`budget-base-desktop-3-8-run`).  X's three runs with a budget took about
+411 ms on it, so a win there ships the cure with the budget.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
