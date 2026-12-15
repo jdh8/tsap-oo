@@ -5209,6 +5209,14 @@ inconclusive, seed base 1, control `7e4d4f8`, 59 seconds.  It says nothing on
 the share that parts or the standard error for `HeuristicBot`, so no counted
 run is sized from it.
 
+Read 2026-12-16, task 22 (`plan-ceiling-dead-time`; `examples/arena` reads
+only its arguments, so it is sound): 100,000 rounds of four `HeuristicBot`s,
+control then candidate, three pairs.  `user` seconds 519.43 → 509.98, 509.48 →
+484.47, 478.37 → 466.87, medians 509.48 → 484.47; `real` medians 51.97 →
+49.50.  The patch costs no time.  Both fell from pair to pair and the control
+always ran first, so the 5% is not claimed as a speed-up.  Rounds won 96,708 →
+96,712.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
