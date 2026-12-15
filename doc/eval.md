@@ -5321,6 +5321,31 @@ or of X is played:
 - **Order.**  The short runs declared below go ahead of X's counted runs,
   which changes the order declared above; then X, then 5b, then 5a.
 
+Declared 2026-12-16, before any deal of them is played: **three counted runs
+and a timing**, queued by `target/plan/runs.sh`, ahead of X's counted runs.
+
+| Task | Deals | Seed base | Environment |
+| --- | ---: | ---: | --- |
+| `plan-ceiling-dead-run` | 200,000 | 2,100,000,000 | `RESHUFFLE=8` |
+| `plan-ceiling-discard-run` | 250,000 | 2,100,300,000 | `RESHUFFLE=8` |
+| `plan-montecarlo-leaf-run` | 58,000 | 2,100,600,000 | `SAMPLES=128 BASELINE_SAMPLES=128 GATE_CARDS=10 RESHUFFLE=0 LEAF=1` |
+
+- Each runs from its smoke's frozen copy against control `7e4d4f8`, whose play
+  is `main` HEAD's, at four players at 10 胡 with no 底, `HeuristicBot` in the
+  other seats.  The seed bases are fixed so that the three share no deal.
+  Traces: `~/ab/plan-<slug>-run.tsv`.
+- Sizes: by the smokes, standard errors near 0.003, 0.003 and 0.02.  Minutes
+  for the first two, about half an hour for the third.
+- Reading: `win` when the 95% CI lies above 0, `loss` below, otherwise
+  insufficient data.  What follows is in the rulings above.
+- `desktop-base-retime`: `expect_time 300 1000 15 17 0 0 3 8 1` natively,
+  three times, from X's frozen copy: the desktop as it ships at three players
+  at 8 胡 under a 底 of 1, where one move at 15 cards took 526.76 ms.  With no
+  budget the bot plays the same moves each time, so the slowest at 15 cards is
+  taken as that move.  It counts as past the limit only if the median of the
+  three is over 500 ms.  Nothing is changed on it before X's verdict at that
+  table.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
