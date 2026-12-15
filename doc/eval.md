@@ -4715,6 +4715,23 @@ that fits, at 315.87 ms, about 0.69 s on an iPhone 11 by the benchmark ratio
 declared rule (0.015, in whole tens of thousands), about 1.1 hours.  All three
 trials are inconclusive.
 
+Read 2026-12-16, the timings and the trials of `budget-base-desktop-2-8`
+(pueue 11, control `95e5a0e`, native, Apple M4; times in ms over every
+decision, limit 500 ms; trials of 400 deals at seed base 1, not counted):
+
+| Budget | Mean | p99 | Slowest | at cards | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 9.69 | 114.90 | 443.64 | 15 | | | | |
+| 5,000,000 | 44.28 | 181.50 | 442.02 | 15 | 165 | −0.018 ± 0.046 | 50.50% → 50.19% | 169 |
+| 8,000,000 | 68.08 | 270.30 | 400.53 | 15 | 177 | −0.007 ± 0.047 | 50.25% → 50.06% | 276 |
+| 12,000,000 | 94.76 | 405.29 | 606.57 | 20 | 181 | +0.012 ± 0.052 | 49.19% → 49.34% | 371 |
+
+12,000,000 breaks the limit (606.57 ms at 20 cards).  8,000,000 is the largest
+that fits, at 400.53 ms, so it is this table's budget; the mean goes from 9.69
+to 68.08 ms.  Its trial's standard error of 0.047 gives 10,000 deals by the
+declared rule (0.015, in whole tens of thousands), about 1.9 hours.  All three
+trials are inconclusive.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
