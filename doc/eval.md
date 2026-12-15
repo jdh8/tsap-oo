@@ -4702,6 +4702,236 @@ Decided and not to be reopened: no client's gate by card count goes past 15
 budget, and since 2026-12-15 it does: T and U); the opponents batches are closed with no
 sampler (`opponents.md`); 點花 is out of scope.
 
+### Items 2 to 6: authored and queued
+
+Written 2026-12-15, before any of this data exists.  This records the six
+candidates authored for plan items 2, 4, 5 and 6 and the uncounted checks,
+zero checks, timings and smokes queued for them.  It is not a declaration of
+any counted run: each counted run is declared later, with its deal count and
+fresh seed base, once its smoke is read.  All six sit on `main` `7e4d4f8`;
+none was compiled when written because X's timing tasks were in flight, so
+each was reviewed by reading only (`rustfmt --edition 2024 --check` passed).
+Each is frozen as `main` HEAD (`7e4d4f8`) plus `target/plan/<slug>.patch` in
+`~/ab/tsap-oo-plan-<slug>`, driven by `target/plan/queue.sh`, `check.sh` and
+`arena-time.sh`.  Nothing is committed to `main`, and no patch ships without
+its own declared counted run and a win (item 5's diagnostics excepted, which
+change no play).  Control of every A/B: `7e4d4f8`.
+
+**Item 4, `dead` (`ceiling-dead`).**  `src/heuristic.rs` (+7/−6), in
+`HeuristicBot::terms_of` (reached by `value`, `after_discard`, `take`, `draw`,
+`claims`, `discards`, `terms`): a hand is dead (−32,000, `-SCALE * DEAD`) when
+`HeuristicBot::dead(hand, &laid, need)` holds or `self.reach(hand) < need`,
+via `HeuristicBot::reach` (`Reach::get(self.shown, hand, self.live, 1)`).  The
+ceiling floor on `short` is removed as always 0 on graded hands
+(play-identical); no switch, no new test.  Choices open to veto before the
+counted run: `HeuristicBot::dead` is untouched (the plan named `dead`) so
+`away`/`shanten` keep exact pruning; g = 1 (as the floor on `short`; g = 0
+lost −0.036 ± 0.003 on 200,000 deals, though winners draw 0.70 generals on
+average, and all-dead ties throw the last card and claim anything away from
+the next seat); `None` (no 21-card layout) stays reach 0, so `need == 0` is
+never killed.  It moves every hand with g = 1 reach below `need`, a superset
+of where the floor bound (0.28% is not an upper bound; g = 0 parted 4.2%).
+Shipping changes `HeuristicBot` everywhere (web opponents, hint showing `null`
+more often, other seats of A/Bs, `MonteCarloBot` playouts, `ExpectBot` outside
+its gate and graph) and `ExpectBot` inside its gate and graph
+(`ExpectBot::claims` and `discards` stable-sort over `HeuristicBot`, moving
+equal-value all-dead ties).  Tasks 21 and 22 give parting share, SE, wall
+time, trace and `arena` speed.
+
+**Item 4, discard rule (`ceiling-discard`).**  `src/heuristic.rs` (+76/−4).
+`HeuristicBot::discards` tags each legal discard with private
+`HeuristicBot::keeps(rest, need)` (`self.reach.get(self.shown, rest,
+self.live, 0).is_some_and(|hu| to_i32(hu) >= need)`, `None` below) and sorts
+descending by `(keeps, grade)` instead of `grade`, keeping the stable sort,
+tie rule and grades.  It reuses `terms_of`'s memoised `Reach` tables (16 hash
+lookups a discard) and adds `keeps_the_ceiling` and
+`discards_keep_the_ceiling` (20 deals under `rand`, asserting `mixed > 0`).
+Choices open to veto before the counted run: g = 0 (as `lowers`; g = 1 is a
+one-character change and parts rarely since `short` fines it); the plan's
+threshold rule rather than `hu-ceiling.md`'s max-ceiling comparison (missing
+its yellow 兵 example, ceilings 11, 11, 10 at 10 胡); a hard filter over grade
+(a keeping discard outranks a dropping one even if `dead` grades it −32,000 or
+it breaks a meld); `after_discard` untouched (like batch 2's probe, so claim
+forecasts can disagree with real discards).  When kinds mix, `discards` is not
+in grade order (web hint's top row can show a lower grade).  Shipping changes
+`HeuristicBot` everywhere, `MonteCarloBot`'s `truncate(CANDIDATES)`, and
+`ExpectBot::discards` (past its gate without `shallow`, equal-DP ties inside
+its gate, plus a memo read a discard on its timed path).  Tasks 23 and 24 size
+the run, trace discard-only partings and negative movers, and time `arena`.
+
+**Item 5, calibration and 18 to 20 card labels (`calibration`).**  Only
+`examples/regret.rs` and `examples/nodes.rs` change (`src/`, `ab/`, `web/`,
+`tauri/` untouched; no bot plays differently).  For 5a, `examples/regret.rs`
+(`Logged::record`, `SCALES = [1.0, 1.25, END_SCALE]`) keeps points, regret and
+the per-card table at h × 1.5, sweeps the same graph with `Payoff::Win` at
+h × 1.0, × 1.25 and × 1.5 on the played answer's best root by points at
+h × 1.5, and prints predicted / actual win by band (0 to 10, 11 to 14, 15 to
+17, 18 to 20) with by-round delta-method SE.  For 5b and 5a's `Loose` check,
+`examples/nodes.rs` adds `LEAST` (default 0), `EXPECT` (default 1) and four
+compare-mode columns: `root bias`, `root RMSE` (unpruned minus pruned over all
+roots, including cannot-win node 0 with error 0), and `win` / `whole win`
+(mean `Payoff::Win` of `HeuristicBot`'s discard under both graphs).  Choices
+open to veto before the counted runs: extended `regret.rs` rather than
+`examples/outlook.rs` (which calibrates only ≤ 10 cards); all three scales
+read on one node (same h × 1.5 policy, not a bot playing by each h); `Loose`
+vs unpruned uses paired `whole win / win` on four-`HeuristicBot` discards
+(near 0.80 / 0.71 = 1.13 vs 1.00) without recording winners.  For 5b, read
+both `|root bias| <= 1` point and `root RMSE <= 2` points at 18, 19, 20 cards
+and overall (a heavy tail can fail RMSE even though pruned ≤ unpruned), beside
+`Loose`'s regret against half of `HeuristicBot`'s R(n) (0.191, 0.231, 0.203,
+about 0.10).  `dp-nodes.md` (`bb73339`) measured unpruned 20-card decisions at
+4.2 s and 7.9 GB peak (6.0 GB resident) on this 16 GB machine, so compare mode
+must run alone.  Tasks 25 to 27 time unpruned graphs/memory and smoke 5b, 5a.
+
+**Item 2, application B (`montecarlo-leaf`).**  `src/montecarlo.rs`,
+`src/expect.rs`, `ab/src/main.rs`, `examples/gate.rs` (234-line patch).
+`MonteCarloBot` gains `leaf: Option<ExpectBot>` (`None` by default) and public
+`MonteCarloBot::short(self, rules: &Rules) -> Self`, setting
+`ExpectBot::new(rules).shallow(Eval::of(rules), 0).flat()`.  `playout` returns
+`f64`: when `leaf` is set and the searching seat hits its next `Claim(seat)`
+or `Discard(seat)` where `ExpectBot::searches` holds, it returns
+`leaf.claims(&view, &options)[0].1` or `leaf.discards(&view)[0].1` (after a
+pong, the forced discard; an eat is only staked, so a later pong keeps the
+playout going); else it plays on with `HeuristicBot` and returns
+`f64::from(game.scores()[seat])` if the round ends first.  `ExpectBot` gains
+private `flat` (false by default), `pub(crate) const fn flat(self)` under
+`feature = "rand"`, and an arm in `ExpectBot::depth` giving depth 0 past the
+gate when `flat` is set (roots from `Eval::curve`, dead hands exact).
+`ab/src/main.rs` (`candidate_bot`) and `examples/gate.rs` read `LEAF`; new
+test `plays_a_round_with_short_playouts` runs ungated with 2 samples.  Choices
+open to veto before the counted run: at `GATE_CARDS=10`, searched hands stay
+≤ 10 cards so `Eval` k = 0 is never reached and the A/B tests only the
+whole-graph DP leaf (a wider gate is the maintainer's call; past the gate
+`short` must not run under a 底 other than 1); playouts mix settled scores
+with DP values (carrying batch 1's bias); "cheap" is unverified (14 ms a
+batch-4 DP before `Kept` memos vs 2.3 ms a `HeuristicBot` playout).  Nobody
+plays differently (off by default; no client seats `MonteCarloBot`).  Tasks
+18, 19, 28, 29 run two zero checks, an 8-round `gate` timing (verifying counts
+differ), and an 800-deal smoke to size N = 800 × (smoke SE / 0.02)² (up to
+the next thousand).
+
+**Item 6, grade in points (`grade-points`).**  `src/heuristic.rs` (+110/−6).
+Adds `POINTS: [[(i32, f64); 10]; 3]` (the ten printed rows per stretch from
+−1280 to 640 in `research/grade-in-points.md`, at midpoints −1264 to 656),
+`to_points`, `to_grade`, `HeuristicBot::stage` and test `points`.
+`HeuristicBot::start` cuts `stage` on draws left,
+`view.pile_len().saturating_sub(view.rules().dead())` (`17.. => 0`,
+`8..=16 => 1`, `_ => 2`), matching 23+, 14 to 22 and ≤ 13 at four players
+while aligning the 25 draws at two and three players (46 and 26 dead cards).
+`HeuristicBot::draw` adds exposed 胡 (`SCALE * (threshold - need)`), converts
+via `to_points`, averages in `f64` over unseen cards, converts back with
+`to_grade` and subtracts exposed 胡; only Pass for the seat next to draw
+changes.  Choices open to veto before the counted run: three stretch curves
+rather than whole-round; only the ten printed rows from `fc6ca57` (before the
+floor on `short`) rather than the 72-bin curve to 992 at HEAD; linear
+extrapolation beyond both ends instead of `fit.rs`'s flat ends, pricing dead
+hands (−32,000, skipped by `fit.rs`) near −304, −52 and −282 points (early,
+middle, late) and mapping the late flat (−944 to −624) to −624 (ties to Pass);
+wins priced as unfinished hands of grade 32 × 胡 (about +23 early, +14 middle,
++7 late at 10 胡); four-player 10-胡 points at every rule set; suggested
+target SE 0.005, rounded up to 100,000, at least 200,000.  Shipping changes
+`HeuristicBot` everywhere (`ExpectBot` past its gate via
+`self.policy.claims`).  Task 30 gives parting share, SE, wall time and trace.
+
+**Item 6, weights by pile segment (`grade-segments`).**  `src/heuristic.rs`
+(136-line patch); `examples/fit.rs` is untouched since its hand fit already
+prints segment tables ("early (23+)", "mid (14-22)", "late (-13)") with
+`per hu×32` (choice fit left unsegmented).  Adds private `Weights { loose,
+short, own, kept, lonely, waits, gain }`, `NOW` (−128, −64, 2, 1, −1, 8, 32),
+`STAGES: [Weights; 3] = [NOW; 3]`, `stage(pile)` (23+, 14 to 22, ≤ 13) and
+`HeuristicBot::weights`, set in `HeuristicBot::start` and read by
+`Terms::grade` and `HeuristicBot::take` (`gain`); `Terms::hu`, win grades
+(`HeuristicBot::win`, `draw`'s win branch) and `-SCALE * DEAD` stay `SCALE` =
+32.  Choices open to veto before pasting a fit: win grades stay `SCALE` = 32
+while claimed melds take fitted `gain` (23 to 26); integer weights round small
+late terms coarsely; `stage` cuts on raw `view.pile_len()` (no unit test) and
+applies one four-player 10-胡 table to every rule set (`ponytail:` comment on
+`STAGES`; shipping needs a restriction or a run per table); proposed target SE
+0.01, rounded up to 100,000.  Scaling from `hu-ceiling.md`'s 14-second
+5,000-deal smoke (7.5% parting; 7 to 8 ms a deal at 30% parting) puts SE 0.01
+(460,000 deals) near 1 hour, SE 0.0025 (7.4 million) near 15 hours and about
+17 million deals (SE 0.0016) inside 36 hours, though insufficient data stays
+likely (whole-set swap −0.005 ± 0.034); the smoke replaces all estimates.
+Nobody plays differently while `STAGES` holds `NOW`; shipping fitted rows
+changes `HeuristicBot` everywhere.  Task 20 checks `0 part`.
+
+**Item 3, application C (the hint shows the chance to win).**  Not built;
+waits on 5a as planned.  Proposed tolerance (not yet declared): a band passes
+when the whole 95% CI of predicted / actual win, at the scale shown, lies
+inside 0.85 to 1.15; straddling an edge is insufficient data (not shown) and
+wholly outside is a fail (3.5 to 4 percentage points at a 0.23 to 0.28 win
+rate; with SE 0.02 the half-width is 0.04; a display scale other than 1.5 owes
+a fresh-seed confirmation first; four players at 10 胡 only).  Past the web's
+gate the hint's value comes from `Eval` leaves (points curves, no win chance),
+while 5a calibrates the exact graph (`Loose` from 18 cards), so C is probably
+confined to hands inside the gate whatever 5a reads.
+
+Queue:
+
+| Task label | Kind | What it runs | What it owes |
+| --- | --- | --- | --- |
+| `plan-<slug>-check` (ids 12 to 17) | check | `target/plan/check.sh` in each of the six worktrees: `cargo fmt --check`, clippy `-D warnings`, `cargo test --all-features`, `cargo check --no-default-features`, `web/` tests, docs build | clean pass; every later task of that patch depends on it |
+| `plan-montecarlo-leaf-zero` (id 18) | zero check | `SEED_BASE=1 SAMPLES=16 BASELINE_SAMPLES=16 GATE_CARDS=10 RESHUFFLE=0`, 300 deals, `LEAF` unset | `0 differ`, `Verdict: inconclusive` |
+| `plan-montecarlo-leaf-zero-expect` (id 19) | zero check | `SEED_BASE=1 EXPECT=new SHALLOW=17 BASELINE_EXPECT=new BASELINE_SHALLOW=17`, 500 deals (`ExpectBot`'s private `flat`) | `0 part`, `Verdict: inconclusive` |
+| `plan-grade-segments-zero` (id 20) | zero check | `SEED_BASE=1 RESHUFFLE=8`, 20,000 deals | `0 part`, `Verdict: inconclusive` |
+| `plan-ceiling-dead-smoke` (id 21) | smoke | `SEED_BASE=1 RESHUFFLE=8`, 5,000 deals, 4 players, 10 胡, trace `~/ab/plan-ceiling-dead-smoke.tsv` | parting share, SE, wall time, trace |
+| `plan-ceiling-dead-time` (id 22) | timing | `target/plan/arena-time.sh`: 100,000 rounds of `examples/arena` (four `HeuristicBot`s, every core, seed 0), `/usr/bin/time -p`, control then candidate, three alternating pairs | `user` and `real` medians |
+| `plan-ceiling-discard-smoke` (id 23) | smoke | `SEED_BASE=1 RESHUFFLE=8`, 5,000 deals, 4 players, 10 胡, trace `~/ab/plan-ceiling-discard-smoke.tsv` | parting share, SE, wall time, trace |
+| `plan-ceiling-discard-time` (id 24) | timing | `target/plan/arena-time.sh`, same three alternating pairs as id 22 | `user` and `real` medians |
+| `plan-calibration-time-unpruned` (id 25) | timing | `LEAST=18 nodes 20 1 20 0` under `/usr/bin/time -l` | time and peak memory of unpruned 18 to 20 card graphs |
+| `plan-calibration-smoke-5b` (id 26) | smoke | `EXPECT=1.5 LEAST=18 nodes 20 1 20 1` | seconds a round and memory for 5b |
+| `plan-calibration-smoke-5a` (id 27) | smoke | `regret 100 1` | wall time and per-band SE at h × 1.5 for 5a |
+| `plan-montecarlo-leaf-time` (id 28) | timing | `gate 8 1 1 128` then `LEAF=1 gate 8 1 1 128` (8 rounds, not the author's 32, since `LEAF`'s cost is unknown) | ms a decision, s a round; confirm counts differ |
+| `plan-montecarlo-leaf-smoke` (id 29) | smoke | `SEED_BASE=1 SAMPLES=128 BASELINE_SAMPLES=128 GATE_CARDS=10 RESHUFFLE=0 LEAF=1`, 800 deals | SE, differ count, wall time |
+| `plan-grade-points-smoke` (id 30) | smoke | `SEED_BASE=1 RESHUFFLE=8`, 5,000 deals, trace `~/ab/plan-grade-points-smoke.tsv` | parting share, SE, wall time, trace |
+
+All tasks (pueue ids 12 to 30) run at `nice -n19`, one at a time.  Priority 5
+checks (12 to 17) run between X's timing tasks, each alone on the machine;
+every later task of a patch depends on its check.  Priority 4 zero checks (18
+to 20) follow; priority 0 smokes and timings run behind X's twelve timing
+tasks in order (21 to 30).
+
+Read 2026-12-15, the checks and the zero checks only.  Tasks 12 to 17 shared
+one build directory, so cargo took the first patch's build for the other
+five and they checked nothing; the six were queued again with a build
+directory each (`plan-<slug>-check2`, ids 31 to 36) and all six pass every
+step, the new tests among them (38 unit tests with `ceiling-discard`, 37 with
+`montecarlo-leaf` and with `grade-points`, against 36).  The three zero checks
+pass: task 18 reads 0 differ on 300 deals, task 19 0 differ on 500, task 20
+0 part on 20,000.  No smoke run or timing is read.
+
+Not queued, and why:
+
+- **The fit by pile segment (`fit 200000 3000000000`):** seeds 3,000,000,000
+  to 3,000,199,999, fresh (largest seed cited in the repo is 1,807,300,001),
+  estimated 2 to 3 hours, unmeasured.  Item 6 is last, and a `HeuristicBot`
+  change from item 4 shipping first would supersede it.  Queued from
+  `~/ab/tsap-oo-plan-grade-segments` once item 4 is decided; the A/B smoke
+  follows pasting the fitted rows into `STAGES`.
+- **The counted runs of 5a and 5b:** round counts and fresh seeds are declared
+  after tasks 25 to 27 are read (non-numeric placeholders fall back to seed
+  0).  Proposals: for 5b (`EXPECT=1.5 LEAST=18`), rounds = largest multiple of
+  100 (at most 1,000; reviewer correction of the author's "largest thousand")
+  within 6 hours, skipped past 12 GB peak memory; for 5a, rounds from task 27
+  for largest band SE of predicted / actual win at h × 1.5 of 0.02, rounded up
+  to the thousand, cap 36 hours (author proposed 4,000 rounds from SE 0.04 and
+  batch 1's 4,469 s per 1,000 rounds; reviewer noted batch 1's 10-or-fewer
+  band of 855 decisions implies SE 0.09 to 0.10 at 1,000 rounds, about 20,000
+  to 25,000 rounds and 25 to 31 hours at `ab/cores 2`, and `regret.rs` now
+  runs four sweeps a decision, so take time from task 27).
+- **Any counted A/B:** none is declared or queued until its smoke is read.
+- **Regenerating the full grade-to-points table (`fit 60000 20261119`) for
+  `grade-points`:** optional, the maintainer's call before the counted run
+  (about 17 minutes on 16 cores); if pasted, the smoke is run again.
+
+How to read it: a failed check stops that patch's downstream tasks; fix the
+patch and queue its tasks again.  Smokes are never counted.  From each smoke,
+read the parting share, standard error and wall time, then declare the counted
+run's deal count here before queueing it (cap 36 hours; past the cap it is
+recorded and closed).  A zero check passes on `0 part` (for
+`plan-montecarlo-leaf-zero`, `0 differ`) with `Verdict: inconclusive`.  X's
+counted runs go ahead of every counted run here.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
