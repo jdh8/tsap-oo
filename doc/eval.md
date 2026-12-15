@@ -5223,6 +5223,23 @@ rule parts 2 of 5,000 deals and moves the score by 0.000 ± 0.000, seed base 1,
 control `7e4d4f8`, 53 seconds.  It says nothing on `HeuristicBot`, so no
 counted run is sized from it.
 
+Queued again 2026-12-16, the six the leak spoiled, through
+`target/plan/requeue.sh`, which sets each task's environment with `env` from
+an empty one.  Same frozen copies, same control `7e4d4f8`, none counted; they
+run ahead of X's counted runs, and tasks 25, 29 and 30 are ignored when they
+finish:
+
+| Task label | In place of | Environment | What it runs |
+| --- | --- | --- | --- |
+| `plan-grade-segments-zero-2` | 20 | `SEED_BASE=1 RESHUFFLE=8` | 20,000 deals |
+| `plan-ceiling-dead-smoke-2` | 21 | `SEED_BASE=1 RESHUFFLE=8`, trace | 5,000 deals |
+| `plan-ceiling-discard-smoke-2` | 23 | `SEED_BASE=1 RESHUFFLE=8`, trace | 5,000 deals |
+| `plan-calibration-time-unpruned-2` | 25 | `LEAST=18` | `nodes 20 1 20 0` |
+| `plan-montecarlo-leaf-smoke-2` | 29 | `SEED_BASE=1 SAMPLES=128 BASELINE_SAMPLES=128 GATE_CARDS=10 RESHUFFLE=0 LEAF=1` | 800 deals |
+| `plan-grade-points-smoke-2` | 30 | `SEED_BASE=1 RESHUFFLE=8`, trace | 5,000 deals |
+
+Each owes what its first run owed.  Traces: `~/ab/plan-<slug>-smoke-2.tsv`.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
