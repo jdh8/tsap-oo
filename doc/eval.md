@@ -4677,6 +4677,26 @@ declared rule (0.015, in whole tens of thousands), about 2.0 hours.  The trial
 at 3,000,000 reads a 95% CI above 0, the other two inconclusive; none is
 counted, and they do not change the budget.
 
+Read 2026-12-16, the timings and the trials of `budget-base-desktop-3-8`
+(pueue 9, control `95e5a0e`, native, Apple M4; times in ms over every
+decision, limit 500 ms; trials of 400 deals at seed base 1, not counted):
+
+| Budget | Mean | p99 | Slowest | at cards | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 11.84 | 140.79 | 526.76 | 15 | | | | |
+| 5,000,000 | 55.12 | 223.59 | 410.63 | 15 | 146 | +0.005 ± 0.070 | 35.66% → 36.28% | 146 |
+| 8,000,000 | 82.93 | 308.90 | 430.88 | 20 | 166 | −0.063 ± 0.075 | 35.44% → 35.59% | 256 |
+| 12,000,000 | 115.93 | 472.50 | 617.75 | 20 | 171 | −0.046 ± 0.078 | 35.59% → 35.84% | 354 |
+
+12,000,000 breaks the limit (617.75 ms at 20 cards).  8,000,000 is the largest
+that fits, at 430.88 ms, so it is this table's budget; the mean goes from
+11.84 to 82.93 ms.  At a budget of 0, as it ships, one move at 15 cards took
+526.76 ms, past the limit; it is the gate's exact DP, not the budget, and with
+any of the three budgets the slowest move inside the gate took about 411 ms.
+Its trial's standard error of 0.075 gives 10,000 deals by the declared rule
+(0.015, in whole tens of thousands), about 1.8 hours.  All three trials are
+inconclusive.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
