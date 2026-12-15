@@ -3852,6 +3852,36 @@ tables and the web's one had already passed).  It may ship on the
 maintainer's call with no A/B; nothing ships from this by itself, the gate
 stays at 15 until then, and no bot's play changes.
 
+Declared 2026-12-15, before any of its data: **the desktop's moves past 15
+cards, timed again.**  Asked for by the maintainer.  In T's check, past 15
+cards, 7 of the desktop's moves passed 500 ms: 4 at four players at 10 胡
+(slowest 537.24 ms), 2 at three players at 10 胡 (547.74 ms), and 1 at three
+players at 8 胡 (510.25 ms).  Each was timed once.  The question is whether
+those were stalls of the machine or a budget of 8,000,000 that is too large.
+`examples/gate_budget.rs` now treats a move past the gate as it treats one
+inside: a move past the limit is timed three times more on the same hand and
+the median of those counts; it prints a row with the hand, the first time and
+the median.
+
+- **Tables and commands:** those three tables, 3,000 rounds each, on the same
+  seed base as the check, 1797290750, so that the same hands come up again
+  (play does not depend on time):
+  `gate_budget 3000 1797290750 20 18 8000000 4 10 500`,
+  `gate_budget 3000 1797290750 17 0 8000000 3 10 500`, and
+  `gate_budget 3000 1797290750 17 0 8000000 3 8 500`.
+- **Reading:** a hand is a real overrun when its median is past 500 ms.  No
+  real overrun at a table: the budget stays there.  Any real overrun: the
+  budget stays until the maintainer decides, and the hands go to the
+  maintainer; a smaller budget would be its own declaration, with its own
+  timing and check.  Nothing ships from this and no bot's play changes.
+- **Caveat:** the three repeats follow the first ask, so they find the bot's
+  kept block moves already worked out; the first time is therefore printed
+  beside the median, and a hand whose first time is past 500 ms again but
+  whose median is not is reported as undecided.
+- **Queue:** one pueue task, `past-gate-retime`, natively at `nice -n19`,
+  about 1.8 hours, from a frozen copy of this declaration's commit
+  (`~/ab/tsap-oo-past-gate-retime`).
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4349,7 +4379,8 @@ the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts) and a check of 3,000 rounds a table
 in place of their counted runs read (all six tables pass, and so does the
 desktop at two players at 8 胡, checked behind them; shipped
-2026-12-15 at all seven); V and W, 8 胡 at two players on the desktop and
+2026-12-15 at all seven), with the desktop's slow moves past 15 cards declared
+to be timed again; V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
 their counted runs read (V a win, shipped on the desktop; W a win,
 shipped on the web).  What follows is undeclared: none of it has a declaration, a deal

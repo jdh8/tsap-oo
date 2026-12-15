@@ -14,7 +14,9 @@
 //! inside the budget is the whole graph, bit for bit.  It prints a tab-separated
 //! row for each, the state to find it again by, then the summary.  A move past
 //! the limit is timed three times more on the same hand and the median of
-//! those is what counts, so a stall of the machine does not.
+//! those is what counts, so a stall of the machine does not.  Past the gate,
+//! where the two are one bot, such a move prints a row of its own: `past`, the
+//! seed, the cards, the pile, the hand, the first time and the median.
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
@@ -45,6 +47,8 @@ struct Log {
     past: Vec<f64>,
     /// Moves first timed past the limit, inside the gate, as `inside`
     stalls: [u64; 2],
+    /// The same past the gate, as `past`
+    past_stalls: u64,
 }
 
 struct Checked {
@@ -66,6 +70,13 @@ fn timed<A>(bot: &mut ExpectBot, ask: &impl Fn(&mut ExpectBot) -> A) -> (A, f64)
     (answer, start.elapsed().as_secs_f64() * 1e3)
 }
 
+/// The median of three more timings of one hand
+fn again<A>(bot: &mut ExpectBot, ask: &impl Fn(&mut ExpectBot) -> A) -> f64 {
+    let mut ms = [(); 3].map(|()| timed(bot, ask).1);
+    ms.sort_unstable_by(f64::total_cmp);
+    ms[1]
+}
+
 impl Checked {
     fn ask<A: Copy + PartialEq + Debug>(
         &mut self,
@@ -76,7 +87,18 @@ impl Checked {
         let cards = view.hand().len() - usize::from(discarding);
         let mut log = self.log.borrow_mut();
         if cards > GATE {
-            let (ranked, ms) = timed(&mut self.bots[0], &ask);
+            let (ranked, first) = timed(&mut self.bots[0], &ask);
+            let mut ms = first;
+            if first > self.limit {
+                ms = again(&mut self.bots[0], &ask);
+                log.past_stalls += 1;
+                println!(
+                    "past\t{}\t{cards}\t{}\t{}\t{first:.2}\t{ms:.2}",
+                    log.seed,
+                    view.pile_len(),
+                    view.hand(),
+                );
+            }
             log.past.push(ms);
             return ranked[0].0;
         }
@@ -88,9 +110,7 @@ impl Checked {
             (answers[i], ms[i]) = timed(&mut self.bots[i], &ask);
             if ms[i] > self.limit {
                 log.stalls[i] += 1;
-                let mut again = [(); 3].map(|()| timed(&mut self.bots[i], &ask).1);
-                again.sort_unstable_by(f64::total_cmp);
-                ms[i] = again[1];
+                ms[i] = again(&mut self.bots[i], &ask);
             }
             log.inside[i].push(ms[i]);
         }
@@ -204,7 +224,7 @@ fn main() {
     for (label, times, first) in [
         ("inside, gate 15", &log.inside[0], log.stalls[0]),
         ("inside, gate 0", &log.inside[1], log.stalls[1]),
-        ("past the gate", &log.past, 0),
+        ("past the gate", &log.past, log.past_stalls),
     ] {
         let mut ms = times.clone();
         ms.sort_unstable_by(f64::total_cmp);
