@@ -78,8 +78,9 @@ instead of the whole 胡: at a 底 of 1, 13 胡 is paid 1 + 3, and a 相公 pays
 the threshold and the 底, 11.  With 點花 (`Rules::flower`) the top card of
 the pile is turned at a win, and each card like it in the winner's layout,
 in colour and face, is one 花胡: one 胡 more from each seat, three at most.
-Both are as Board Game Arena's Chinese help has them.  The bots do not
-know either rule yet ([`doc/variants.md`](doc/variants.md), "底 and 點花").
+Both are as Board Game Arena's Chinese help has them.  Among the
+bots, only `ExpectBot` accounts for 底, with tables learnt for a 底 of 1; no
+bot knows 點花 ([`doc/variants.md`](doc/variants.md), "底 and 點花").
 
 The table is `Rules::players`, two to four, four by default; the write-ups
 allow two to five.  A smaller table deals and scores the same: twenty cards
