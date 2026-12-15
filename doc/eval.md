@@ -4410,6 +4410,111 @@ The web now has this same budget at every table size at 10 胡 and at 8 胡 with
 no 底 or 點花.  W is closed; the desktop's upper tier and every table under a
 底 or 點花 are unchanged.
 
+### X: the budget under a 底 of 1
+
+Declared 2026-12-15, before any deal of it is played or timed.
+
+With no 底 and no 點花 both clients already have the budget at every table
+size at 10 胡 and at 8 胡: the web 5,000,000 (L, M, P, S, W), the desktop
+8,000,000 (L, N, Q, R, V).  Today, under a 底 of 1 with no 點花, both
+clients have a budget of 0 at every table.  The web plays `bot(rules, false)`:
+`(10, 0)`, the exact DP with 10 cards or fewer and past that gate a graph one
+claim deep at 11 to 20 cards.  The desktop's upper tier plays
+`bot(rules, true)`: `(15, 17)`, the exact DP with 15 cards or fewer, two
+claims deep at 16 and 17 cards, one deep at 18 to 20, no third claim.  Leaves
+are read from `Eval::of`, which under a 底 of 1 is `src/eval-16-base.bin` at
+four and three players at 10 胡, `src/eval-16-2-base.bin` at two players at
+10 胡, `src/eval-16-8-base.bin` at four and three players at 8 胡, and
+`src/eval-16-2-8-base.bin` at two players at 8 胡.
+
+X is twelve tables: two clients (web, desktop) × four, three, two players ×
+10 胡 and 8 胡, all at a 底 of 1 with no 點花.  At each table the arms
+differ only in the budget; the gate and the floor (depths by card count) stay
+as they ship.  With a budget, past the floor whole layers are expanded while
+the layers expanded weigh the budget or less together, and a hand whose claims
+run out inside the budget is solved exactly.  Not part of X, each its own run
+if wanted: a gate of 0 under a 底 (as T and U shipped with no 底); on the
+web, H's two deep to 17, and at four players the gate of 15 with two deep to
+20; on the desktop a third claim (`deeper` 18); any other 底; and 點花 (out
+of scope).
+
+There is no figure for the prize.  For scale only, with no 底 at 8 胡: on the
+web from this same gate and floor P won +0.167 ± 0.015 (four players), S
++0.168 ± 0.014 (three), W +0.101 ± 0.014 (two); on the desktop from this same
+gate and floor Q won +0.092 ± 0.011 (four), R +0.060 ± 0.011 (three), V
++0.060 ± 0.010 (two).  Under a 底 a win pays the 底 and the 胡 above the
+threshold in place of the whole 胡, so points a deal are on a smaller scale
+and do not compare one to one.
+
+This declaration covers the timing and the trials.  Each table's counted run
+is declared here, with its budget and deal count, once that table's timings
+and trials are read and before it is queued.
+
+Declaration:
+
+- **Timing:** four timings a table, one after another, alone on the machine
+  through the queue, `nice -n19`.  On the web, as wasm under node
+  (`wasm32-wasip1`), `expect_time 300 1000 10 0 0 <budget> <players>
+  <threshold> 1`, at budget 0 (as it ships), 3,000,000, 5,000,000 and
+  8,000,000; limit the iron rule's, slowest move 455 ms as wasm on the Apple
+  M4 (1 second on an iPhone 11).  On the desktop, natively, `expect_time 300
+  1000 15 17 0 <budget> <players> <threshold> 1`, at budget 0 (as it ships),
+  5,000,000, 8,000,000 and 12,000,000; limit 500 ms natively on the M4 (half
+  this M4 is the reference).  The trailing `1` is the 底:
+  `examples/expect_time.rs` takes it as a ninth argument as of this
+  declaration (default 0, none); without it the example times as before.
+- **Choosing the budget:** for each table, the largest of its three whose
+  slowest move over the 300 rounds is under the limit with a margin, as L's to
+  W's were picked.  If none fits, that table has no candidate and stays.  If
+  the largest fits with room to spare, a larger budget is another scan,
+  declared then.
+- **Trials:** 400 deals at seed base 1, not counted, for each of the three
+  budgets at each table.  Web candidate `PLAYERS=<n> THRESHOLD=<t> BASE=1
+  EXPECT=new GATE_CARDS=10 SHALLOW=0 BUDGET=<b>`, control `PLAYERS=<n>
+  THRESHOLD=<t> BASE=1 BASELINE_EXPECT=new BASELINE_GATE=10
+  BASELINE_SHALLOW=0`.  Desktop the same with `GATE_CARDS=15 SHALLOW=17` and
+  `BASELINE_GATE=15 BASELINE_SHALLOW=17`.  The control is `main` HEAD when
+  queued, `95e5a0e`; the frozen copy differs from it only by this declaration
+  and by `expect_time`'s new argument, so the bots play as `95e5a0e`'s do.
+  The other seats are `HeuristicBot`, the score is the plain score of the
+  deal, `RESHUFFLE=8`.  The trials give the standard error and the time a
+  deal, nothing else; they do not change the budget.
+- **Counted runs, to come:** one per table that has a candidate, at the chosen
+  budget, arms as in the trial, seed base the clock at its start.  Each is
+  declared here with its budget and deal count once that table's timings and
+  trials are read and before it is queued.  Deal count: the fewest, in whole
+  tens of thousands, that brings the standard error to 0.015 by its trial;
+  capped at 36 hours of the machine each.
+- **Queue:** twelve pueue tasks, `budget-base-<client>-<players>-<threshold>`,
+  all from one frozen copy (`~/ab/tsap-oo-budget-base`, scripts
+  `target/budget-base/table.sh` and `queue.sh`), one at a time, in this order:
+  10 胡 then 8 胡; within each four, three, then two players; at each the web
+  then the desktop.  So the first is `budget-base-web-4-10` and the last
+  `budget-base-desktop-2-8`.  Each task is that table's four timings then its
+  three trials.
+
+| Task | Client | Players | 胡 | Eval table |
+| --- | --- | ---: | ---: | --- |
+| `budget-base-web-4-10` | web | 4 | 10 | `src/eval-16-base.bin` |
+| `budget-base-desktop-4-10` | desktop | 4 | 10 | `src/eval-16-base.bin` |
+| `budget-base-web-3-10` | web | 3 | 10 | `src/eval-16-base.bin` |
+| `budget-base-desktop-3-10` | desktop | 3 | 10 | `src/eval-16-base.bin` |
+| `budget-base-web-2-10` | web | 2 | 10 | `src/eval-16-2-base.bin` |
+| `budget-base-desktop-2-10` | desktop | 2 | 10 | `src/eval-16-2-base.bin` |
+| `budget-base-web-4-8` | web | 4 | 8 | `src/eval-16-8-base.bin` |
+| `budget-base-desktop-4-8` | desktop | 4 | 8 | `src/eval-16-8-base.bin` |
+| `budget-base-web-3-8` | web | 3 | 8 | `src/eval-16-8-base.bin` |
+| `budget-base-desktop-3-8` | desktop | 3 | 8 | `src/eval-16-8-base.bin` |
+| `budget-base-web-2-8` | web | 2 | 8 | `src/eval-16-2-8-base.bin` |
+| `budget-base-desktop-2-8` | desktop | 2 | 8 | `src/eval-16-2-8-base.bin` |
+
+How to read it: a win ships nothing by itself.  The call is the maintainer's
+against the timing (the page is also the mobile client, where the hint blocks
+the main thread).  On their call `bot` in `web/src/lib.rs` gets the budget at
+that table under a 底 of 1.  On insufficient data or a loss the table stays as
+it is; on a loss the deals that moved the most are traced first.  Each table
+is read on its own; none waits on another's verdict.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -4429,17 +4534,18 @@ shipped on the web).  What follows is undeclared: none of it has a declaration, 
 count or a run.  Each item that changes play needs its own timing (where it
 costs time), declaration and A/B.  In the order they would be taken up:
 
-1. The budget and the depths at the other rule sets.  `bot` turns the
-   budget, `deep` and `deeper` on only at 10 胡 with no 底 and no 點花.
-   Elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`, both with
-   no third claim and a budget of 0, but for both at four players at
-   8 胡 (P and Q) and at three (S and R) and at two (W and V).  Unmeasured, each table and each client
-   its own run: 8 胡 at four players (web: P, above, shipped; desktop: Q, above, shipped),
-   at three (desktop: R, above, shipped; web: S, above, shipped) and at two (desktop: V, above, shipped; web: W, above, shipped); a 底 of 1 at 10 胡 and at 8 胡 at each table size;
-   any other 底.  At these web tables the floor itself is also
-   unmeasured: H's two deep to 17, and at four players the gate of 15 with
-   two deep to 20.  Likeliest to win: every extension of the budget so far
-   has (+0.041 to +0.150 points a deal).
+1. The budget and the depths at the other rule sets.  With no 底 or 點花 the
+   budget is now shipped on both clients at every table size at 10 胡 and at
+   8 胡, while `deep` and `deeper` are turned on only at 10 胡 with no 底
+   and no 點花; elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`
+   (`(0, 17)` at 8 胡 with no 底 or 點花), both with no third claim, and under any 底 both still have a budget of 0.
+   The budget under a 底 of 1 at all twelve tables is X, declared above, its
+   timings and trials queued 2026-12-15 and not read.  Still undeclared, each
+   table and each client its own run: the depths and the gate of 0 under a 底
+   of 1; any other 底; and at the web's 8 胡 tables and its tables under a
+   底 the floor itself (H's two deep to 17, and at four players the gate of
+   15 with two deep to 20).  Likeliest to win: every extension of the budget
+   so far has won.
 2. Application B, k = 0 for Monte Carlo's playouts and leaves
    (`expectation.md`, application H, "Not started").  Its condition, a win
    in batch 4, has held for some time.  No client ships `MonteCarloBot`, so
@@ -4460,6 +4566,136 @@ costs time), declaration and A/B.  In the order they would be taken up:
    points, weights that vary with the state of the round, non-linear
    features.  That document gives no reason to expect the first to win and
    puts the second at two million deals or more.
+
+### The plan for items 2 to 6
+
+Written 2026-12-15, on the maintainer's word that all six items are to be taken
+up.  Item 1 is X, declared above and queued.  This is a plan, not a
+declaration: each item that changes play still gets its own declaration, with
+its deal count, written here or in its own document before its data.
+
+Common to all:
+
+- The machine runs one task at a time through pueue.  X's counted runs come
+  first; the runs below queue behind them through `ab/queue.sh`.
+- Nothing is built or tested on the machine while one of X's twelve timing
+  tasks is in flight, so the code below is written once they finish.  While a
+  counted run is in flight the working tree may be edited and checked, since
+  `ab/queue.sh` runs from a frozen copy.
+- Every A/B: control is `main` HEAD's own code, paired deals, a fresh seed
+  base, deal count declared before the data, verdict by the 95% CI (a CI that
+  straddles 0 is insufficient data).  A loss is traced (the deals that moved
+  the most) before it is called dead.
+- Deal counts are set from an uncounted smoke run at seed base 1 (its standard
+  error and its share of deals that part), never from a counted run.  Cap: 36
+  hours of the machine a run, as for X; a run whose count would pass the cap is
+  not queued and that is written down instead.
+- A change meant to leave play alone owes the harness reading zero deals that
+  part.
+- Order: 4, then 5, then 3, then 2, then 6.  4 alone besides 3 reaches players
+  today (`HeuristicBot` is the web's opponents); 3 waits on 5's first question;
+  2 changes nothing a player sees; 6 has the least reason to win.
+
+**Item 2, application B: k = 0 for Monte Carlo's playouts and leaves.**  In
+`expectation.md` (application H) two ways are ideas so far: the cheap one stops
+a playout early and takes a value in place of the played-out score; the dear
+one switches the playout policy from `HeuristicBot` to `ExpectBot`, tens of
+times dearer per playout.  Build the cheap one first as an off-by-default
+option on `MonteCarloBot` (`src/montecarlo.rs`): a playout ends at the seat's
+next decision and returns that hand's value, the exact DP at 10 cards or fewer
+and `Eval` at k = 0 (the hand valued as it stands) past that; `ab/` needs one
+new switch.  No client ships `MonteCarloBot`, so the time limit binds no client
+here; time a decision anyway to size the run.  A/B: `MonteCarloBot` with the
+option against `MonteCarloBot` without it, same samples and gate (`SAMPLES`,
+`BASELINE_SAMPLES`), `HeuristicBot` in the other seats, `RESHUFFLE=0` (the iron
+rule for Monte Carlo candidates: every replay is a search).  Scale already
+measured: gated Monte Carlo won +0.070 ± 0.026 over `HeuristicBot`
+(`expectation.md`, batch 3); target standard error 0.02, deal count from the
+smoke run.  A win ships nothing (no client seats this bot); it earns the
+head-to-head against the desktop's `ExpectBot`, declared then, which would
+decide whether a client ever seats it.  The dear one is designed only if the
+cheap one wins.  Insufficient data or a loss closes B, a loss after its trace.
+
+**Item 3, application C: the hint shows the chance to win.**  `Payoff::Win`
+already exists in `src/expect.rs` (1 for a win, 0 otherwise); `web/` asks only
+for `Payoff::Points` and the page shows only points.  Calibration gates
+building: batch 1 above measured predicted over actual win rate at 1.11 for 10
+cards or fewer, 0.97 for 11 to 14, 0.80 for 15 to 17, and 0.71 for 18 to 20.
+"Showing a probability that is off is worse than showing none"
+(`expectation.md`, application E, which adds the expected 胡), so C waits on
+item 5's first question.  Before building, declare a tolerance on predicted
+over actual by card band; show the chance only in bands that pass after item 5
+(if only the bands inside the gate pass, only there), and if none passes, do
+not build C and write that down.  Build: one more sweep of the same graph with
+`Payoff::Win` for the move the hint recommends, returned by `web/` beside the
+points and shown on the page in Chinese as the rest of the page is; the
+expected 胡 is a second payoff kind, added only after the chance to win is on
+the page.  Time the slowest move again as wasm against 455 ms (`expect_time`'s
+limit) before anything else, since the extra sweep is on the hint's path; past
+the limit it is not shown at that table.  Play must not change: the harness
+reads zero deals that part for the web's bot at each table size.  No A/B win
+is owed and none can be had (no deal count); the check is calibration, timing,
+and the zero, and C stops once passing bands and tables clear all three.
+
+**Item 4: the two uses left of the 胡 ceiling in `HeuristicBot`.**  Two
+candidates remain in `src/heuristic.rs` (`hu-ceiling.md`, batch 4): for `dead`
+(today `HeuristicBot::dead` assumes every card is exchanged for a general, so
+loose it blocks almost nothing), mark a hand dead when its ceiling
+(`ceiling::reach`) is below the threshold; for discards, do not discard the
+card that drops the ceiling below the threshold.  `HeuristicBot` is also every
+playout's policy and the web's opponents, so time its decision before and after
+using the examples (`cargo bench` is not assumed to exist) and note any
+noticeable slowdown in the declaration.  Run two A/Bs, each alone against
+`main` HEAD with plain `ab/run.sh` (four players, 10 胡, `RESHUFFLE=8`);
+rebase the second on the first only if the first wins and ships.  Sibling uses
+measured +0.002 ± 0.000 on 200,000 deals (555 part, a win) for the floor on
+`short` and −0.002 ± 0.000 on 400,000 deals (3,072 part, a loss) for the
+pair-eat rule in `draw`; expect effects of this size.  Set each deal count from
+a discarded 5,000-deal smoke run at seed 1, as for pair-eat (expect 200,000 to
+800,000 deals); past the cap, record it as not measurable at this size and
+close it, an ending `hu-ceiling.md` already names as likely.  Inside the gate
+`ExpectBot` already does both exactly (`expectation.md`, F), so gains come only
+where `HeuristicBot` plays (the web's opponents and the other seats of every
+A/B); a change shifts the opponents prior measurements used, so its declaration
+says so and nothing measured before is re-read.  A win ships on `main` as a bot
+change with its numbers in the changelog; insufficient data ships nothing; a
+loss closes after its trace.  Stop once both are decided or closed at the cap.
+
+**Item 5: the two open questions.**  Both are diagnostics; they change no play
+and need no A/B.  For 5a (long-hand win rate underestimated by 24%: `Loose` or
+h × 1.5, named above and neither measured), 15 to 17 cards read 0.80 without
+pruning, so `Loose` can account at most for the further step to 0.71 at 18 to
+20.  Rerun calibration (`examples/outlook.rs`) on fresh deals at h × 1.0,
+× 1.25, and × 1.5 by the same card bands, and at 18 to 20 cards compare
+`Discards::Loose` against unpruned graphs on 5b's sample; declare the rounds,
+seed, and calibrated ratio beforehand, and queue through pueue (hours of
+offline compute).  For 5b (how far off labels at 18 cards or more are), build
+both graphs offline on a sample of 18-to-20-card hands (unpruned has
+1.2 × 10⁸ edges at 18 cards, measured, so the sample is small and its size is
+declared from the time one graph takes) and report the bias and RMSE of the
+root's value and how often the best move differs, against batch 2's yardstick
+(k = 1 tolerates a leaf error of σ 2 and a bias of ±1).  Within tolerance,
+strike the question out as "not the bottleneck" and stop with no retraining.
+Outside it, there is a candidate at last: an `Outlook` whose h depends on the
+stage of the round, or labels from unpruned graphs; either means relabelling
+and retraining `Eval`, with its own declaration, timing, and A/B at every table
+that reads the table.  5a's answer is also C's condition.
+
+**Item 6: `stronger-bot.md`, route 2, "Not yet tried".**  First, average the
+grade in points: `HeuristicBot::draw` averages the grade over cards that may be
+drawn, and because the curve bends, converting to points first changes eat and
+pong decisions.  Cheap to build; run one A/B, last, with its deal count from
+the smoke run (`stronger-bot.md` gives no reason to expect a win).  A win ships
+on `main` as a `HeuristicBot` change; a loss (after its trace) or insufficient
+data closes it without a second run.  Second, weights varying with the state of
+the round: fitting by pile segment showed loose cards cheaper and waiting
+dearer later in the round, yet swapping the whole set showed no difference, and
+`stronger-bot.md` puts a segmented version at two million deals or more (even
+with `RESHUFFLE=8` needing about a fifth of the deals, likely still past the
+cap).  Plan only to the smoke run: fit by segment (`examples/fit.rs`) on deals
+never used for a verdict, smoke, queue only if the count fits the cap, else
+stop and record it.  Third, non-linear or new features are not planned: those
+are routes 3 and 4, which `ExpectBot` and `Eval` already are.
 
 Decided and not to be reopened: no client's gate by card count goes past 15
 (`expectation.md`, D5, 2026-12-02; since 2026-12-13 the gate may move by the

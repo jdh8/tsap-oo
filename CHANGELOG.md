@@ -69,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `examples/expect_time.rs` takes the 底 as a ninth argument, `[base]`
+  (default 0, none), so a table under a 底 can be timed (`doc/eval.md`, X).
+  It changes no bot's play.
 - Layer-budget search past the gate of 15 for the desktop at three players at
   8 胡 with no 底 or 點花 (`doc/eval.md`, R; shipped 2026-12-14, on the
   maintainer's call): `bot` in `web/src/lib.rs` now calls
