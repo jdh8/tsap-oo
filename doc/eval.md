@@ -5394,6 +5394,15 @@ round and loses late (`hu-ceiling.md`, "The discard rule").  Item 4 is
 decided: one of the two won, so nothing is rebased and measured again, and
 item 6 may start.
 
+Read 2026-12-16, `plan-montecarlo-leaf-run` (pueue 51): **a loss.**  58,000
+deals, seed base 2,100,600,000, control `7e4d4f8`, 128 samples on both sides,
+gate of 10 cards, `RESHUFFLE=0`: 2,769 deals differ (4.8%), −0.067 ± 0.027
+points a deal, 95% CI [−0.119, −0.014]; seat 1 wins 24.40% against 24.53%, in
+30 minutes.  Nothing ships and the dear variant, `ExpectBot` as the playout
+policy, is not designed.  The patch is kept as
+`research/montecarlo-leaf.patch`.  B is not closed yet: a loss owes its trace,
+and `ab/` writes none under `RESHUFFLE=0`, so `TRACE` made no file.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the

@@ -1,0 +1,234 @@
+diff --git a/ab/src/main.rs b/ab/src/main.rs
+index 2047148..d6e1d4c 100644
+--- a/ab/src/main.rs
++++ b/ab/src/main.rs
+@@ -7,7 +7,9 @@
+ //! seat a `MonteCarloBot` of that many samples as the candidate instead, and
+ //! `PEEK` as well to seat the Peeker.  `GATE_CARDS` and `GATE_SHANTEN` gate
+ //! the `MonteCarloBot` (`MonteCarloBot::gated`): it searches only with that
+-//! many concealed cards or fewer, or within that shanten.  Set `EXPECT` to
++//! many concealed cards or fewer, or within that shanten; with `LEAF` its
++//! playouts are short (`MonteCarloBot::short`), which the control's never
++//! are.  Set `EXPECT` to
+ //! seat an `ExpectBot` instead, its `Outlook::new` h scaled by that factor
+ //! (1.5 is `ExpectBot::new`'s at four), or with `FOUR` the table of four's
+ //! under the same threshold whatever the table (`Outlook::default` at 10
+@@ -208,7 +210,12 @@ fn candidate_bot(rules: &new::Rules, seed: u64) -> Box<dyn new::Strategy> {
+     // `GATE_CARDS` and `GATE_SHANTEN` are `MonteCarloBot::gated`'s two.
+     let cards = gate("GATE_CARDS").unwrap_or(usize::MAX);
+     let shanten = gate("GATE_SHANTEN").map(|n| n as u32);
+-    Box::new(new::MonteCarloBot::new(rules, n, rng).gated(cards, shanten))
++    let mut bot = new::MonteCarloBot::new(rules, n, rng).gated(cards, shanten);
++    // `LEAF` ends its playouts at the seat's next decision.
++    if std::env::var_os("LEAF").is_some() {
++        bot = bot.short(rules);
++    }
++    Box::new(bot)
+ }
+ 
+ fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>> {
+diff --git a/examples/gate.rs b/examples/gate.rs
+index abf016f..5614f2b 100644
+--- a/examples/gate.rs
++++ b/examples/gate.rs
+@@ -6,6 +6,8 @@
+ //! ```sh
+ //! cargo run --release --example gate -- [rounds] [seed base] [threads] [samples]
+ //! ```
++//!
++//! With `LEAF` set its playouts are short ([`MonteCarloBot::short`]).
+ use rand::SeedableRng as _;
+ use rand::rngs::SmallRng;
+ use std::cell::RefCell;
+@@ -68,8 +70,12 @@ fn play(seed: u64, samples: usize) -> Vec<Decision> {
+     let log = Rc::<RefCell<Vec<Decision>>>::default();
+     let mut seats =
+         Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
++    let mut mc = MonteCarloBot::new(&rules, samples, rng);
++    if std::env::var_os("LEAF").is_some() {
++        mc = mc.short(&rules);
++    }
+     seats[1] = Some(Box::new(Timed {
+-        mc: MonteCarloBot::new(&rules, samples, rng),
++        mc,
+         greedy: HeuristicBot::new(&rules),
+         log: Rc::clone(&log),
+     }));
+diff --git a/src/expect.rs b/src/expect.rs
+index 1a7818d..2e3d209 100644
+--- a/src/expect.rs
++++ b/src/expect.rs
+@@ -714,6 +714,9 @@ pub struct ExpectBot {
+     deeper: usize,
+     /// [`Prune::budget`] past the gate
+     budget: usize,
++    /// Whether a graph past the gate is no claim deep: see
++    /// `MonteCarloBot::short`
++    flat: bool,
+     /// Unseen cards taken for gone: see [`gone_mut`](Self::gone_mut)
+     gone: Hand,
+     /// Whether a discard is worth less by its [`Giveaway::cost`]
+@@ -771,6 +774,7 @@ impl ExpectBot {
+             shallow: None,
+             deeper: 0,
+             budget: 0,
++            flat: false,
+             gone: Hand::EMPTY,
+             wary: false,
+             kept: Kept::new(rules),
+@@ -846,6 +850,16 @@ impl ExpectBot {
+         self
+     }
+ 
++    /// The same bot, past its gate, valuing the hand each answer leaves as
++    /// it stands by [`shallow`](Self::shallow)'s tables, no claim looked
++    /// ahead: k = 0 of `doc/eval.md`, for `MonteCarloBot::short`
++    #[cfg(feature = "rand")]
++    #[must_use]
++    pub(crate) const fn flat(mut self) -> Self {
++        self.flat = true;
++        self
++    }
++
+     /// The same bot discarding by each card's value less its
+     /// [`Giveaway::cost`], what the public cards say it gives the next
+     /// seat, wherever it values discards in points; its claims are as
+@@ -898,6 +912,7 @@ impl ExpectBot {
+             return None;
+         }
+         Some(Some(match cards {
++            _ if self.flat => 0,
+             _ if cards <= self.deeper => 3,
+             _ if cards <= *deep => 2,
+             _ => 1,
+diff --git a/src/montecarlo.rs b/src/montecarlo.rs
+index f767995..817a8bd 100644
+--- a/src/montecarlo.rs
++++ b/src/montecarlo.rs
+@@ -1,7 +1,7 @@
+ //! A bot that samples the hidden cards and plays every choice out.
+ 
+ use crate::round::{Claim, ClaimOptions, Phase, Round, RoundError};
+-use crate::{Game, HeuristicBot, Rules, Seat, Strategy, View};
++use crate::{Eval, ExpectBot, Game, HeuristicBot, Rules, Seat, Strategy, View};
+ use rand::Rng;
+ use susik::Card;
+ 
+@@ -38,6 +38,9 @@ pub struct MonteCarloBot<R> {
+     cards: usize,
+     /// The shanten within which it searches whatever the cards
+     shanten: Option<u32>,
++    /// What values a playout at the seat's next decision: see
++    /// [`short`](Self::short)
++    leaf: Option<ExpectBot>,
+ }
+ 
+ impl<R: Rng> MonteCarloBot<R> {
+@@ -50,6 +53,7 @@ impl<R: Rng> MonteCarloBot<R> {
+             policy: HeuristicBot::new(rules),
+             cards: usize::MAX,
+             shanten: None,
++            leaf: None,
+         }
+     }
+ 
+@@ -67,6 +71,19 @@ impl<R: Rng> MonteCarloBot<R> {
+         self
+     }
+ 
++    /// The same bot for `rules` with short playouts: one ends at the seat's
++    /// next decision and is worth what [`ExpectBot::new`] values its best
++    /// answer at in points, by the whole graph with 10 concealed cards or
++    /// fewer and past that by [`Eval::of`]'s tables on each hand an answer
++    /// leaves, as it stands (`doc/eval.md`, application B).  A round that
++    /// ends first is worth its score, and a decision the tables do not
++    /// reach is played on.
++    #[must_use]
++    pub fn short(mut self, rules: &Rules) -> Self {
++        self.leaf = Some(ExpectBot::new(rules).shallow(Eval::of(rules), 0).flat());
++        self
++    }
++
+     /// Whether the gate of [`gated`](Self::gated) lets `view` be searched
+     fn open(&mut self, view: &View<'_>) -> bool {
+         let discarding = matches!(view.phase(), Phase::Discard(_));
+@@ -94,7 +111,7 @@ impl<R: Rng> MonteCarloBot<R> {
+             let mut scores = actions.iter().map(|&action| {
+                 let mut round = world.clone();
+                 act(&mut round, action).expect("the round offered this action");
+-                f64::from(playout(&mut self.policy, round, view.seat()))
++                playout(&mut self.policy, &mut self.leaf, round, view.seat())
+             });
+             let base = scores.next().expect("two actions or more");
+             for (gain, score) in gains[1..].iter_mut().zip(scores) {
+@@ -114,17 +131,38 @@ impl<R: Rng> MonteCarloBot<R> {
+     }
+ }
+ 
+-/// Play `round` out with `policy` in every seat; what `seat` scores
+-fn playout(policy: &mut HeuristicBot, mut round: Round, seat: Seat) -> i32 {
++/// Play `round` out with `policy` in every seat; what `seat` scores, or
++/// with `leaf` what it values `seat`'s next decision at where it values
++/// one in points
++fn playout(
++    policy: &mut HeuristicBot,
++    leaf: &mut Option<ExpectBot>,
++    mut round: Round,
++    seat: Seat,
++) -> f64 {
+     loop {
+         match round.phase() {
+             Phase::Claim(s) => {
+                 let options = round.claim_options(s);
+-                let claim = policy.claim(&View::new(&round, s), &options);
++                let view = View::new(&round, s);
++                if s == seat
++                    && let Some(leaf) = leaf.as_mut()
++                    && leaf.searches(&view, view.hand().len())
++                {
++                    return leaf.claims(&view, &options)[0].1;
++                }
++                let claim = policy.claim(&view, &options);
+                 round.claim(s, claim)
+             }
+             Phase::Discard(s) => {
+-                let card = policy.discard(&View::new(&round, s));
++                let view = View::new(&round, s);
++                if s == seat
++                    && let Some(leaf) = leaf.as_mut()
++                    && leaf.searches(&view, view.hand().len() - 1)
++                {
++                    return leaf.discards(&view)[0].1;
++                }
++                let card = policy.discard(&view);
+                 round.discard(s, card)
+             }
+             Phase::Finished => break,
+@@ -133,7 +171,7 @@ fn playout(policy: &mut HeuristicBot, mut round: Round, seat: Seat) -> i32 {
+     }
+     let mut game = Game::new(*round.rules(), round.dealer());
+     game.settle(round.result().expect("the round is finished"));
+-    game.scores()[seat.index()]
++    f64::from(game.scores()[seat.index()])
+ }
+ 
+ impl<R: Rng> Strategy for MonteCarloBot<R> {
+@@ -186,4 +224,18 @@ mod tests {
+         let mut table = Table::new(round, seats);
+         assert_eq!(table.run(), Ok(Step::Finished));
+     }
++
++    /// With short playouts too, searching from the deal: the tables value
++    /// the long hands and the whole graph the short ones.
++    #[test]
++    fn plays_a_round_with_short_playouts() {
++        let rules = Rules::new();
++        let mut rng = SmallRng::seed_from_u64(1);
++        let round = Round::deal(rules, Seat::ALL[0], &mut rng);
++        let mut seats =
++            Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
++        seats[1] = Some(Box::new(MonteCarloBot::new(&rules, 2, rng).short(&rules)));
++        let mut table = Table::new(round, seats);
++        assert_eq!(table.run(), Ok(Step::Finished));
++    }
+ }
