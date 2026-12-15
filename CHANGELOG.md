@@ -39,6 +39,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slowest move 19.98 to 338.56 ms and mean 0.80 to 63.07 ms in wasm under
   node on the Apple M4.  It is a win, and not shipped: whether it ships is
   the maintainer's call.
+- Checked a gate of 0 against the shipped gate of 15 (`doc/eval.md`, T and U;
+  `examples/gate_budget.rs`, pueue `gate-budget-check`, frozen copy `afa4a1d`,
+  same tree as `02a0a0f` on main, seed base 1797290750, 3,000 rounds a table,
+  3.6 hours in all on the Apple M4): all five desktop tables pass natively
+  against 500 ms (1 to 8 hands cut a table, all at 15 cards; 3 move changes in
+  all, each losing 0.0000 points, upper 95% end 0.00000 a deal; past 500 ms
+  2 → 0, gate 15 slowest 617.21 ms, gate 0 slowest 382.31 ms), and the web
+  table (four players at 10 胡, `(15, 20)`, budget 5,000,000, wasm under node,
+  limit 455 ms) passes (23 hands cut at 15 cards, 1 move change losing 0.0000
+  points, upper 95% end 0.00000; slowest 717.51 → 347.01 ms, past 455 ms
+  2 → 0).  No bot's play changes and the gate stays at 15; each table may ship
+  on the maintainer's call with no A/B, the desktop's lower tier with the web.
 
 ### Changed
 

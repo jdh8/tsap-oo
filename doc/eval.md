@@ -3791,6 +3791,47 @@ rule, reading, and caveats as T's amended check, with no new rule.
   about 35 minutes, from a frozen copy of this declaration's commit
   (`~/ab/tsap-oo-gate-check-eight-two`).
 
+Read 2026-12-15, the check (pueue `gate-budget-check`,
+`examples/gate_budget.rs`, frozen copy `afa4a1d` (the unsigned twin, same
+tree, of `02a0a0f` on main); seed base 1797290750 for all six tables, 3,000
+rounds a table; 3.6 hours in all on the Apple M4 through the queue at
+`nice -n19`, single-threaded, alone in the queue): natively against the
+500 ms limit, **all five desktop tables pass**.  Every table has its upper 95%
+end of points lost a deal under 0.01 and every gate-0 move on a hand of 15
+cards or fewer inside 500 ms.
+
+| Table | Hands of 15 or fewer | Cut | Move changes | Points lost a deal, upper 95% | Slowest, gate 15 → gate 0 (ms) | Past 500 ms, gate 15 → gate 0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| four at 10 胡 | 11,870 | 2 | 0 | 0.00000 | 525.83 → 355.53 | 1 → 0 |
+| three at 10 胡 | 13,100 | 1 | 0 | 0.00000 | 311.80 → 299.41 | 0 → 0 |
+| two at 10 胡 | 14,738 | 3 | 1 | 0.00000 | 463.47 → 325.04 | 0 → 0 |
+| four at 8 胡 | 10,629 | 8 | 2 | 0.00000 | 617.21 → 348.11 | 1 → 0 |
+| three at 8 胡 | 12,006 | 4 | 0 | 0.00000 | 427.86 → 382.31 | 0 → 0 |
+
+Every cut hand has 15 cards.  The three changed moves each lose 0.0000 points
+to four decimals by the gate-15 graph's values.  So few changes make the
+normal interval rough, as the declaration warned; the count and the worst are
+what to read.
+
+The gate-15 bot, which ships, passed 500 ms inside the gate at two tables, one
+hand each (525.83 and 617.21 ms); both are hands the budget cuts, and at a
+gate of 0 they took 355.53 and 310.90 ms.  Each was timed three times more and
+the median counted, so they are not stalls.  The mean time inside the gate
+does not move (12 to 18 ms at every table in both arms).
+
+Outside the test, reported as declared: past 15 cards, where the two bots are
+one, moves went past 500 ms at three tables: 4 of 12,205 at four players at
+10 胡 (slowest 537.24 ms), 2 of 12,622 at three players at 10 胡 (547.74 ms),
+and 1 of 12,325 at three players at 8 胡 (510.25 ms).  Those moves are timed
+once, with no repeat, so a stall is not ruled out.  A gate of 0 neither causes
+nor cures them.  The 300-round timings that chose the budget of 8,000,000 met
+none.
+
+Each table's gate of 0 may ship on the maintainer's call with no A/B; nothing
+ships from this by itself, no bot's play changes, and the gate stays at 15
+until then.  The desktop at two players at 8 胡 has its own check,
+`gate-budget-check-eight-two`.
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -3885,6 +3926,25 @@ T's rules for a pass and a fail.  Here it runs as wasm under node
 (`wasm32-wasip1`) with the web's `(15, 20)` and budget of 5,000,000 at four
 players at 10 胡, 3,000 rounds on the same seed base, against the limit of
 455 ms, last in the same task.
+
+Read 2026-12-15, the check (pueue `gate-budget-check`, last in the same task,
+`examples/gate_budget.rs`, frozen copy `afa4a1d` (the unsigned twin, same
+tree, of `02a0a0f` on main); seed base 1797290750, 3,000 rounds; wasm under
+node on the Apple M4 through the queue at `nice -n19`, single-threaded, alone
+in the queue, part of the 3.6 hours in all): at four players at 10 胡,
+`(15, 20)`, budget 5,000,000, against the 455 ms limit, **the table passes**.
+Of 11,434 hands of 15 cards or fewer, 23 are cut, all at 15 cards; 1 changes
+the move, losing 0.0000 points, and the upper 95% end of points lost is
+0.00000 a deal (under 0.01).  The slowest move inside the gate goes from
+717.51 ms at gate 15 to 347.01 ms at gate 0, and hands past 455 ms go from 2
+(717.51 and 550.51 ms, medians of three repeats) to 0; those two hands took
+202.81 and 316.41 ms at a gate of 0.  By the benchmark ratio (0.46), 717.51 ms
+is about 1.56 s on an iPhone 11 (no phone timed).  Past the gate, the slowest
+of 12,274 moves is 412.56 ms, none past the limit.
+
+The gate of 0 may ship on the maintainer's call with no A/B, the desktop's
+lower tier with it; nothing ships from this by itself, no bot's play changes,
+and the gate stays at 15 until then.
 
 ### V: the desktop's budget at two players at 8 胡
 
@@ -4234,8 +4294,9 @@ their timings, trials and counted runs read (R a win, shipped on the desktop;
 S a win, shipped on the web); T and U, the budget inside
 the gate on the desktop and on the web, are declared above, their
 timings and trials read (no deal parts) and a check of 3,000 rounds a table
-declared in place of their counted runs and queued, with the desktop at two
-players at 8 胡 declared behind it; V and W, 8 胡 at two players on the desktop and
+in place of their counted runs read (all six tables pass; not shipped, the
+maintainer's call), with the check of the desktop at two players at 8 胡
+declared behind it; V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
 their counted runs read (V a win, shipped on the desktop; W a win, not
 shipped, the maintainer's call).  What follows is undeclared: none of it has a declaration, a deal
