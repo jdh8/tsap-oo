@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   real overrun, and three at 8 胡 had none (slowest 489.12 ms).  In an
   undeclared replay, all four-player medians were under 500 ms and the
   three-player hand's medians were 489.00 to 506.56 ms.  The budget stays at
-  8,000,000 until the maintainer decides; no bot's play changes.
+  8,000,000, on the maintainer's call; no bot's play changes.
 
 ### Changed
 

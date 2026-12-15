@@ -3920,6 +3920,9 @@ to the limit; the excess is about 1% on the replay's medians.
 Nothing ships, and no bot's play changes.  A smaller budget would be its own
 declaration, with its own timing and check.
 
+Decided 2026-12-15, by the maintainer: the budget stays at 8,000,000 at both
+tables, the overruns above known.
+
 ### U: the budget inside the gate, on the web
 
 Declared 2026-12-13, before any deal of it is played or timed.
@@ -4419,7 +4422,7 @@ in place of their counted runs read (all six tables pass, and so does the
 desktop at two players at 8 胡, checked behind them; shipped
 2026-12-15 at all seven), with the desktop's slow moves past 15 cards timed
 again and read (real overruns at four and three players at 10 胡 by the
-declared rule; the budget of 8,000,000 waits on the maintainer); V and W, 8 胡 at two players on the desktop and
+declared rule; the budget stays at 8,000,000, on the maintainer's call); V and W, 8 胡 at two players on the desktop and
 on the web, are declared above, their timings and trials read, with
 their counted runs read (V a win, shipped on the desktop; W a win,
 shipped on the web).  What follows is undeclared: none of it has a declaration, a deal
