@@ -5265,6 +5265,11 @@ inconclusive, seed base 1, control `7e4d4f8`, 4 seconds.  70 of the deals that
 part move up and 62 down; the four worst lose 31 to 34 points each.  A
 standard error of 0.003 takes 5,000 × (0.021 / 0.003)² = 245,000 deals.
 
+Read 2026-12-16, `plan-grade-points-smoke-2`, not counted: 284 of 5,000 deals
+part, 5.7%, +0.037 ± 0.026 points a deal, 95% CI [−0.014, +0.089],
+inconclusive, seed base 1, control `7e4d4f8`, 8 seconds.  It sizes no counted
+run: the curve is fitted again first (the rulings below).
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
