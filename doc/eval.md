@@ -5288,6 +5288,39 @@ differ, +0.041 ± 0.170 points a deal, 95% CI [−0.293, +0.375], inconclusive,
 seed base 1, control `7e4d4f8`, `RESHUFFLE=0`, 25 seconds.  A standard error
 of 0.02 takes 800 × (0.170 / 0.02)² = 57,800 deals.
 
+Ruled 2026-12-16, by the maintainer, before any counted deal of items 2 to 6
+or of X is played:
+
+- **Item 4.**  Both patches run as written: `dead` at g = 1 with the floor on
+  `short` removed, the discard rule at g = 0 as a hard filter.  A win ships on
+  `main` without another call.  If both win, the second is rebased on the
+  first and measured again before it ships.  A loss is traced before any
+  variant is proposed.  X finishes against the old opponents from its frozen
+  copy, and its verdicts stand.
+- **Item 6.**  `grade-points` waits until item 4 is decided; then its curve is
+  fitted again (about 17 minutes) and its smoke run again.  The fit by pile
+  segment also starts then, and its A/B is queued only if its smoke's deal
+  count fits the cap of 36 hours.  Both are fitted at four players at 10 胡: a
+  win there ships at that table only, without another call.
+- **Item 2.**  The gate stays at 10 cards, so the run tests the exact DP's
+  leaves only.  A wider gate waits for a win.
+- **X.**  Every table that wins at its declared budget ships, without another
+  call.  A loss or insufficient data leaves the table as it is.
+- **Item 3.**  A band of card counts passes only if the whole 95% CI of
+  predicted over actual wins lies inside 0.85 to 1.15; one that straddles an
+  edge is not shown.  The chance is shown only for hands solved exactly, in
+  bands that pass, at four players at 10 胡.  If no band passes, it is not
+  built.
+- **Item 5a.**  Rounds from task 27 for a standard error of 0.02 in the widest
+  band; if that passes 36 hours it goes back to the maintainer.
+- **Item 5b.**  The largest multiple of 100 rounds that fits in 6 hours, at
+  most 1,000, skipped past 12 GB of memory.  It passes if the bias is within
+  ±1 point and the RMSE at most 2, at 18, 19 and 20 cards and overall.  A pass
+  closes the question; a fail brings a plan for retraining to the maintainer
+  and starts nothing.
+- **Order.**  The short runs declared below go ahead of X's counted runs,
+  which changes the order declared above; then X, then 5b, then 5a.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
