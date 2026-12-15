@@ -69,6 +69,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HeuristicBot`, the web's opponents and the policy behind the searching
+  bots, takes a hand for dead when its 胡 ceiling with at most one general
+  from outside is below the threshold (`doc/hu-ceiling.md`, "`dead` by the
+  ceiling"), so it no longer pongs or eats into a hand that cannot win.  The
+  floor the ceiling put on `Terms::short` is gone, as it would always be 0.
+  A/B (pueue `plan-ceiling-dead-run`, control `7e4d4f8`, `RESHUFFLE=8`,
+  200,000 deals declared before the data, seed base 2100000000): 14,535 deals
+  part, seat 1 wins 24.34% against 24.19%, candidate minus control +0.066 ±
+  0.003 points a deal, 95% CI [+0.061, +0.071], a win.  100,000 rounds of four
+  bots take no longer than before.
 - `examples/expect_time.rs` takes the 底 as a ninth argument, `[base]`
   (default 0, none), so a table under a 底 can be timed (`doc/eval.md`, X).
   It changes no bot's play.

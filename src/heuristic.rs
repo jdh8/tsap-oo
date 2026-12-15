@@ -50,9 +50,7 @@ pub struct Terms {
     /// Cards outside every meld
     pub loose: i32,
     /// Half-胡 the melds fall short of the threshold, after the half-胡
-    /// the 搭子 among the loose cards may bring; at least the half-胡 the
-    /// hand's [`ceiling`] with at most one general from outside falls
-    /// short, the most its layout can reach if every card it wants comes
+    /// the 搭子 among the loose cards may bring
     pub short: i32,
     /// Unseen copies of the loose cards, each of which would pair one
     pub own: i32,
@@ -256,9 +254,13 @@ impl HeuristicBot {
     /// The terms of `hand`'s grade when its melds must be worth `need` to
     /// win, unless it is dead: of its two layouts, the one that grades
     /// higher
+    ///
+    /// A hand is dead by [`dead`](Self::dead), or when its [`ceiling`] with
+    /// at most one general from outside, the most its layout can reach if
+    /// every card it wants comes, is short of `need`.
     fn terms_of(&mut self, hand: Hand, need: i32) -> Option<Terms> {
         let laid = self.laid(hand);
-        if self.dead(hand, &laid, need) {
+        if self.dead(hand, &laid, need) || self.reach(hand) < need {
             return None;
         }
         // The winning card melds with at most two others, so a hand that
@@ -268,7 +270,6 @@ impl HeuristicBot {
         } else {
             self.waits(hand, need)
         };
-        let short = (2 * (need - self.reach(hand))).max(0);
         laid.layouts
             .into_iter()
             .zip(COSTS)
@@ -280,7 +281,7 @@ impl HeuristicBot {
                 Terms {
                     hu,
                     loose,
-                    short: (2 * (need - hu) - hope).max(short),
+                    short: (2 * (need - hu) - hope).max(0),
                     own,
                     kept,
                     lonely,

@@ -23,7 +23,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The `ceiling` solver and its tests | no, to be measured at zero deals that part | all tests pass | done |
 | 2 | The probe's A/B, with groups declared beforehand | candidate | see batch 2 | done: loss overall (−2.173 ± 0.008, CI [−2.189, −2.156]); A +0.0143 and B +0.0254 points a deal, both CIs above 0 → batch 3 (800,000 deals, seed 1794940763, control 168e1e4) |
 | 3 | The narrowed rule, an A/B on a new seed | yes | commit only on a win | done: win (+0.053 ± 0.002, CI [+0.049, +0.056]; 800,000 deals, seed 1794947206, control 5b62dc6) |
-| 4 | Other uses of the ceiling | candidate | a win in batch 2 or 3 | in progress: the node counts are measured and dynamic programming does not take over (`research/dp-nodes.md`); the floor on `short`, win (+0.002 ± 0.000, CI [+0.001, +0.003]; 200,000 deals, seed 1794954270, control 7ad669b); the pair-eat rule in `draw`, loss (−0.002 ± 0.000, CI [−0.003, −0.001]; 400,000 deals, seed 1794956595, control 39d37b2) |
+| 4 | Other uses of the ceiling | candidate | a win in batch 2 or 3 | in progress: the node counts are measured and dynamic programming does not take over (`research/dp-nodes.md`); the floor on `short`, win (+0.002 ± 0.000, CI [+0.001, +0.003]; 200,000 deals, seed 1794954270, control 7ad669b); the pair-eat rule in `draw`, loss (−0.002 ± 0.000, CI [−0.003, −0.001]; 400,000 deals, seed 1794956595, control 39d37b2); `dead` by the ceiling, win (+0.066 ± 0.003, CI [+0.061, +0.071]; 200,000 deals, seed 2100000000, control 7e4d4f8) |
 
 ## Why the original experiment was replaced
 
@@ -303,8 +303,8 @@ milliseconds.  So dynamic programming does not take over batch 4 and the
 four items are done one by one; the gated dynamic programme is left to
 route 3.  The candidates:
 
-- **`dead`.**  It now assumes every card is exchanged for a general, so
-  loose that it blocks almost nothing.
+- **`dead`.**  It assumed every card is exchanged for a general, so
+  loose that it blocked almost nothing.  Done, win, see below.
 - **`short` and `hope`.**  Replace the 搭子's count of half 胡 with "how far
   the ceiling is from the threshold".  Done, see below.
 - **Discards.**  Do not discard the card that drops the ceiling below the
@@ -388,6 +388,35 @@ little to "pass", and that bias is useful.  Agreement is not the goal; to
 change `draw`, the threshold of eats and pongs against "pass" in `claims`
 has to be looked at with it.  The candidate is kept as
 `research/hu-ceiling-draw-pairs.patch`.
+
+### `dead` by the ceiling (measured, win)
+
+The candidate: a hand whose ceiling with one general from outside (g = 1, as
+for the floor on `short`) is below the threshold is dead, graded −32,000
+like the hands the old bound finds.  The floor on `short` goes, being always
+0 on a hand that is still graded.  Shipped 2026-12-16 (`eval.md`, "Items 2 to
+6: authored and queued").
+
+| Deals | seed base | Part | Points a deal | 95% CI | Verdict |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 200,000 | 2100000000 | 14,535 | +0.066 ± 0.003 | [+0.061, +0.071] | win |
+
+The deal count was set before the run from a smoke test of 5,000 deals (seed
+1, not counted: 8.0% part).  Control `7e4d4f8`.  100,000 rounds of four bots
+take no longer than before.  The deals that part, by what the two do there:
+
+| Control → candidate | Part | Points each | Standard error | Points a deal |
+| --- | ---: | ---: | ---: | ---: |
+| another discard | 4,791 | +0.862 | 0.065 | +0.0206 |
+| pong → pass | 3,940 | +1.281 | 0.077 | +0.0252 |
+| pair eat → pass | 3,981 | +0.976 | 0.061 | +0.0194 |
+| every other claim | 1,823 | +0.044 | 0.071 | +0.0004 |
+
+What was learnt: a price is not enough.  The floor on `short` saw the same
+ceilings and took off 64 for each half 胡 missing, which moved 0.28% of the
+deals and +0.002 points; calling the same hands dead moves 7.3% and +0.066.
+A pong or a pair eat that leaves no way to the threshold was still being
+taken for the loose cards it saves.
 
 ## Wrapping up each batch
 

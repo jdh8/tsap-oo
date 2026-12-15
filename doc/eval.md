@@ -5378,6 +5378,13 @@ and 10 decisions only.  The counts differ, so the switch does switch.  The
 short playout is cheap only where `Eval` would be its leaf; inside the gate,
 where the DP is, it looks about twice as dear.
 
+Read 2026-12-16, `plan-ceiling-dead-run` (pueue 49): **a win, shipped on
+`main` the same day** by the ruling above.  200,000 deals, seed base
+2,100,000,000, control `7e4d4f8`, `RESHUFFLE=8`: 14,535 deals part (7.3%),
++0.066 ± 0.003 points a deal, 95% CI [+0.061, +0.071]; seat 1 wins 24.34%
+against 24.19%.  The reading by kind of decision is in `hu-ceiling.md`,
+"`dead` by the ceiling".
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
