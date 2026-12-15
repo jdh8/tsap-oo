@@ -5270,6 +5270,19 @@ part, 5.7%, +0.037 ± 0.026 points a deal, 95% CI [−0.014, +0.089],
 inconclusive, seed base 1, control `7e4d4f8`, 8 seconds.  It sizes no counted
 run: the curve is fitted again first (the rulings below).
 
+Read 2026-12-16, `plan-calibration-time-unpruned-2` (`LEAST=18 nodes 20 1 20
+0`, h × 1, Apple M4): 48 decisions with 18 cards or more after the discard in
+20 rounds, 93 seconds, peak memory 5.6 GB (4.3 GB resident).
+
+| Cards | Decisions | Nodes | Edges | Build ms | Sweep ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 20 | 1,098,473 | 117,511,230 | 1,508 | 2,285 |
+| 19 | 5 | 337,730 | 29,711,199 | 315 | 512 |
+| 18 | 23 | 213,122 | 17,741,190 | 243 | 327 |
+
+Nodes, edges and times are means a decision.  Memory is under the 12 GB at
+which 5b is skipped, on 20 rounds only.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
