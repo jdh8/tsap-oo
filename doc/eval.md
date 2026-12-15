@@ -5151,7 +5151,7 @@ directory each (`plan-<slug>-check2`, ids 31 to 36) and all six pass every
 step, the new tests among them (38 unit tests with `ceiling-discard`, 37 with
 `montecarlo-leaf` and with `grade-points`, against 36).  The three zero checks
 pass: task 18 reads 0 differ on 300 deals, task 19 0 differ on 500, task 20
-0 part on 20,000.  No smoke run or timing is read.
+0 part on 20,000 (task 20 measured the wrong bot: corrected below).  No smoke run or timing is read.
 
 Not queued, and why:
 
@@ -5184,6 +5184,22 @@ run's deal count here before queueing it (cap 36 hours; past the cap it is
 recorded and closed).  A zero check passes on `0 part` (for
 `plan-montecarlo-leaf-zero`, `0 differ`) with `Verdict: inconclusive`.  X's
 counted runs go ahead of every counted run here.
+
+Corrected 2026-12-16, task 20 (`plan-grade-segments-zero`): it does not pass,
+it measured the wrong bot.  `target/plan/queue.sh` sets a task's environment
+as `VAR=x add ...` with `add` a shell function, and in macOS's `/bin/sh` such
+an assignment stays set for every later call.  So task 20 inherited
+`EXPECT=new GATE_CARDS=10 SHALLOW=17` and `BASELINE_EXPECT=new
+BASELINE_SHALLOW=17` from task 19, and both arms played `ExpectBot`.  0 part
+on 20,000 deals says that bot does not move, not that `HeuristicBot` does not,
+which is what the patch changes.  The check is owed again.
+
+The same leak reaches tasks 21 to 30.  It spoils the A/Bs among them (21, 23,
+29, 30: `ExpectBot` in the candidate's seat) and stops 25 (`nodes` cannot
+parse `EXPECT=new`).  It does not touch 22, 24, 27 and 28, whose examples read
+no such variable (28 sets `LEAF` itself), nor 26, which sets `EXPECT` itself;
+18 and 19 ran before it mattered.  X's tasks, trials and counted runs, are set
+through `env` and are clean.
 
 ## Known approximations
 
