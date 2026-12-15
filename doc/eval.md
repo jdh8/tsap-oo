@@ -4697,6 +4697,24 @@ Its trial's standard error of 0.075 gives 10,000 deals by the declared rule
 (0.015, in whole tens of thousands), about 1.8 hours.  All three trials are
 inconclusive.
 
+Read 2026-12-16, the timings and the trials of `budget-base-web-2-8` (pueue
+10, control `95e5a0e`, wasm under node, Apple M4; times in ms over every
+decision, limit 455 ms; trials of 400 deals at seed base 1, not counted):
+
+| Budget | Mean | p99 | Slowest | at cards | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 0.80 | 3.86 | 20.07 | 20 | | | | |
+| 3,000,000 | 37.71 | 141.02 | 189.26 | 19 | 216 | −0.012 ± 0.061 | 49.75% → 49.81% | 85 |
+| 5,000,000 | 60.23 | 237.18 | 315.87 | 17 | 220 | −0.014 ± 0.062 | 49.88% → 50.03% | 154 |
+| 8,000,000 | 93.01 | 377.65 | 483.20 | 20 | 228 | +0.000 ± 0.064 | 50.53% → 50.84% | 251 |
+
+8,000,000 breaks the limit (483.20 ms at 20 cards).  5,000,000 is the largest
+that fits, at 315.87 ms, about 0.69 s on an iPhone 11 by the benchmark ratio
+(no phone timed), so it is this table's budget; the mean goes from 0.80 to
+60.23 ms.  Its trial's standard error of 0.062 gives 10,000 deals by the
+declared rule (0.015, in whole tens of thousands), about 1.1 hours.  All three
+trials are inconclusive.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
