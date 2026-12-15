@@ -5412,6 +5412,31 @@ declared, nothing is changed on it before X's verdict at that table
 (`budget-base-desktop-3-8-run`).  X's three runs with a budget took about
 411 ms on it, so a win there ships the cure with the budget.
 
+Declared 2026-12-16, after item 4 was decided, and queued by
+`target/plan/followups.sh`.  The fits and item 5 run from one frozen copy of
+this commit, `~/ab/tsap-oo-plan-follow`, so they see the `HeuristicBot` that
+now ships; the trace runs from the patch's old copy.
+
+| Task | Priority | What it runs | What it answers |
+| --- | ---: | --- | --- |
+| `plan-calibration-smoke-5a-2` | 1 | `regret 100 1` | 5a's seconds a round and standard error by band, to size its run; not counted |
+| `plan-grade-points-fit` | 1 | `fit 60000 20261119` | the curve from grade to points, for `grade-points` and `research/grade-in-points.md` |
+| `plan-grade-segments-fit` | 1 | `fit 200000 3000000000` | the weights by pile segment, for `STAGES` |
+| `plan-montecarlo-leaf-trace` | 0 | `plan-montecarlo-leaf-run` again at its own seed base, 2,100,600,000, and 58,000 deals, with `RESHUFFLE=8` and a trace | where short playouts lose |
+| `plan-calibration-5b-run` | 0 | `EXPECT=1.5 LEAST=18 nodes 1000 2100900000 20 1` | 5b |
+
+- Priority 1 goes ahead of X's counted runs left in the queue, priority 0
+  behind them.
+- The trace plays deals already read, so it gives no verdict: the loss stands
+  whatever its mean.
+- 5b is counted: 1,000 rounds, about 5.6 hours by its smoke, from one random
+  stream seeded 2,100,900,000.  It passes if the root bias is within ±1 point
+  and the root RMSE at most 2, at 18, 19 and 20 cards and overall.  A pass
+  closes the question; a fail brings a plan to the maintainer.
+- The grade's curve is fitted on the seeds the old one was, which have never
+  given a verdict; the segments' seeds are fresh.  Each patch is then rebased
+  on `main`, and its smoke run before its deal count is declared.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
