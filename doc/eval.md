@@ -5201,6 +5201,14 @@ no such variable (28 sets `LEAF` itself), nor 26, which sets `EXPECT` itself;
 18 and 19 ran before it mattered.  X's tasks, trials and counted runs, are set
 through `env` and are clean.
 
+Read 2026-12-16, task 21 (`plan-ceiling-dead-smoke`): not the smoke it was
+meant to be, by the leak above.  The patch was measured inside `ExpectBot`
+(gate 10, two claims deep to 17 cards) against the same bot without it: 172 of
+5,000 deals part, +0.008 ± 0.007 points a deal, 95% CI [−0.006, +0.021],
+inconclusive, seed base 1, control `7e4d4f8`, 59 seconds.  It says nothing on
+the share that parts or the standard error for `HeuristicBot`, so no counted
+run is sized from it.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
