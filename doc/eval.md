@@ -5363,6 +5363,13 @@ By the ruling, the largest multiple of 100 rounds that fits in 6 hours is
 1,000 (5.6 hours), which is also its most, and memory is under 12 GB on these
 20 rounds.  48 decisions give no verdict on the question.
 
+Read 2026-12-16, task 27 (`plan-calibration-smoke-5a`): failed, no reading.
+`examples/regret.rs` asserts that inside the gate the bot's answer is worth
+exactly the best of its own graph, and seven threads stopped on values that
+differ in the last bits (1.5384411403768796 against 1.53844114037688).  The
+two sums are the same to about 2 × 10⁻¹⁵, so the assertion is at fault and
+not the bot: it is to allow a rounding error, and the smoke is run again.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
