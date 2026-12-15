@@ -5217,6 +5217,12 @@ control then candidate, three pairs.  `user` seconds 519.43 → 509.98, 509.48 �
 always ran first, so the 5% is not claimed as a speed-up.  Rounds won 96,708 →
 96,712.
 
+Read 2026-12-16, task 23 (`plan-ceiling-discard-smoke`): the wrong bot again,
+as task 21.  Inside `ExpectBot` (gate 10, two claims deep to 17 cards) the
+rule parts 2 of 5,000 deals and moves the score by 0.000 ± 0.000, seed base 1,
+control `7e4d4f8`, 53 seconds.  It says nothing on `HeuristicBot`, so no
+counted run is sized from it.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
