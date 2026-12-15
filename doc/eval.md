@@ -5245,6 +5245,10 @@ of four `HeuristicBot`s, control then candidate, three pairs.  Median `user`
 seconds 464.55 → 462.99, `real` 49.48 → 47.41: the rule costs no measurable
 time.  Rounds won 96,708 → 96,716.
 
+Read 2026-12-16, task 25 (`plan-calibration-time-unpruned`): failed in under a
+second, as foreseen above: `nodes` cannot parse the leaked `EXPECT=new`.
+`plan-calibration-time-unpruned-2` stands in for it.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
