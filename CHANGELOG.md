@@ -81,6 +81,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   −0.067 ± 0.027 points a deal, 95% CI [−0.119, −0.014], a loss.  Nothing
   ships, and no client seats this bot; the patch is
   `research/montecarlo-leaf.patch`.
+- `examples/regret.rs` checks the predicted chance to win against the wins by
+  band of card counts with the measured h times 1, 1.25 and 1.5, and
+  `examples/nodes.rs` takes `LEAST` and `EXPECT` and compares every root of a
+  pruned graph with the unpruned one's (`doc/eval.md`, item 5).  No bot's play
+  changes.
 
 ### Changed
 

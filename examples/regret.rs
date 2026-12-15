@@ -4,7 +4,8 @@
 //! decisions every answer is valued by a [`Graph`] as `ExpectBot` builds it,
 //! [`Discards::Loose`] from 18 cards: the regret is what `HeuristicBot`'s
 //! first choice falls short of the best, and the win chance of the answer
-//! played is checked against whether the seat won.
+//! played is checked against whether the seat won, under the measured h
+//! times each of `SCALES`.
 //!
 //! Cards are counted as the gate counts them: in hand when answering an
 //! offer, after the discard when discarding.
@@ -27,14 +28,19 @@ use tsap_oo::{
 /// The gate the desktop plays at
 const GATE: usize = 14;
 
+/// What the calibration scales the measured h by.  The last is the bot's
+/// own, [`END_SCALE`], which the regret is valued under.
+const SCALES: [f64; 3] = [1.0, 1.25, END_SCALE];
+
 /// Cards, regret in points, and the predicted win chance of the answer
-/// played
-type Decision = (usize, f64, f64);
+/// played under each of [`SCALES`]
+type Decision = (usize, f64, [f64; 3]);
 
 struct Logged {
     bot: ExpectBot,
     greedy: HeuristicBot,
-    outlook: Outlook,
+    /// One for each of [`SCALES`]
+    outlooks: [Outlook; 3],
     log: Rc<RefCell<Vec<Decision>>>,
 }
 
@@ -68,8 +74,7 @@ impl Logged {
         let roots: Vec<_> = groups.iter().flatten().copied().collect();
         let graph = Graph::new(rules, live, &roots, prune);
         let draws = view.pile_len().saturating_sub(rules.dead());
-        let points = graph.values(&self.outlook, draws, Payoff::Points);
-        let chances = graph.values(&self.outlook, draws, Payoff::Win);
+        let points = graph.values(&self.outlooks[2], draws, Payoff::Points);
         // The node each answer leads to: its best root by points
         let mut nodes = graph.roots().iter();
         let best: Vec<usize> = groups
@@ -91,15 +96,19 @@ impl Logged {
             .map(|&node| points[node])
             .fold(f64::NEG_INFINITY, f64::max);
         if cards <= GATE {
-            assert_eq!(
-                points[best[played]], top,
+            // The bot sums its own graph in another order, so ties may break
+            // on the last bits.
+            assert!(
+                top - points[best[played]] < 1e-9,
                 "inside the gate the bot plays the best"
             );
         }
         let regret = top - points[best[greedy]];
-        self.log
-            .borrow_mut()
-            .push((cards, regret, chances[best[played]]));
+        let chances = self
+            .outlooks
+            .each_ref()
+            .map(|outlook| graph.values(outlook, draws, Payoff::Win)[best[played]]);
+        self.log.borrow_mut().push((cards, regret, chances));
     }
 }
 
@@ -176,7 +185,7 @@ impl Strategy for Logged {
 }
 
 /// Play round `seed`: seat 1's decisions, and whether it won
-fn play(seed: u64, outlook: &Outlook) -> (Vec<Decision>, bool) {
+fn play(seed: u64, outlooks: &[Outlook; 3]) -> (Vec<Decision>, bool) {
     let rules = Rules::new();
     let mut rng = SmallRng::seed_from_u64(seed);
     let round = Round::deal(rules, Seat::ALL[(seed % 4) as usize], &mut rng);
@@ -186,7 +195,7 @@ fn play(seed: u64, outlook: &Outlook) -> (Vec<Decision>, bool) {
     seats[1] = Some(Box::new(Logged {
         bot: ExpectBot::new(&rules).gated(GATE),
         greedy: HeuristicBot::new(&rules),
-        outlook: outlook.clone(),
+        outlooks: outlooks.clone(),
         log: Rc::clone(&log),
     }));
     let mut table = Table::new(round, seats);
@@ -219,18 +228,21 @@ fn main() {
     // Application D of doc/expectation.md: the gate from 10 to 14 cards
     let (gain, gain_se) = (arg(0.132), arg(0.014));
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get()) as u64;
-    let mut outlook = Outlook::default();
-    outlook.end.iter_mut().for_each(|h| *h *= END_SCALE);
+    let outlooks = SCALES.map(|scale| {
+        let mut outlook = Outlook::default();
+        outlook.end.iter_mut().for_each(|h| *h *= scale);
+        outlook
+    });
 
     let start = Instant::now();
     let played: Vec<(Vec<Decision>, bool)> = std::thread::scope(|scope| {
-        let outlook = &outlook;
+        let outlooks = &outlooks;
         let handles: Vec<_> = (0..threads)
             .map(|t| {
                 scope.spawn(move || {
                     (t..rounds)
                         .step_by(threads as usize)
-                        .map(|i| play(base + i, outlook))
+                        .map(|i| play(base + i, outlooks))
                         .collect::<Vec<_>>()
                 })
             })
@@ -256,7 +268,7 @@ fn main() {
             .flat_map(|(log, won)| {
                 log.iter()
                     .filter(|d| d.0 == cards)
-                    .map(|d| (d.1, d.2, *won))
+                    .map(|d| (d.1, d.2[2], *won))
             })
             .collect();
         if rows.is_empty() {
@@ -315,5 +327,38 @@ fn main() {
             "| {a} to {b} | {hi:.4} | {hi_se:.4} | {predicted:.3} | {:.3} |",
             predicted * rel.max(0.0).sqrt()
         );
+    }
+    // The calibration by band.  A round's decisions are won or lost
+    // together, so the ratio's error is by round, by the delta method.
+    println!("\n| band | h × | decisions | predicted win | won | predicted / won | SE |");
+    println!("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (a, b) in [(0, 10), (11, 14), (15, 17), (18, 20)] {
+        for (i, scale) in SCALES.iter().enumerate() {
+            // A round's decisions in the band, their chances, their wins
+            let sums: Vec<(f64, f64, f64)> = played
+                .iter()
+                .map(|(log, won)| {
+                    let band = log.iter().filter(|d| (a..=b).contains(&d.0));
+                    let (n, chance) = band.fold((0.0, 0.0), |(n, p), d| (n + 1.0, p + d.2[i]));
+                    (n, chance, if *won { n } else { 0.0 })
+                })
+                .collect();
+            let [n, chance, wins] =
+                [0, 1, 2].map(|j| sums.iter().map(|s| [s.0, s.1, s.2][j]).sum::<f64>());
+            let ratio = chance / wins;
+            let rounds = rounds as f64;
+            let var = sums
+                .iter()
+                .map(|s| (s.1 - ratio * s.2).powi(2))
+                .sum::<f64>()
+                * rounds
+                / (rounds - 1.0);
+            println!(
+                "| {a} to {b} | {scale} | {n} | {:.3} | {:.3} | {ratio:.3} | {:.3} |",
+                chance / n,
+                wins / n,
+                var.sqrt() / wins
+            );
+        }
     }
 }

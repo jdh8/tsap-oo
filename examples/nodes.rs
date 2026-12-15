@@ -5,7 +5,8 @@
 //!
 //! With a pruning of the discards, it also builds the graph that tries
 //! them all and reports how often the best root differs and what that
-//! costs by the unpruned values.
+//! costs by the unpruned values, how far every root's value is off, and
+//! the chance to win of the discard `HeuristicBot` makes by either graph.
 //!
 //! With a depth, the graph stops that many claims from the roots
 //! ([`Prune::depth`]); its leaves are swept as worth 0, the time the curves
@@ -14,6 +15,9 @@
 //! ```sh
 //! cargo run --release --example nodes -- [rounds] [seed] [most cards after the discard] [discards 0-3] [depth]
 //! ```
+//!
+//! `LEAST` (default 0) is the fewest cards after the discard.  `EXPECT`
+//! (default 1) scales the measured h: 1.5 is what `ExpectBot` plays by.
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::time::Instant;
@@ -50,6 +54,12 @@ struct Row {
     most_regret: f64,
     /// Unpruned less pruned value of the best root
     bias: f64,
+    /// Unpruned less pruned value of every root, and its square
+    error: f64,
+    error2: f64,
+    /// The chance to win after `HeuristicBot`'s discard, pruned and unpruned
+    win: f64,
+    whole_win: f64,
 }
 
 impl Row {
@@ -66,6 +76,10 @@ impl Row {
         self.regret += other.regret;
         self.most_regret = self.most_regret.max(other.most_regret);
         self.bias += other.bias;
+        self.error += other.error;
+        self.error2 += other.error2;
+        self.win += other.win;
+        self.whole_win += other.whole_win;
     }
 
     fn print(&self, label: &str, compare: bool) {
@@ -82,12 +96,17 @@ impl Row {
             per(self.sweep) * 1e3,
         );
         if compare {
+            let roots = self.roots as f64;
             print!(
-                "  {:6.2}%  {:7.4}  {:7.3}  {:7.4}",
+                "  {:6.2}%  {:7.4}  {:7.3}  {:7.4}  {:9.4}  {:9.4}  {:6.4}  {:9.4}",
                 per(self.changed as f64) * 100.0,
                 per(self.regret),
                 self.most_regret,
                 per(self.bias),
+                self.error / roots,
+                (self.error2 / roots).sqrt(),
+                per(self.win),
+                per(self.whole_win),
             );
         }
         println!();
@@ -106,6 +125,8 @@ fn main() {
         _ => Discards::Live,
     };
     let depth = args.next().flatten().map(|d| d as u32);
+    let least = std::env::var("LEAST").map_or(0, |s| s.parse().expect("LEAST is a number"));
+    let scale = std::env::var("EXPECT").map_or(1.0, |s| s.parse().expect("EXPECT is a number"));
     let prune = Prune {
         discards,
         depth,
@@ -113,7 +134,9 @@ fn main() {
     };
     let compare = discards != Discards::All && depth.is_none();
     let rules = Rules::new();
-    let outlook = Outlook::default();
+    let mut outlook = Outlook::default();
+    outlook.end.iter_mut().for_each(|h| *h *= scale);
+    let mut greedy = HeuristicBot::new(&rules);
     let mut game = Game::new(rules, Seat::ALL[0]);
     let mut rng = SmallRng::seed_from_u64(seed);
     // By cards in hand after the discard
@@ -129,7 +152,7 @@ fn main() {
             if let Phase::Discard(seat) = round.phase() {
                 let view = View::new(round, seat);
                 let hand = view.hand();
-                if hand.len() <= most + 1 {
+                if (least..=most).contains(&(hand.len() - 1)) {
                     let base = view
                         .exposed(seat)
                         .iter()
@@ -172,6 +195,21 @@ fn main() {
                         row.regret += regret;
                         row.most_regret = row.most_regret.max(regret);
                         row.bias += top - value;
+                        for (&pruned, &root) in graph.roots().iter().zip(whole.roots()) {
+                            let error = full[root] - values[pruned];
+                            row.error += error;
+                            row.error2 += error * error;
+                        }
+                        let kept = hand.without(greedy.discards(&view)[0].0);
+                        let played = roots
+                            .iter()
+                            .position(|root| root.0 == kept)
+                            .expect("a legal discard");
+                        let chance = |graph: &Graph| {
+                            graph.values(&outlook, draws, Payoff::Win)[graph.roots()[played]]
+                        };
+                        row.win += chance(&graph);
+                        row.whole_win += chance(&whole);
                     }
                 }
             }
@@ -183,11 +221,11 @@ fn main() {
     }
 
     println!(
-        "{rounds} rounds, seed {seed}, {discards:?} discards, depth {depth:?}: a graph from every discard of a decision"
+        "{rounds} rounds, seed {seed}, {discards:?} discards, depth {depth:?}, h × {scale}, {least} cards or more: a graph from every discard of a decision"
     );
     print!("\ncards  points  roots  nodes/pt   edges/pt  leaves/pt  max nodes  build ms  sweep ms");
     if compare {
-        print!("  changed  regret  max reg  bias");
+        print!("  changed   regret  max reg     bias  root bias  root RMSE     win  whole win");
     }
     println!();
     let mut total = Row::default();
