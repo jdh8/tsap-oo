@@ -5437,6 +5437,28 @@ now ships; the trace runs from the patch's old copy.
   given a verdict; the segments' seeds are fresh.  Each patch is then rebased
   on `main`, and its smoke run before its deal count is declared.
 
+Declared 2026-12-16, on the maintainer's word and before any deal of it is
+played: **the discard rule early in the round only**, one counted run.
+
+- **The candidate.**  `ceiling-discard` as it was (g = 0, a filter over the
+  grade), but only with 17 draws left or more, which is 23 cards in the pile
+  at a table of four; later the grades alone order the discards.  It sits on
+  the `HeuristicBot` that ships, with `dead` by the ceiling.  The patch is
+  `target/plan/ceiling-discard-early.patch`, and all the checks pass.
+- **Where it comes from.**  `plan-ceiling-discard-run` gained 0.012 points a
+  deal with 23 cards or more in the pile and lost 0.014 with fewer.  That
+  split was made after the data, so those deals give this rule no verdict.
+- **The run.**  `plan-ceiling-discard-early-run`, 500,000 deals, seed base
+  2,101,200,000, `RESHUFFLE=8`, four players at 10 胡, control this commit's
+  own code, trace `~/ab/plan-ceiling-discard-early-run.tsv`, at priority 1.
+- **The size.**  The uncounted smoke of the whole rule had a standard error of
+  0.021 on 5,000 deals.  This rule should part fewer, so 500,000 deals should
+  give 0.002 or less, in about 4 minutes.
+- **Reading.**  `win` when the 95% CI lies above 0, `loss` below, otherwise
+  insufficient data, and then the rule is closed: no other cut of the pile is
+  tried on it.  The ruling that ships a win was made for the patches of item 4
+  as written, so shipping this one is the maintainer's call.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
