@@ -5259,6 +5259,12 @@ part, 8.0%, +0.059 ± 0.017 points a deal, 95% CI [+0.025, +0.093], seed base
 down.  A standard error of 0.003 takes 5,000 × (0.017 / 0.003)² ≈ 161,000
 deals.
 
+Read 2026-12-16, `plan-ceiling-discard-smoke-2`, not counted: 153 of 5,000
+deals part, 3.1%, −0.034 ± 0.021 points a deal, 95% CI [−0.075, +0.007],
+inconclusive, seed base 1, control `7e4d4f8`, 4 seconds.  70 of the deals that
+part move up and 62 down; the four worst lose 31 to 34 points each.  A
+standard error of 0.003 takes 5,000 × (0.021 / 0.003)² = 245,000 deals.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
