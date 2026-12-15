@@ -31,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a deal, 95% CI [+0.040, +0.081]; slowest move 459.92 to 465.51 ms and mean
   10.19 to 71.74 ms on the Apple M4.  It is a win, shipped 2026-12-15 (see
   the entry under Changed).
+- Measured on the web's bot at two players at 8 胡 (no 底, no 點花) with a
+  budget of 5,000,000 (`doc/eval.md`, W; pueue `web-budget-eight-two-run`,
+  control `ae049d7` (same tree as `e688a32` on main), 40,000 deals declared
+  before the data, seed base 1797274268, `RESHUFFLE=8`): 23,084 of 40,000
+  deals part (57.7%), +0.101 ± 0.014 points a deal, 95% CI [+0.073, +0.129];
+  slowest move 19.98 to 338.56 ms and mean 0.80 to 63.07 ms in wasm under
+  node on the Apple M4.  It is a win, and not shipped: whether it ships is
+  the maintainer's call.
 
 ### Changed
 
@@ -92,7 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   under the 500 ms limit (about 0.93 s on the reference client, a machine half
   as fast; the gate's own 15-card DP in both), p99 from 124.06 to 281.11 ms,
   and the mean over every decision from 10.19 to 71.74 ms.  The web and the
-  desktop's lower tier (budget 0 at this table; W's run is in flight) and
+  desktop's lower tier (budget 0 at this table; W, above, is measured
+  and not shipped) and
   every table under a 底 or 點花 are unchanged.
 
 ## [0.3.0] - 2026-12-13
