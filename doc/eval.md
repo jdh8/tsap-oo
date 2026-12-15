@@ -4605,6 +4605,23 @@ declared rule (0.015, in whole tens of thousands), about 1.0 hours.  The trial
 at 8,000,000 reads a 95% CI above 0, the other two inconclusive; none is
 counted, and they do not change the budget.
 
+Read 2026-12-16, the timings and the trials of `budget-base-desktop-2-10`
+(pueue 5, control `95e5a0e`, native, Apple M4; times in ms over every
+decision, limit 500 ms; trials of 400 deals at seed base 1, not counted):
+
+| Budget | Mean | p99 | Slowest | at cards | Deals that part | Candidate minus control | Seat 1 wins, control → candidate | Seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 (as it ships) | 7.98 | 95.18 | 371.33 | 15 | | | | |
+| 5,000,000 | 44.07 | 179.53 | 372.02 | 15 | 167 | −0.003 ± 0.035 | 49.44% → 49.50% | 155 |
+| 8,000,000 | 66.35 | 283.12 | 381.19 | 20 | 186 | +0.029 ± 0.041 | 49.31% → 49.59% | 262 |
+| 12,000,000 | 92.08 | 409.62 | 571.92 | 20 | 195 | +0.008 ± 0.041 | 51.00% → 51.03% | 384 |
+
+12,000,000 breaks the limit (571.92 ms at 20 cards).  8,000,000 is the largest
+that fits, at 381.19 ms, so it is this table's budget; the mean goes from 7.98
+to 66.35 ms.  Its trial's standard error of 0.041 gives 10,000 deals by the
+declared rule (0.015, in whole tens of thousands), about 1.8 hours.  All three
+trials are inconclusive.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
