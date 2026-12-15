@@ -5240,6 +5240,11 @@ finish:
 
 Each owes what its first run owed.  Traces: `~/ab/plan-<slug>-smoke-2.tsv`.
 
+Read 2026-12-16, task 24 (`plan-ceiling-discard-time`, sound): 100,000 rounds
+of four `HeuristicBot`s, control then candidate, three pairs.  Median `user`
+seconds 464.55 → 462.99, `real` 49.48 → 47.41: the rule costs no measurable
+time.  Rounds won 96,708 → 96,716.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
