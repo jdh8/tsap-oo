@@ -4732,6 +4732,42 @@ to 68.08 ms.  Its trial's standard error of 0.047 gives 10,000 deals by the
 declared rule (0.015, in whole tens of thousands), about 1.9 hours.  All three
 trials are inconclusive.
 
+Declared 2026-12-16, before any deal of it is played: **the counted runs**,
+one a table, all twelve.
+
+| Task | Budget | Deals | Estimated hours |
+| --- | ---: | ---: | ---: |
+| `budget-base-web-4-10-run` | 5,000,000 | 20,000 | 1.6 |
+| `budget-base-desktop-4-10-run` | 8,000,000 | 10,000 | 1.7 |
+| `budget-base-web-3-10-run` | 5,000,000 | 20,000 | 2.0 |
+| `budget-base-desktop-3-10-run` | 8,000,000 | 10,000 | 1.9 |
+| `budget-base-web-2-10-run` | 5,000,000 | 10,000 | 1.0 |
+| `budget-base-desktop-2-10-run` | 8,000,000 | 10,000 | 1.8 |
+| `budget-base-web-4-8-run` | 5,000,000 | 30,000 | 3.1 |
+| `budget-base-desktop-4-8-run` | 8,000,000 | 30,000 | 5.6 |
+| `budget-base-web-3-8-run` | 5,000,000 | 20,000 | 2.0 |
+| `budget-base-desktop-3-8-run` | 8,000,000 | 10,000 | 1.8 |
+| `budget-base-web-2-8-run` | 5,000,000 | 10,000 | 1.1 |
+| `budget-base-desktop-2-8-run` | 8,000,000 | 10,000 | 1.9 |
+
+- Arms: as in the trials.  Web: candidate `PLAYERS=<n> THRESHOLD=<t> BASE=1
+  EXPECT=new GATE_CARDS=10 SHALLOW=0 BUDGET=5000000`, control the same table
+  with `BASELINE_EXPECT=new BASELINE_GATE=10 BASELINE_SHALLOW=0`.  Desktop:
+  `GATE_CARDS=15 SHALLOW=17 BUDGET=8000000` against `BASELINE_GATE=15
+  BASELINE_SHALLOW=17`.
+- `RESHUFFLE=8`, `HeuristicBot` in the other seats, the plain score of the
+  deal, the seed base the clock at each start.
+- Control `95e5a0e`, run from the frozen copy the trials ran from
+  (`~/ab/tsap-oo-budget-base`, script `target/budget-base/runs.sh`).  `main`
+  HEAD differs from `95e5a0e` only in `doc/` and `examples/`, so this is
+  HEAD's play.
+- Queue: in the order of the table, one at a time, behind the smoke runs and
+  timings of items 2 to 6 and ahead of their counted runs; about 26 hours in
+  all, each inside the cap of 36.  Traces: `~/ab/budget-base-*-run.tsv`.
+- Reading: as declared above, each table on its own.  At a standard error of
+  0.015 a gain under about 0.03 reads as insufficient data, which is not "no
+  gain".
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -4757,8 +4793,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    and no 點花; elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`
    (`(0, 17)` at 8 胡 with no 底 or 點花), both with no third claim, and under any 底 both still have a budget of 0.
    The budget under a 底 of 1 at all twelve tables is X, declared above, its
-   timings and trials queued 2026-12-15 and not read.  Still undeclared, each
-   table and each client its own run: the depths and the gate of 0 under a 底
+   timings and trials read and its twelve counted runs queued 2026-12-16.
+   Still undeclared, each table and each client its own run: the depths and the gate of 0 under a 底
    of 1; any other 底; and at the web's 8 胡 tables and its tables under a
    底 the floor itself (H's two deep to 17, and at four players the gate of
    15 with two deep to 20).  Likeliest to win: every extension of the budget
