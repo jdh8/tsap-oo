@@ -5283,6 +5283,11 @@ Read 2026-12-16, `plan-calibration-time-unpruned-2` (`LEAST=18 nodes 20 1 20
 Nodes, edges and times are means a decision.  Memory is under the 12 GB at
 which 5b is skipped, on 20 rounds only.
 
+Read 2026-12-16, `plan-montecarlo-leaf-smoke-2`, not counted: 34 of 800 deals
+differ, +0.041 ± 0.170 points a deal, 95% CI [−0.293, +0.375], inconclusive,
+seed base 1, control `7e4d4f8`, `RESHUFFLE=0`, 25 seconds.  A standard error
+of 0.02 takes 800 × (0.170 / 0.02)² = 57,800 deals.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
