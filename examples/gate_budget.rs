@@ -7,8 +7,10 @@
 //! node (`examples/expect_time.rs`):
 //!
 //! ```sh
-//! cargo run --release --example gate_budget -- rounds seed_base deep deeper budget players threshold limit_ms
+//! cargo run --release --example gate_budget -- rounds seed_base deep deeper budget players threshold limit_ms [base]
 //! ```
+//!
+//! `base` is the 底 (default 0, none).
 //!
 //! A hand is cut when any value differs: a graph whose claims run out
 //! inside the budget is the whole graph, bit for bit.  It prints a tab-separated
@@ -149,10 +151,13 @@ impl Strategy for Checked {
 }
 
 fn main() {
-    let args: Vec<u64> = std::env::args()
+    let mut args: Vec<u64> = std::env::args()
         .skip(1)
         .map(|s| s.parse().unwrap())
         .collect();
+    if args.len() == 8 {
+        args.push(0);
+    }
     let [
         rounds,
         base,
@@ -162,13 +167,15 @@ fn main() {
         players,
         threshold,
         limit,
+        base_points,
     ] = args[..]
     else {
-        panic!("rounds seed_base deep deeper budget players threshold limit_ms");
+        panic!("rounds seed_base deep deeper budget players threshold limit_ms [base]");
     };
     let mut rules = Rules::new();
     rules.players = players as usize;
     rules.threshold = threshold as u32;
+    rules.base = (base_points > 0).then_some(base_points as u32);
     let bots = [GATE, 0].map(|gate| {
         ExpectBot::new(&rules)
             .gated(gate)

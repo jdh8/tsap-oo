@@ -4877,6 +4877,53 @@ the desktop at four and two players at 10 胡 and at four at 8 胡.  The desktop
 at three players at 10 胡, and at three and two at 8 胡, is insufficient data
 and keeps a budget of 0.
 
+Declared 2026-12-17, before any deal of it is played or timed: **the three
+desktop tables again, and the cure of the slow move.**  Asked for by the
+maintainer.
+
+A correction first.  The reads above, and that of `desktop-base-retime` below,
+take the budget for the cure of the 529 ms move at three players at 8 胡.  It
+is not: with a gate of 15 a hand of 15 cards or fewer is expanded whole and
+the budget is never read (T).  Why the timings with a budget were faster there
+was not looked into.  What bounds the move is T's change, a gate of 0 with a
+budget, so at that table the candidate is both together.
+
+- **The check,** `budget-base-gate-check`: `examples/gate_budget.rs`, which
+  takes the 底 as a ninth argument as of this declaration, `gate_budget 3000
+  2103300000 17 0 8000000 3 8 500 1`, natively, about 35 minutes.  T's rule: it
+  passes when the points lost a deal have an upper 95% end under 0.01 and
+  every gate-0 move on a hand of 15 cards or fewer is inside 500 ms.  Moves
+  past 15 cards are reported; one whose median is past 500 ms goes to the
+  maintainer.  This bounds the gate's part of the change only.
+- **The counted runs:** `RESHUFFLE=8`, `HeuristicBot` in the other seats, the
+  plain score of the deal, control the bot as it ships at the table, gate 15,
+  two deep to 17, no budget, from `main` HEAD, this declaration's commit.
+
+| Task | Candidate | Deals | Seed base | Estimated hours |
+| --- | --- | ---: | ---: | ---: |
+| `budget-base-desktop-3-8-again` | gate 0, budget 8,000,000 | 70,000 | 2,103,000,000 | 12.1 |
+| `budget-base-desktop-3-10-again` | gate 15, budget 8,000,000 | 50,000 | 2,103,100,000 | 8.4 |
+| `budget-base-desktop-2-8-again` | gate 15, budget 8,000,000 | 30,000 | 2,103,200,000 | 5.9 |
+
+- **Size:** the fewest deals, in whole tens of thousands, for a standard error
+  of 0.006 by the first run's trace, which gives 66,071, 42,896 and 23,858.
+- **Reading:** on the new deals alone, never pooled with the first run's.
+  `win` when the 95% CI lies above 0, `loss` below, otherwise insufficient
+  data.  These are the tables that did not win the first time, so each has had
+  two chances at a false win.  There is no third run at this budget.
+- **At three players at 10 胡 and two at 8 胡** a win ships the budget by the
+  ruling on X; otherwise the table stays as it is, a loss traced first.
+- **At three players at 8 胡** the run is also the harm check of the whole
+  change, under the exception of 2026-12-14 in `CLAUDE.md`.  If the check above
+  passes and the run is a win, or its 95% CI has a lower end above −0.01, the
+  gate of 0 with the budget may ship on the maintainer's call.  If the lower
+  end is −0.01 or less, or the check fails, it does not ship under the
+  exception, and the overrun goes back to the maintainer.
+- **Queue:** the check, then the runs in the order of the table, behind
+  everything queued, from one frozen copy of this commit,
+  `~/ab/tsap-oo-budget-base-again` (script `target/budget-base/again.sh`).
+  Traces `~/ab/budget-base-desktop-<n>-<hu>-again.tsv`.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
