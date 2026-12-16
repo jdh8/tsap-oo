@@ -4778,6 +4778,14 @@ at 10 胡 under a 底 of 1 with no 點花 when `search` is off: the web's hint
 and, natively, the desktop's lower tier.  The gate stays 10 and the floor one
 claim deep.
 
+Read 2026-12-16, `budget-base-desktop-4-10-run` (pueue 38): **a win, shipped
+on the desktop the same day** by the same ruling.  10,000 deals, seed base
+1,797,376,026, control `95e5a0e`, `RESHUFFLE=8`: 3,676 deals part (36.8%),
++0.051 ± 0.013 points a deal, 95% CI [+0.026, +0.076]; seat 1 wins 24.13%
+against 23.84%.  `bot` calls `ExpectBot::budget(8_000_000)` (was 0) at four
+players at 10 胡 under a 底 of 1 with no 點花 when `search` is on.  The gate
+stays 15 and the depths by card count stay as the floor.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
