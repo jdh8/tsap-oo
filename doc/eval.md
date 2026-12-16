@@ -5797,6 +5797,15 @@ in `src/heuristic.rs` returns `STAGES` only when the rules equal
 `Rules::new()`; every other table keeps the old weights, `FLAT`, and plays as
 before.  The patch is not kept in `research/`, being the code now.
 
+Declared 2026-12-17, before any deal of it is played: **the zero check of the
+weights by pile segment at the other tables**, `plan-grade-segments-elsewhere`,
+queued by `target/plan/elsewhere.sh`.  The weights ship under `Rules::new()`
+only, so `HeuristicBot` should play as before everywhere else.  20,000 deals a
+table at seed base 1, `RESHUFFLE=8`, at three players at 10 胡, four players at
+8 胡 and four players at 10 胡 under a 底 of 1, against the commit before the
+weights.  It passes if no deal parts at any of the three; a deal that parts is
+a bug in the restriction.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
