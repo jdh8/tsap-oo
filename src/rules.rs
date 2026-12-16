@@ -8,6 +8,7 @@ use susik::Values;
 /// [`Rules::new`] is the common Taiwanese table.  Start from it and change
 /// fields; the struct is non-exhaustive so a literal will not compile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub struct Rules {
     /// Players at the table, 2 to [`Seat::COUNT`](crate::Seat::COUNT): the

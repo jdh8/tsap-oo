@@ -3122,9 +3122,9 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "susik"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc97e92e1b52e021a5ac224cb0c731b22c037cf2cd51c7241a2cf38dedca8d28"
+checksum = "8387008717ce29ffd90c2ae91dea06c49a5aaf44f53bcad9f4f8c6f660e4aac9"
 dependencies = [
  "rand",
  "thiserror 2.0.21",

@@ -126,6 +126,9 @@ Open questions, played provisionally:
 
 - `rand` (default): shuffled dealing (`Round::deal`, `Game::deal`) and the
   sampling `MonteCarloBot`
+- `serde`: `Serialize` and `Deserialize` for what a table sends and keeps:
+  `Seat`, `Rules`, `Phase`, `Offer`, `Claim`, `ClaimOptions`, `Event`,
+  `RoundResult`, and `Round` and `Game` saved whole
 
 ## Quick start
 

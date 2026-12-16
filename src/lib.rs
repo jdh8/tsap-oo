@@ -80,6 +80,25 @@ impl Seat {
     }
 }
 
+/// The position in turn order, counted from 0 as [`Seat::index`] is
+#[cfg(feature = "serde")]
+impl serde::Serialize for Seat {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_u8(self.0)
+    }
+}
+
+/// Fails on a number that is no seat of [`Seat::ALL`]
+#[cfg(feature = "serde")]
+impl<'de> serde::Deserialize<'de> for Seat {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let index = <u8 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::ALL.get(usize::from(index)).copied().ok_or_else(|| {
+            serde::de::Error::custom(format_args!("{index} is not a seat: expected 0 to 3"))
+        })
+    }
+}
+
 /// The seat number counted from 1
 impl fmt::Display for Seat {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

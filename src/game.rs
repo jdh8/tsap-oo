@@ -11,6 +11,7 @@ use susik::Card;
 /// again, as after a foul (相公), whose seat pays [`Rules::foul`] to each
 /// other seat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Game {
     rules: Rules,
     dealer: Seat,

@@ -42,6 +42,7 @@ use thiserror::Error;
 
 /// Whose decision the round waits for
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Phase {
     /// This seat may claim the offered card, or pass unless
     /// [`ClaimOptions::forced`]
@@ -54,6 +55,7 @@ pub enum Phase {
 
 /// A public card being resolved
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Offer {
     /// The card
     pub card: Card,
@@ -65,6 +67,7 @@ pub struct Offer {
 
 /// A seat's answer to an offer
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Claim {
     /// Decline; not allowed when [`ClaimOptions::forced`]
     Pass,
@@ -76,6 +79,7 @@ pub enum Claim {
 
 /// What a seat may do with the offered card
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ClaimOptions {
     /// Whether a pong is possible
     pub pong: bool,
@@ -104,6 +108,7 @@ impl ClaimOptions {
 
 /// Something that happened, in order; see [`Round::events`]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Event {
     /// A card was drawn face up from the pile
     Draw {
@@ -160,6 +165,7 @@ pub enum Event {
 
 /// How a round ended
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub struct RoundResult {
     /// The winner, or `None` for an exhausted pile or a foul
@@ -279,7 +285,13 @@ pub(crate) fn options(hand: Hand, card: Card, eater: bool) -> ClaimOptions {
 pub struct DealError;
 
 /// One deal of 十胡
+///
+/// With the `serde` feature a round is saved and restored whole, every hand
+/// and the pile with it: it is the table's record, not something to send a
+/// player.  Reading one back checks its form and not the invariants of a
+/// round, so read only what this crate wrote.
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Round {
     rules: Rules,
     dealer: Seat,

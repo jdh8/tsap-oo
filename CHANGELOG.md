@@ -110,6 +110,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.002 ± 0.004 points a deal, 95% CI [−0.005, +0.009], seat 1 winning
   24.19% against 24.20%, insufficient data.  Nothing ships; the patch against
   `5406805` is `research/grade-points.patch`.
+- A `serde` feature, for a server that runs a table: `Serialize` and
+  `Deserialize` for `Seat` (its index, 0 to 3), `Rules`, `Phase`, `Offer`,
+  `Claim`, `ClaimOptions`, `Event` and `RoundResult`, and for `Round` and
+  `Game`, saved and restored whole.  It turns on the `serde` of susik
+  0.1.2, where a card is `"紅帥"` and a hand the sequence of its cards.  No
+  bot is touched and nothing is compiled without the feature.
 
 ### Changed
 

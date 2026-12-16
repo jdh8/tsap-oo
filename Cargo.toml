@@ -23,11 +23,20 @@ rand = ["dep:rand", "susik/rand"]
 # A hidden window onto every hand, for the Peeker in `ab/` that measures what
 # reading opponents could be worth at most.  No bot may use it.
 peek = ["rand"]
+serde = ["dep:serde", "susik/serde"]
 
 [dependencies]
-susik = "0.1.1"
+susik = "0.1.2"
 rand = { version = "0.10", optional = true }
+serde = { version = "1.0.220", features = ["derive"], optional = true }
 thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1.0.100"
+
+[[test]]
+name = "serde"
+required-features = ["rand", "serde"]
 
 # Auto-discovery would hide this example from `cargo run --example` listings
 # when the feature is off; the explicit entry documents the requirement.
