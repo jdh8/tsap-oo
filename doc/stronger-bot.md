@@ -526,10 +526,13 @@ figure from grouping after the fact.
   part (5.1%), +0.002 ± 0.004 points a deal, 95% CI [−0.005, +0.009], seat 1
   winning 24.19% against 24.20%, insufficient data.  Nothing ships and it is
   closed without a second run; patch `research/grade-points.patch`.
-- **Weights that vary with the state of the round.**  The fit segmented by
-  pile shows loose cards getting cheaper and waiting dearer the later it is.
-  Swapping the whole set of weights shows no difference, so a segmented
-  version needs two million deals or more to be resolved.
+- **Weights that vary with the state of the round.**  A win: three sets of
+  fitted weights in `HeuristicBot`'s grade by cards left in the pile (23 or
+  more, 14 to 22, 13 or fewer) gave +0.089 ± 0.010 points a deal, 95% CI
+  [+0.070, +0.108] (228,330 of 400,000 deals part, 57.1%; seat 1 wins 24.39%
+  against 24.14%) in `plan-grade-segments-run`, read 2026-12-17.  Shipped
+  the same day at four players at 10 胡 with no 底 and no 點花 only; other
+  tables keep `FLAT` (`doc/eval.md`, "Items 2 to 6: authored and queued").
 - **Non-linear or new features.**  That is already the territory of routes 3
   and 4.
 
@@ -843,8 +846,9 @@ started.
   drop in the waiting cards win?
 - Would blocking the pair eats that drop the ceiling below the threshold
   win?  (`hu-ceiling.md`)
-- Should the weights vary with the state of the round?  It needs an A/B of
-  two million deals or more.
+- ~~Should the weights vary with the state of the round?~~  Yes, at four
+  players at 10 胡 with no 底: +0.089 ± 0.010 over 400,000 deals.  The other
+  tables are not measured.
 - Is late defence positive?  704 deals are not enough; it needs an
   experiment that changes only the late game.
 - Is "not feeding the next seat" positive at a table of four?  Both runs of

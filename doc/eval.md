@@ -4886,7 +4886,10 @@ costs time), declaration and A/B.  In the order they would be taken up:
    the win rate of long hands underestimated by 24% (`Loose` or h × 1.5?),
    and how far off the labels at 18 cards or more are.  Diagnostics; either
    could lead to relabelling and retraining `Eval`; no candidate yet.
-6. `stronger-bot.md`, route 2, "Not yet tried": averaging the grade in
+6. (Decided: averaging in points insufficient data, closed 2026-12-16; the
+   weights by pile segment a win, shipped 2026-12-17 at four players at 10 胡
+   with no 底.)
+   `stronger-bot.md`, route 2, "Not yet tried": averaging the grade in
    points, weights that vary with the state of the round, non-linear
    features.  That document gives no reason to expect the first to win and
    puts the second at two million deals or more.
@@ -5739,6 +5742,33 @@ passed, neither distinguishable from 0 and the split made after the data.  The
 plan says insufficient data closes it without a second run, so averaging in
 points is closed.  The patch is kept as `research/grade-points.patch`, against
 `5406805`.
+
+Read 2026-12-17, `plan-grade-segments-run` (pueue 60): **a win, shipped the
+same day** at four players at 10 胡 with no 底 and no 點花 only, by the ruling
+on item 6 (a win ships at that table without another call).  It tests weighing
+loose cards, 胡 short of the threshold, waits and so on in `HeuristicBot`'s
+grade with one of three sets of fitted weights, chosen by the cards left in
+the pile (23 or more, 14 to 22, 13 or fewer), instead of one set for the whole
+round; in the fitted sets a loose card is cheaper and a card waited on dearer,
+the more so the later it is.  400,000 deals declared before the data, seed
+base 2,102,300,000, `RESHUFFLE=8`, control `5406805` (run as its unsigned twin
+`a2924c1`, the same tree), `HeuristicBot` in the other seats, at that table:
+228,330 deals part (57.1%), +0.089 ± 0.010 points a deal, 95% CI [+0.070,
++0.108]; seat 1 wins 24.39% against the control's 24.14%, and 100,246 of the
+deals that part move up, 100,892 down.  Earlier, swapping the whole set of
+weights for one fitted to the whole round gave −0.005 ± 0.034, insufficient
+data.  In the trace (split made after the data, so only descriptive), by what
+the first parting is: a different discard 160,101 deals, +0.068 ± 0.008 points
+a deal; eats passed (control eats, candidate passes) 19,481, +0.018 ± 0.003;
+eats instead of pongs 5,260, +0.009 ± 0.001; pongs passed 10,202, +0.005 ±
+0.003; but eats the control passes 25,938, −0.017 ± 0.003.  By the pile at the
+first parting: 23 or more 200,549 deals, +0.090 ± 0.009; 14 to 22, 25,865
+deals, +0.000 ± 0.003; 13 or fewer, 1,916 deals, −0.001 ± 0.001.  Nearly all
+of the measured gain is in deals that part early; this does not measure the
+later sets alone, as the sets act together after the first parting.  `weights`
+in `src/heuristic.rs` returns `STAGES` only when the rules equal
+`Rules::new()`; every other table keeps the old weights, `FLAT`, and plays as
+before.  The patch is not kept in `research/`, being the code now.
 
 ## Known approximations
 

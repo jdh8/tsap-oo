@@ -134,6 +134,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `e6235a2`, `RESHUFFLE=8`, 500,000 deals declared before the data, seed base
   2101200000): 9,396 deals part, seat 1 wins 24.18% against 24.16%, +0.007 ±
   0.001 points a deal, 95% CI [+0.004, +0.009], a win.
+- `HeuristicBot`'s grade, at four players at 10 胡 with no 底 and no 點花
+  (`Rules::new()`), weighs loose cards, 胡 short of the threshold, waits and
+  so on with one of three sets of fitted weights (`STAGES` in
+  `src/heuristic.rs`), chosen by the cards left in the pile (23 or more,
+  14 to 22, 13 or fewer), instead of one set for the whole round: in the
+  fitted sets a loose card is cheaper and a card waited on dearer, the more so
+  the later it is (shipped 2026-12-17, by the ruling on item 6).  Every other
+  table keeps the old weights (`FLAT`) and plays as before.  It changes the
+  web's opponents and every bot that falls back on `HeuristicBot`, at that
+  table.  A/B at four players at 10 胡 with no 底 and no 點花 (pueue 60,
+  `plan-grade-segments-run`, control `5406805`, run as its unsigned twin
+  `a2924c1`, the same tree, `HeuristicBot` in the other seats, `RESHUFFLE=8`,
+  400,000 deals declared before the data, seed base 2,102,300,000): 228,330
+  deals part (57.1%), seat 1 wins 24.39% against 24.14%, +0.089 ± 0.010 points
+  a deal, 95% CI [+0.070, +0.108], a win.
 - `examples/expect_time.rs` takes the 底 as a ninth argument, `[base]`
   (default 0, none), so a table under a 底 can be timed (`doc/eval.md`, X).
   It changes no bot's play.

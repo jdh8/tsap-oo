@@ -42,6 +42,85 @@ const DEAD: i32 = 1000;
 /// [`ceiling`]: 23 cards in the pile at a table of four
 const EARLY: usize = 17;
 
+/// What the terms of a grade weigh, but for [`Terms::hu`], which weighs
+/// [`SCALE`]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Weights {
+    loose: i32,
+    short: i32,
+    own: i32,
+    kept: i32,
+    lonely: i32,
+    waits: i32,
+    /// Of each 胡 of a meld claimed
+    gain: i32,
+}
+
+/// The weights found by arena play, at every table but that of [`STAGES`]
+const FLAT: Weights = Weights {
+    loose: -SCALE * WEIGHT,
+    short: -SCALE * WEIGHT / 2,
+    own: OWN,
+    kept: 1,
+    lonely: -1,
+    waits: WAIT,
+    gain: SCALE,
+};
+
+/// The weights at each [`stage`] of a round: the fit of `examples/fit.rs` to
+/// 200,000 rounds at seed base 3,000,000,000, scaled to [`SCALE`] a 胡
+///
+/// Only for [`Rules::new`], the table they were fitted and measured at.
+// ponytail: one rule set; another needs its own fit and its own A/B.
+const STAGES: [Weights; 3] = [
+    Weights {
+        loose: -55,
+        short: -15,
+        own: -3,
+        kept: 3,
+        lonely: -2,
+        waits: 26,
+        gain: 22,
+    },
+    Weights {
+        loose: -40,
+        short: -13,
+        own: -3,
+        kept: 2,
+        lonely: -2,
+        waits: 29,
+        gain: 25,
+    },
+    Weights {
+        loose: -29,
+        short: -14,
+        own: -5,
+        kept: 2,
+        lonely: -3,
+        waits: 35,
+        gain: 26,
+    },
+];
+
+/// The stage of a round with `pile` cards left in the pile, as the `fit`
+/// example cuts it: 23 or more, 14 to 22, 13 or fewer
+const fn stage(pile: usize) -> usize {
+    match pile {
+        23.. => 0,
+        14..=22 => 1,
+        _ => 2,
+    }
+}
+
+/// The weights under `rules` with `pile` cards left in the pile
+fn weights(rules: &Rules, pile: usize) -> Weights {
+    if *rules == Rules::new() {
+        STAGES[stage(pile)]
+    } else {
+        FLAT
+    }
+}
+
 /// The terms of a hand's grade, each before its weight
 ///
 /// [`HeuristicBot`] lays a hand out twice, once for 胡 and once for the
@@ -70,13 +149,15 @@ pub struct Terms {
 }
 
 impl Terms {
-    /// The grade, in [`SCALE`]ths of a 胡
-    const fn grade(&self) -> i32 {
-        SCALE * (self.hu - WEIGHT * self.loose) - SCALE * WEIGHT / 2 * self.short
-            + OWN * self.own
-            + self.kept
-            - self.lonely
-            + WAIT * self.waits
+    /// The grade at `weights`, in [`SCALE`]ths of a 胡
+    const fn grade(&self, weights: Weights) -> i32 {
+        SCALE * self.hu
+            + weights.loose * self.loose
+            + weights.short * self.short
+            + weights.own * self.own
+            + weights.kept * self.kept
+            + weights.lonely * self.lonely
+            + weights.waits * self.waits
     }
 }
 
@@ -114,6 +195,8 @@ pub struct HeuristicBot {
     rules: Rules,
     /// Cards in the seat's exposed melds, with those of the claim weighed
     shown: usize,
+    /// [`weights`] of the decision at hand
+    weights: Weights,
     /// Memo of the [`ceiling`]'s tables, kept for good
     reach: Reach,
     /// What the layouts of each block say, whatever is live, by [`slot`]:
@@ -161,6 +244,7 @@ impl HeuristicBot {
             live: Hand::EMPTY,
             rules: *rules,
             shown: 0,
+            weights: FLAT,
             reach: Reach::new(rules),
             blocks: vec![None; SLOTS],
         }
@@ -168,6 +252,7 @@ impl HeuristicBot {
 
     /// Count the unseen cards and the 胡 the seat still needs from its hand
     fn start(&mut self, view: &View<'_>) -> i32 {
+        self.weights = weights(&self.rules, view.pile_len());
         let shown = Seat::ALL
             .into_iter()
             .flat_map(|seat| view.exposed(seat))
@@ -251,8 +336,9 @@ impl HeuristicBot {
 
     /// Grade `hand` when its melds must be worth `need` to win
     fn value(&mut self, hand: Hand, need: i32) -> i32 {
+        let weights = self.weights;
         self.terms_of(hand, need)
-            .map_or(-SCALE * DEAD, |terms| terms.grade())
+            .map_or(-SCALE * DEAD, |terms| terms.grade(weights))
     }
 
     /// The terms of `hand`'s grade when its melds must be worth `need` to
@@ -274,6 +360,7 @@ impl HeuristicBot {
         } else {
             self.waits(hand, need)
         };
+        let weights = self.weights;
         laid.layouts
             .into_iter()
             .zip(COSTS)
@@ -292,7 +379,7 @@ impl HeuristicBot {
                     waits,
                 }
             })
-            .max_by_key(Terms::grade)
+            .max_by_key(|terms| terms.grade(weights))
     }
 
     /// The 胡 `hand` can reach beside the seat's melds with at most one
@@ -328,7 +415,7 @@ impl HeuristicBot {
         let gain = to_i32(self.exposed.score(&meld));
         let rest = hand - meld.cards().without(card);
         self.shown += meld.size();
-        let grade = SCALE * gain + self.after_discard(rest, card, need - gain);
+        let grade = self.weights.gain * gain + self.after_discard(rest, card, need - gain);
         self.shown -= meld.size();
         grade
     }
@@ -800,6 +887,27 @@ impl Strategy for HeuristicBot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The weights by stage are for the table they were measured at alone.
+    #[test]
+    fn weights_by_table() {
+        let new = Rules::new();
+        for (pile, stage) in [(31, 0), (23, 0), (22, 1), (14, 1), (13, 2), (0, 2)] {
+            assert_eq!(weights(&new, pile), STAGES[stage]);
+        }
+        let three = Rules { players: 3, ..new };
+        let based = Rules {
+            base: Some(1),
+            ..new
+        };
+        let flower = Rules {
+            flower: true,
+            ..new
+        };
+        for rules in [three, Rules::eight(), based, flower] {
+            assert_eq!(weights(&rules, 10), FLAT);
+        }
+    }
 
     #[test]
     fn dead_hands() {

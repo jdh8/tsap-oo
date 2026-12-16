@@ -253,8 +253,8 @@ and the seat's own wins fall by 4%.
   stretch (−0.147 a deal) is lower than the −0.070 of all 200,000 deals; the
   signs of the classes are within the errors, and only "breaking melds" and
   the two classes of claims are clearly negative.
-- **Weights that change with the state of the round were not tried.**  The
-  fit by stretches of the pile shows loose cards getting cheaper and waiting
-  dearer the later it gets, but replacing the whole set of weights already
-  shows no difference, and a version by stretches would need more deals to
-  tell apart.
+- **Weights that change with the state of the round were not tried here.**
+  Measured since (`plan-grade-segments-run`, read 2026-12-17, 400,000 deals
+  at four players at 10 胡 with no 底 and no 點花): three sets by cards left
+  in the pile gave +0.089 ± 0.010 points a deal, 95% CI [+0.070, +0.108], a
+  win.  Shipped the same day at that table only; see `doc/eval.md`.
