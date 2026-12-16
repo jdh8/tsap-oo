@@ -4802,6 +4802,14 @@ of 1.  10,000 deals, seed base 1,797,388,889, control `95e5a0e`,
 [−0.003, +0.046]; seat 1 wins 33.97% against 33.55%.  It does not say that
 there is no gain.
 
+Read 2026-12-16, `budget-base-web-2-10-run` (pueue 41): **a win, shipped on
+the web the same day** by the same ruling.  10,000 deals, seed base
+1,797,394,909, control `95e5a0e`, `RESHUFFLE=8`: 6,360 deals part (63.6%),
++0.026 ± 0.009 points a deal, 95% CI [+0.008, +0.043]; seat 1 wins 50.07%
+against 49.41%.  `bot` calls `ExpectBot::budget(5_000_000)` (was 0) at this
+table when `search` is off; the gate stays 10 and the floor one claim deep.
+The web now has the budget at every table size at 10 胡 under a 底 of 1.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
