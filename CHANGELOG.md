@@ -99,6 +99,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2101200000): 9,396 deals part, +0.007 ± 0.001 points a deal, 95% CI [+0.004,
   +0.009], a win.  Not shipped: the maintainer's call.  The patch is
   `research/hu-ceiling-discard-early.patch`.
+- `examples/overspend.rs` counts the pair limit as the book teaches it, and the
+  loose cards a pair eat leaves; `research/pair-count.md` sets the count
+  against the exact 胡 ceiling (pueue `pair-count-run`, `1293d53`, 20,000
+  rounds declared before the data, seed base 2101500000, `BOT=desktop`).
+  Counting the partials a live card completes, it puts 95.8% of 50,705 pair
+  decisions in the ceiling's group and agrees on 97.8% whether the eat is
+  within the limit; counting whole melds only, 54.7% and 63.5%.  The desktop's
+  bot overspends by one mostly with hands it already expects to lose.  No
+  bot's play changes.
 
 ### Changed
 
