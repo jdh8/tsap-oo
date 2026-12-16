@@ -34,7 +34,8 @@ const HUMAN: Seat = Seat::ALL[0];
 /// N).  Both have the budget at every table size at 8 胡 with no 底 or 點花 too
 /// (`doc/eval.md`, P, S and W for the web, Q, R and V for the desktop), and at
 /// 10 胡 under a 底 of 1 the desktop at four and two players and the web at
-/// every table size, and at 8 胡 under it both at four (`doc/eval.md`, X).
+/// every table size, and at 8 胡 under it both at four and the web at three
+/// (`doc/eval.md`, X).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let eight = rules.threshold == 8 && rules.base.is_none() && !rules.flower;
@@ -63,8 +64,8 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     // at three and 339 at two (`doc/eval.md`, L, M, N, P, Q, R, S, V and W).
     // At 10 胡 under a 底 of 1 the desktop takes 413 ms at four players and
     // 381 at two, and the web 352, 366 at three and 323 at two; at 8 胡
-    // under it, at four players, the desktop takes 441 ms and the web 312.
-    // Only the tables whose own run won have one (`doc/eval.md`, X).
+    // under it, at four players, the desktop takes 441 ms and the web 312,
+    // and at three the web 361.  Only the tables whose own run won have one (`doc/eval.md`, X).
     let budget = match (search, measured, rules.players) {
         (true, true, _) => 8_000_000,
         (false, true, _) => 5_000_000,
@@ -73,7 +74,7 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         (true, false, 2 | 4) if based => 8_000_000,
         (false, false, _) if based => 5_000_000,
         (true, false, 4) if eight_based => 8_000_000,
-        (false, false, 4) if eight_based => 5_000_000,
+        (false, false, 3 | 4) if eight_based => 5_000_000,
         _ => 0,
     };
     debug_assert!(
