@@ -5598,6 +5598,28 @@ by `target/plan/followups2.sh`: two smokes and item 5a's counted run.
   what item 3 may show.  The readings at h × 1 and × 1.25 are leads: showing
   the chance at another scale than 1.5 owes a run on fresh seeds first.
 
+Read 2026-12-16, `plan-grade-points-smoke-3` (pueue 54), not counted: 255 of
+5,000 deals part, 5.1%, +0.047 ± 0.022 points a deal, 95% CI [+0.004,
++0.090], seed base 1, control `abe56de`, 4 seconds after the build.  123 of
+the deals that part move up and 88 down.  It gives no verdict, though its CI
+lies above 0: it was run to size the counted run, and the curve before it was
+smoked on the same deals.  A standard error of 0.005 takes 5,000 × (0.0221 /
+0.005)² ≈ 98,000 deals, under the least declared, 200,000.
+
+Declared 2026-12-16, before any deal of it is played: **`grade-points`'
+counted run**, `plan-grade-points-run`, queued by
+`target/plan/grade-points-run.sh`.
+
+- 200,000 deals, seed base 2,102,000,000, `RESHUFFLE=8`, four players at 10 胡
+  with no 底, `HeuristicBot` in the other seats, from the smoke's frozen copy,
+  `~/ab/tsap-oo-plan-grade-points`.  Control `abe56de`, whose `HeuristicBot`
+  is `main` HEAD's.  Trace `~/ab/plan-grade-points-run.tsv`.
+- The standard error should come to about 0.0035, in about 3 minutes; it goes
+  ahead of X's runs left in the queue, at priority 1.
+- Reading: `win` when the 95% CI lies above 0, `loss` below, otherwise
+  insufficient data.  By the ruling on item 6 a win ships at four players at
+  10 胡 only, without another call; a loss is traced first.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
