@@ -1,0 +1,183 @@
+diff --git a/src/heuristic.rs b/src/heuristic.rs
+index d39dd5c..6af7764 100644
+--- a/src/heuristic.rs
++++ b/src/heuristic.rs
+@@ -42,6 +42,75 @@ const DEAD: i32 = 1000;
+ /// [`ceiling`]: 23 cards in the pile at a table of four
+ const EARLY: usize = 17;
+ 
++/// What a grade is worth in points by the cards left in four players' pile,
++/// 23 or more, 14 to 22, and 13 or fewer, six of them dead: knots of (grade,
++/// mean points a hand so graded ends the round with), the exposed 胡 counted
++/// in the grade
++///
++/// Measured from four of these bots at 10 胡 (`research/grade-in-points.md`):
++/// each knot is the middle of a bin of 32.
++// ponytail: the ten rows the document prints, not the row for every 32 that
++// `examples/fit.rs` does; paste the full table if this wins.
++const POINTS: [[(i32, f64); 10]; 3] = [
++    [
++        (-1264, -10.43),
++        (-944, -7.58),
++        (-624, -4.34),
++        (-304, 1.37),
++        (-144, 4.38),
++        (16, 8.37),
++        (176, 14.57),
++        (336, 23.34),
++        (496, 26.76),
++        (656, 37.33),
++    ],
++    [
++        (-1264, -11.15),
++        (-944, -10.53),
++        (-624, -9.86),
++        (-304, -6.05),
++        (-144, -4.02),
++        (16, -1.23),
++        (176, 6.95),
++        (336, 14.37),
++        (496, 20.80),
++        (656, 28.38),
++    ],
++    [
++        (-1264, -9.15),
++        (-944, -7.86),
++        (-624, -7.62),
++        (-304, -6.83),
++        (-144, -5.77),
++        (16, -4.00),
++        (176, 1.51),
++        (336, 8.15),
++        (496, 13.43),
++        (656, 19.60),
++    ],
++];
++
++/// The points of `grade` on the curve of `knots`: between two knots a line,
++/// and beyond the ends the line of the last two, so that a dead hand stays
++/// below every other
++fn to_points(knots: &[(i32, f64)], grade: i32) -> f64 {
++    let i = knots
++        .partition_point(|&(at, _)| at < grade)
++        .clamp(1, knots.len() - 1);
++    let ((x0, y0), (x1, y1)) = (knots[i - 1], knots[i]);
++    y0 + (y1 - y0) * f64::from(grade - x0) / f64::from(x1 - x0)
++}
++
++/// The grade worth `points` on the curve of `knots`, the highest where the
++/// curve is flat: [`to_points`] backwards
++fn to_grade(knots: &[(i32, f64)], points: f64) -> i32 {
++    let i = knots
++        .partition_point(|&(_, at)| at <= points)
++        .clamp(1, knots.len() - 1);
++    let ((x0, y0), (x1, y1)) = (knots[i - 1], knots[i]);
++    x0 + ((points - y0) * f64::from(x1 - x0) / (y1 - y0)).round() as i32
++}
++
+ /// The terms of a hand's grade, each before its weight
+ ///
+ /// [`HeuristicBot`] lays a hand out twice, once for 胡 and once for the
+@@ -94,7 +163,8 @@ impl Terms {
+ /// the table, the discards — but never guesses at another seat's hand.  It
+ /// is deterministic and looks one decision ahead, but for the draw it would
+ /// forgo: the seat next to draw claims only what beats the mean of its best
+-/// answers to every card it might draw instead.  Its own draw has no such
++/// answers to every card it might draw instead, each put in the points a
++/// hand of its grade ends with.  Its own draw has no such
+ /// second chance, so it takes whatever beats leaving the hand as it is.
+ #[derive(Debug, Clone)]
+ pub struct HeuristicBot {
+@@ -114,6 +184,8 @@ pub struct HeuristicBot {
+     rules: Rules,
+     /// Cards in the seat's exposed melds, with those of the claim weighed
+     shown: usize,
++    /// The curve of [`POINTS`] for the cards left to draw
++    stage: usize,
+     /// Memo of the [`ceiling`]'s tables, kept for good
+     reach: Reach,
+     /// What the layouts of each block say, whatever is live, by [`slot`]:
+@@ -161,6 +233,7 @@ impl HeuristicBot {
+             live: Hand::EMPTY,
+             rules: *rules,
+             shown: 0,
++            stage: 0,
+             reach: Reach::new(rules),
+             blocks: vec![None; SLOTS],
+         }
+@@ -177,6 +250,14 @@ impl HeuristicBot {
+         self.live = shown.fold(Hand::FULL - view.hand(), Hand::without);
+         let mine = view.exposed(view.seat());
+         self.shown = mine.iter().map(Meld::size).sum();
++        // By the cards left to draw, so that a smaller table, whose pile
++        // keeps its empty seats' cards, is not early all round: four
++        // players' pile is these and its six dead cards.
++        self.stage = match view.pile_len().saturating_sub(view.rules().dead()) {
++            17.. => 0,
++            8..=16 => 1,
++            _ => 2,
++        };
+         let have: u32 = mine.iter().map(|meld| self.exposed.score(meld)).sum();
+         to_i32(self.threshold) - to_i32(have)
+     }
+@@ -363,8 +444,11 @@ impl HeuristicBot {
+     }
+ 
+     /// What `hand` is worth with a draw to come, when leaving the drawn
+-    /// card grades `pass`: the mean, over the cards not yet seen, of the
+-    /// best answer to each
++    /// card grades `pass`: the grade worth the mean, over the cards not yet
++    /// seen, of the points of the best answer to each
++    ///
++    /// The curve of [`POINTS`] bends, so a mean of grades would misprice a
++    /// draw that either makes the hand or leaves it as it is.
+     ///
+     /// A win and a kong are taken unasked and a general cannot be left;
+     /// any other card is claimed only when that beats `pass`.
+@@ -372,7 +456,10 @@ impl HeuristicBot {
+     // passed takes it away and a pile down to its dead cards has none.
+     fn draw(&mut self, hand: Hand, need: i32, pass: i32) -> i32 {
+         let (live, wins) = (self.live, self.wins(hand));
+-        let total: i32 = live
++        // The curve counts the 胡 the seat has exposed; `need` is short them.
++        let have = SCALE * (to_i32(self.threshold) - need);
++        let knots = POINTS[self.stage];
++        let total: f64 = live
+             .distinct()
+             .map(|(card, n)| {
+                 let grade = if let Some(hu) = wins[card.index()].filter(|&hu| hu >= need) {
+@@ -394,10 +481,10 @@ impl HeuristicBot {
+                         None => pass,
+                     }
+                 };
+-                i32::from(n) * grade
++                f64::from(n) * to_points(&knots, have + grade)
+             })
+             .sum();
+-        total / to_i32(live.len()).max(1)
++        to_grade(&knots, total / f64::from(to_i32(live.len()).max(1))) - have
+     }
+ }
+ 
+@@ -918,6 +1005,21 @@ mod tests {
+         assert!(mixed > 0, "no position had both kinds of discard");
+     }
+ 
++    #[test]
++    fn points() {
++        for knots in POINTS {
++            for grade in (-2000..1000).step_by(7).chain([-SCALE * DEAD]) {
++                assert_eq!(to_grade(&knots, to_points(&knots, grade)), grade);
++            }
++        }
++        let early = POINTS[0];
++        let dead = to_points(&early, -SCALE * DEAD);
++        assert_eq!(to_grade(&early, dead), -SCALE * DEAD);
++        // The curve bends up: a hand that is made or broken beats the middle.
++        let mean = f64::midpoint(to_points(&early, -640), to_points(&early, 640));
++        assert!(to_grade(&early, mean) > 0);
++    }
++
+     /// [`HeuristicBot::away`] without its shortcuts
+     fn search(
+         bot: &mut HeuristicBot,

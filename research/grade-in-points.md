@@ -205,8 +205,12 @@ stretches.
 - **The mean in `HeuristicBot::draw` is taken over grades.**  The curve
   bends, so converting to points first and averaging after would give
   different claim decisions.  This is the only place where normalisation
-  would change play, and it has not been tried; the curve is inaccurate on
-  choices, so there is no reason to expect it to win.
+  would change play.
+  It was tried 2026-12-16: 200,000 deals against `5406805` (seed base
+  2,102,000,000, `RESHUFFLE=8`), 10,146 deals part (5.1%), +0.002 ± 0.004
+  points a deal, 95% CI [−0.005, +0.009], seat 1 winning 24.19% against
+  24.20%.  The data is insufficient and the bot is unchanged.  The patch is
+  kept as `research/grade-points.patch`.
 
 ## An example of a claim
 

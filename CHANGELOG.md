@@ -101,6 +101,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   within the limit; counting whole melds only, 54.7% and 63.5%.  The desktop's
   bot overspends by one mostly with hands it already expects to lose.  No
   bot's play changes.
+- Measured `HeuristicBot` averaging in points in `HeuristicBot::draw`,
+  converting each grade on a curve by stage of the pile and back
+  (`doc/eval.md`, "Items 2 to 6: authored and queued"; pueue
+  `plan-grade-points-run`, control `5406805`, run as its unsigned twin
+  `a2924c1`, four players at 10 胡 with no 底, `RESHUFFLE=8`, 200,000 deals
+  declared before the data, seed base 2102000000): 10,146 deals part (5.1%),
+  +0.002 ± 0.004 points a deal, 95% CI [−0.005, +0.009], seat 1 winning
+  24.19% against 24.20%, insufficient data.  Nothing ships; the patch against
+  `5406805` is `research/grade-points.patch`.
 
 ### Changed
 

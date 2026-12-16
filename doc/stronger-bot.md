@@ -520,9 +520,12 @@ figure from grouping after the fact.
   that would drop it below the threshold.  The design and the progress by
   batch are in [`hu-ceiling.md`](hu-ceiling.md).
 - **Average in units of points.**  `HeuristicBot::draw` averages the grade
-  over the cards that may be drawn; the curve bends, so converting to points
-  before averaging would change the eat and pong decisions.  The curve is
-  inaccurate on choices, and there is no reason to expect it to win.
+  over the cards that may be drawn; converting each grade to points on a
+  curve by stage of the pile, averaging and converting back was measured
+  2026-12-16 (200,000 deals, `RESHUFFLE=8`, control `5406805`): 10,146 deals
+  part (5.1%), +0.002 ± 0.004 points a deal, 95% CI [−0.005, +0.009], seat 1
+  winning 24.19% against 24.20%, insufficient data.  Nothing ships and it is
+  closed without a second run; patch `research/grade-points.patch`.
 - **Weights that vary with the state of the round.**  The fit segmented by
   pile shows loose cards getting cheaper and waiting dearer the later it is.
   Swapping the whole set of weights shows no difference, so a segmented

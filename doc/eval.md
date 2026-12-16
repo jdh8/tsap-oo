@@ -5723,6 +5723,23 @@ segments`.
 - Reading: as `plan-grade-points-run`.  If both win, the second is rebased on
   the first and measured again before it ships, as ruled for item 4.
 
+Read 2026-12-16, `plan-grade-points-run` (pueue 59): insufficient data, so
+nothing ships.  It tests averaging in points in `HeuristicBot::draw`: instead
+of averaging the grade over the cards that may be drawn, the candidate
+converts each grade to points on a curve by stage of the pile, averages, and
+converts back.  200,000 deals declared before the data, seed base
+2,102,000,000, `RESHUFFLE=8`, control `5406805` (run as its unsigned twin
+`a2924c1`, the same tree), four players at 10 胡 with no 底: 10,146 deals part
+(5.1%), +0.002 ± 0.004 points a deal, 95% CI [−0.005, +0.009]; seat 1 wins
+24.19% against the control's 24.20%.  That is neither a loss nor shown to be
+harmless or useful.  In the trace, the control claims and the candidate passes
+in 10,054 of the 10,146 (7,076 eats, 2,978 pongs) and the reverse in 92; by
+deal, +0.004 points comes from the eats passed and −0.002 from the pongs
+passed, neither distinguishable from 0 and the split made after the data.  The
+plan says insufficient data closes it without a second run, so averaging in
+points is closed.  The patch is kept as `research/grade-points.patch`, against
+`5406805`.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
