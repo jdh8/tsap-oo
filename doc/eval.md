@@ -5503,6 +5503,25 @@ played: **the discard rule early in the round only**, one counted run.
   tried on it.  The ruling that ships a win was made for the patches of item 4
   as written, so shipping this one is the maintainer's call.
 
+Read 2026-12-16, `plan-calibration-smoke-5a-2` (pueue 49, not counted):
+`regret 100 1`, 837 decisions of seat 1 in 100 rounds, 284 seconds and 5.3 GB
+at the peak.  Predicted over actual chance to win, by band, with its standard
+error by round:
+
+| Cards | Decisions | h × 1 | h × 1.25 | h × 1.5 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 to 10 | 84 | 1.375 ± 0.390 | 1.221 ± 0.346 | 1.094 ± 0.309 |
+| 11 to 14 | 235 | 0.984 ± 0.167 | 0.853 ± 0.144 | 0.749 ± 0.127 |
+| 15 to 17 | 271 | 0.861 ± 0.144 | 0.725 ± 0.121 | 0.621 ± 0.104 |
+| 18 to 20 | 247 | 0.815 ± 0.151 | 0.669 ± 0.125 | 0.560 ± 0.105 |
+
+No verdict on 100 rounds.  The widest band at h × 1.5, the bot's own, is 0 to
+10 cards: a standard error of 0.02 takes 100 × (0.309 / 0.02)² ≈ 23,900
+rounds, so 24,000, about 19 hours at 2.84 seconds a round, inside the cap of
+36.  The 0.309 rests on 84 decisions and 20 wins, so the size is rough; batch
+1's decisions gave 20,000 to 25,000 by another road.  At h × 1 the same band
+would take 38,000 rounds and is left to come out wider.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
