@@ -4854,6 +4854,15 @@ at 15 cards, of 529.15 ms (median of three timings) against the limit of 500
 ms; a budget of 8,000,000 took 430.88 ms at most in its timing.  Without a
 win, that overrun stays and goes to the maintainer.
 
+Read 2026-12-17, `budget-base-web-2-8-run` (pueue 47): **a win, shipped on the
+web the same day** by the same ruling.  10,000 deals, seed base 1,797,450,001,
+control `95e5a0e`, `RESHUFFLE=8`: 5,547 deals part (55.5%), +0.029 ± 0.011
+points a deal, 95% CI [+0.007, +0.052]; seat 1 wins 50.30% against 49.72%.
+`bot` calls `ExpectBot::budget(5_000_000)` (was 0) at two players at 8 胡
+under a 底 of 1 with no 點花 when `search` is off; the gate stays 10 and the
+floor one claim deep.  The web now has the budget at every table size at 8 胡
+under a 底 of 1, as at 10 胡.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
