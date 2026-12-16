@@ -5563,6 +5563,31 @@ about a tenth of `dead`'s gain.  The patch is kept as
 `research/hu-ceiling-discard-early.patch` and the reading by the pile is in
 `hu-ceiling.md`, "The discard rule early in the round".
 
+Declared 2026-12-16, after the fits and the smoke above were read, and queued
+by `target/plan/followups2.sh`: two smokes and item 5a's counted run.
+
+| Task | Priority | What it runs | What it answers |
+| --- | ---: | --- | --- |
+| `plan-grade-points-smoke-3` | 1 | 5,000 deals, `SEED_BASE=1 RESHUFFLE=8`, trace | the standard error under the new curve, to size its run; not counted |
+| `plan-grade-segments-smoke` | 1 | the same | the same for the fitted weights; not counted |
+| `plan-calibration-5a-run` | 0 | `regret 24000 2101800000` | 5a |
+
+- The patches are the two above with their new numbers, on `abe56de`, which is
+  also the control; all their checks pass.  `grade-segments` takes the fit
+  rounded to whole numbers: `loose` −55, −40, −29; `short` −15, −13, −14;
+  `own` −3, −3, −5; `kept` 3, 2, 2; `lonely` −2, −2, −3; `waits` 26, 29, 35;
+  `gain` 22, 25, 26.  A win keeps 32 for each 胡.
+- Each smoke sizes a counted run: a standard error of 0.005 for `grade-points`
+  and 0.01 for `grade-segments`, in whole hundreds of thousands of deals,
+  inside the cap of 36 hours; past the cap it is not queued.
+- 5a is counted: 24,000 rounds at seeds 2,101,800,000 to 2,101,823,999, about
+  19 hours by its smoke, from the frozen copy the smoke ran from, behind X and
+  5b.  Read at h × 1.5, the bot's own: a band passes when the whole 95% CI of
+  predicted over actual wins lies inside 0.85 to 1.15, fails when it lies
+  wholly outside, and otherwise is insufficient data.  A band that passes is
+  what item 3 may show.  The readings at h × 1 and × 1.25 are leads: showing
+  the chance at another scale than 1.5 owes a run on fresh seeds first.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
