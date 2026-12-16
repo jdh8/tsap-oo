@@ -4863,6 +4863,20 @@ under a 底 of 1 with no 點花 when `search` is off; the gate stays 10 and the
 floor one claim deep.  The web now has the budget at every table size at 8 胡
 under a 底 of 1, as at 10 胡.
 
+Read 2026-12-17, `budget-base-desktop-2-8-run` (pueue 48): insufficient data,
+so the desktop keeps a budget of 0 at two players at 8 胡 under a 底 of 1 with
+no 點花.  10,000 deals, seed base 1,797,453,859, control `95e5a0e`,
+`RESHUFFLE=8`: 4,405 deals part (44.1%), +0.018 ± 0.009 points a deal, 95% CI
+[−0.000, +0.036]; seat 1 wins 50.38% against 50.17%.  Unrounded, the lower end
+is −0.00005: just short of a win, and so not one.  It does not say that there
+is no gain.  As it ships, this table's slowest move took 443.64 ms in its
+timing, inside the limit.
+
+The twelve tables are all read: nine won and shipped, the web at all six and
+the desktop at four and two players at 10 胡 and at four at 8 胡.  The desktop
+at three players at 10 胡, and at three and two at 8 胡, is insufficient data
+and keeps a budget of 0.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -4889,8 +4903,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    (`(0, 17)` at 8 胡 with no 底 or 點花), both with no third claim.  Under a 底
    of 1 a table gets the budget when its run of X wins; under any other 底
    both clients have a budget of 0.
-   The budget under a 底 of 1 at all twelve tables is X, declared above, its
-   timings and trials read and its twelve counted runs queued 2026-12-16.
+   The budget under a 底 of 1 at all twelve tables is X, declared above and
+   read 2026-12-17: nine wins shipped, three desktop tables insufficient data.
    Still undeclared, each table and each client its own run: the depths and the gate of 0 under a 底
    of 1; any other 底; and at the web's 8 胡 tables and its tables under a
    底 the floor itself (H's two deep to 17, and at four players the gate of
