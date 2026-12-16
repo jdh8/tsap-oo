@@ -4795,6 +4795,13 @@ CI barely clears 0.  `bot` calls `ExpectBot::budget(5_000_000)` (was 0) at
 this table when `search` is off; the gate stays 10 and the floor one claim
 deep.
 
+Read 2026-12-16, `budget-base-desktop-3-10-run` (pueue 40): insufficient
+data, so the desktop keeps a budget of 0 at three players at 10 胡 under a 底
+of 1.  10,000 deals, seed base 1,797,388,889, control `95e5a0e`,
+`RESHUFFLE=8`: 4,983 deals part (49.8%), +0.022 ± 0.012 points a deal, 95% CI
+[−0.003, +0.046]; seat 1 wins 33.97% against 33.55%.  It does not say that
+there is no gain.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
