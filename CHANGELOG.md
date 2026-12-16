@@ -270,6 +270,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deal, 95% CI [+0.015, +0.045], a win.  Timed natively on an Apple M4 over
   300 rounds (`expect_time 300 1000 15 17 0 8000000 2 10 1`): slowest 371.33
   to 381.19 ms (limit 500 ms), mean 7.98 to 66.35 ms.
+- Layer-budget search past the gate of 10 for the web at four players at 8 胡
+  under a 底 of 1 with no 點花 (`doc/eval.md`, X; shipped 2026-12-16): `bot`
+  calls `ExpectBot::budget(5_000_000)` (was 0, off) when `search` is off (also
+  the desktop's lower calibration tier); the gate stays 10 and the floor one
+  claim deep.  A/B (pueue `budget-base-web-4-8-run`, control `95e5a0e`,
+  `RESHUFFLE=8`, 30,000 deals declared before the data, seed base 1797406931):
+  15,607 deals part, seat 1 wins 25.54% against 25.20%, +0.073 ± 0.013 points
+  a deal, 95% CI [+0.048, +0.099], a win.  Wasm timing under node on an Apple
+  M4 over 300 rounds (`expect_time 300 1000 10 0 0 5000000 4 8 1`): slowest
+  20.58 to 311.78 ms (limit 455 ms), mean 0.83 to 68.86 ms.
 
 ## [0.3.0] - 2026-12-13
 

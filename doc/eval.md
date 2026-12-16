@@ -4820,6 +4820,14 @@ stays 15 and the depths by card count stay as the floor.  The six tables at
 10 胡 are all read: five won, and the desktop at three players keeps a budget
 of 0.
 
+Read 2026-12-16, `budget-base-web-4-8-run` (pueue 43): **a win, shipped on the
+web the same day** by the same ruling.  30,000 deals, seed base 1,797,406,931,
+control `95e5a0e`, `RESHUFFLE=8`: 15,607 deals part (52.0%), +0.073 ± 0.013
+points a deal, 95% CI [+0.048, +0.099]; seat 1 wins 25.54% against 25.20%.
+`bot` calls `ExpectBot::budget(5_000_000)` (was 0) at four players at 8 胡
+under a 底 of 1 with no 點花 when `search` is off; the gate stays 10 and the
+floor one claim deep.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
