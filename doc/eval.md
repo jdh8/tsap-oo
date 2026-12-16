@@ -5671,6 +5671,28 @@ RESHUFFLE=8`, traces `~/ab/plan-grade-<slug>-smoke-rebased.tsv`, not counted.
 - X, the Monte Carlo trace, 5b and 5a stay queued from their frozen copies,
   against the `HeuristicBot` of their day, as ruled for X.
 
+Read 2026-12-16, `plan-grade-points-smoke-rebased` (pueue 57), not counted:
+249 of 5,000 deals part, 5.0%, +0.048 ± 0.021 points a deal, 95% CI [+0.007,
++0.089], seed base 1, control `5406805` (run as its unsigned twin `a2924c1`,
+the same tree), 6 seconds with the build.  122 of the deals that part move up
+and 86 down.  Like the smoke before it, it gives no verdict, though its CI
+lies above 0.  A standard error of 0.005 takes 5,000 × (0.021 / 0.005)² ≈
+88,000 deals, under the least declared, 200,000.
+
+Declared 2026-12-16, before any deal of it is played: **`grade-points`'
+counted run**, `plan-grade-points-run`, queued by `target/plan/grade-run.sh
+points`.
+
+- 200,000 deals, seed base 2,102,000,000, `RESHUFFLE=8`, four players at 10 胡
+  with no 底, `HeuristicBot` in the other seats, from the smoke's frozen copy,
+  `~/ab/tsap-oo-plan-grade-points`.  Control `5406805`, whose `HeuristicBot`
+  is `main` HEAD's.  Trace `~/ab/plan-grade-points-run.tsv`.
+- The standard error should come to about 0.0033, in a few minutes; it goes
+  ahead of X's runs left in the queue, at priority 1.
+- Reading: `win` when the 95% CI lies above 0, `loss` below, otherwise
+  insufficient data.  By the ruling on item 6 a win ships at four players at
+  10 胡 only, without another call; a loss is traced first.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
