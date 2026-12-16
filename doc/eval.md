@@ -4768,6 +4768,16 @@ one a table, all twelve.
   0.015 a gain under about 0.03 reads as insufficient data, which is not "no
   gain".
 
+Read 2026-12-16, `budget-base-web-4-10-run` (pueue 37): **a win, shipped on
+the web the same day** by the ruling below ("Items 2 to 6: authored and
+queued", "Ruled 2026-12-16").  20,000 deals, seed base 1,797,366,007, control
+`95e5a0e`, `RESHUFFLE=8`: 11,236 deals part (56.2%), +0.092 ± 0.012 points a
+deal, 95% CI [+0.068, +0.115]; seat 1 wins 25.19% against 24.57%.  `bot` in
+`web/src/lib.rs` calls `ExpectBot::budget(5_000_000)` (was 0) at four players
+at 10 胡 under a 底 of 1 with no 點花 when `search` is off: the web's hint
+and, natively, the desktop's lower tier.  The gate stays 10 and the floor one
+claim deep.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -4791,7 +4801,9 @@ costs time), declaration and A/B.  In the order they would be taken up:
    budget is now shipped on both clients at every table size at 10 胡 and at
    8 胡, while `deep` and `deeper` are turned on only at 10 胡 with no 底
    and no 點花; elsewhere the web plays `(10, 0)` and the desktop `(15, 17)`
-   (`(0, 17)` at 8 胡 with no 底 or 點花), both with no third claim, and under any 底 both still have a budget of 0.
+   (`(0, 17)` at 8 胡 with no 底 or 點花), both with no third claim.  Under a 底
+   of 1 a table gets the budget when its run of X wins; under any other 底
+   both clients have a budget of 0.
    The budget under a 底 of 1 at all twelve tables is X, declared above, its
    timings and trials read and its twelve counted runs queued 2026-12-16.
    Still undeclared, each table and each client its own run: the depths and the gate of 0 under a 底
