@@ -4786,6 +4786,15 @@ against 23.84%.  `bot` calls `ExpectBot::budget(8_000_000)` (was 0) at four
 players at 10 胡 under a 底 of 1 with no 點花 when `search` is on.  The gate
 stays 15 and the depths by card count stay as the floor.
 
+Read 2026-12-16, `budget-base-web-3-10-run` (pueue 39): **a win, shipped on
+the web the same day** by the same ruling.  20,000 deals, seed base
+1,797,381,386, control `95e5a0e`, `RESHUFFLE=8`: 13,267 deals part (66.3%),
++0.023 ± 0.011 points a deal, 95% CI [+0.003, +0.044]; seat 1 wins 33.90%
+against 33.19%.  The smallest gain of the budget on the web so far, and its
+CI barely clears 0.  `bot` calls `ExpectBot::budget(5_000_000)` (was 0) at
+this table when `search` is off; the gate stays 10 and the floor one claim
+deep.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
