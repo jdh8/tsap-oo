@@ -4861,8 +4861,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    application E adds the expected 胡).  Does not change play; not built:
    `web/` asks for no `Payoff` but points.
 4. (Decided 2026-12-16: `dead` a win, shipped; the discard rule insufficient
-   data.)  The two items left of batch 4 of `hu-ceiling.md`
-   (`expectation.md`, application F): `dead`, and not discarding the card that
+   data, and a win with 17 draws left or more only, shipped.)  The two items
+   left of batch 4 of `hu-ceiling.md` (`expectation.md`, application F): `dead`, and not discarding the card that
    drops the ceiling below the threshold.  They are `HeuristicBot`'s, which
    is the web's opponents.  The other two uses moved play by +0.002
    and −0.002 points a deal, so runs of several hundred thousand deals.
@@ -5569,9 +5569,9 @@ shipped: it waits on the maintainer**, as declared.  500,000 deals, seed base
 2,101,200,000, control `57e39d4` (the same tree as `e6235a2` on `main`),
 `RESHUFFLE=8`: 9,396 deals part (1.9%), +0.007 ± 0.001 points a deal, 95% CI
 [+0.004, +0.009]; seat 1 wins 24.18% against 24.16%, in 4 minutes.  That is
-about a tenth of `dead`'s gain.  The patch is kept as
-`research/hu-ceiling-discard-early.patch` and the reading by the pile is in
-`hu-ceiling.md`, "The discard rule early in the round".
+about a tenth of `dead`'s gain.  The reading by the pile is in
+`hu-ceiling.md`, "The discard rule early in the round".  Shipped later the
+same day, on the maintainer's call.
 
 Declared 2026-12-16, after the fits and the smoke above were read, and queued
 by `target/plan/followups2.sh`: two smokes and item 5a's counted run.

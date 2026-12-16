@@ -92,13 +92,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the data, seed base 1797388889, `RESHUFFLE=8`): 4,983 deals part,
   +0.022 ± 0.012 points a deal, 95% CI [−0.003, +0.046], insufficient data.
   Nothing ships.
-- Measured `HeuristicBot`'s discard rule of the 胡 ceiling with 17 draws left or more only, 23 cards in the pile
-  at four players (`doc/hu-ceiling.md`, "The discard rule early in the round";
-  pueue `plan-ceiling-discard-early-run`, control `57e39d4`, the same tree as
-  `e6235a2`, `RESHUFFLE=8`, 500,000 deals declared before the data, seed base
-  2101200000): 9,396 deals part, +0.007 ± 0.001 points a deal, 95% CI [+0.004,
-  +0.009], a win.  Not shipped: the maintainer's call.  The patch is
-  `research/hu-ceiling-discard-early.patch`.
 - `examples/overspend.rs` counts the pair limit as the book teaches it, and the
   loose cards a pair eat leaves; `research/pair-count.md` sets the count
   against the exact 胡 ceiling (pueue `pair-count-run`, `1293d53`, 20,000
@@ -121,6 +114,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   part, seat 1 wins 24.34% against 24.19%, candidate minus control +0.066 ±
   0.003 points a deal, 95% CI [+0.061, +0.071], a win.  100,000 rounds of four
   bots take no longer than before.
+- `HeuristicBot`, with 17 draws left or more (23 cards in the pile at four
+  players), keeps back every discard that drops its 胡 ceiling, with no general
+  from outside, below the threshold: such a card goes only when every legal
+  discard does so, whatever the grades (`doc/hu-ceiling.md`, "The discard rule
+  early in the round"; shipped 2026-12-16, on the maintainer's call).  It
+  changes the web's opponents and every bot that falls back on `HeuristicBot`,
+  at every table.  A/B at four players at 10 胡 (pueue
+  `plan-ceiling-discard-early-run`, control `57e39d4`, the same tree as
+  `e6235a2`, `RESHUFFLE=8`, 500,000 deals declared before the data, seed base
+  2101200000): 9,396 deals part, seat 1 wins 24.18% against 24.16%, +0.007 ±
+  0.001 points a deal, 95% CI [+0.004, +0.009], a win.
 - `examples/expect_time.rs` takes the 底 as a ninth argument, `[base]`
   (default 0, none), so a table under a 底 can be timed (`doc/eval.md`, X).
   It changes no bot's play.
