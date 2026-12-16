@@ -4844,6 +4844,16 @@ points a deal, 95% CI [+0.043, +0.094]; seat 1 wins 34.03% against 33.22%.
 under a 底 of 1 with no 點花 when `search` is off; the gate stays 10 and the
 floor one claim deep.
 
+Read 2026-12-17, `budget-base-desktop-3-8-run` (pueue 46): insufficient data,
+so the desktop keeps a budget of 0 at three players at 8 胡 under a 底 of 1
+with no 點花.  10,000 deals, seed base 1,797,443,753, control `95e5a0e`,
+`RESHUFFLE=8`: 4,325 deals part (43.3%), +0.024 ± 0.015 points a deal, 95% CI
+[−0.006, +0.055]; seat 1 wins 33.97% against 33.70%.  It does not say that
+there is no gain.  As it ships, this table has a slowest move inside the gate,
+at 15 cards, of 529.15 ms (median of three timings) against the limit of 500
+ms; a budget of 8,000,000 took 430.88 ms at most in its timing.  Without a
+win, that overrun stays and goes to the maintainer.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
