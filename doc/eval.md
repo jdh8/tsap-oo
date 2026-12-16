@@ -5641,6 +5641,28 @@ counted run**, `plan-grade-segments-run`, queued by
 - Reading: as `plan-grade-points-run`.  If both win, the second is rebased on
   the first and measured again before it ships, as ruled for item 4.
 
+Withdrawn 2026-12-16, before either played a deal: `plan-grade-points-run` and
+`plan-grade-segments-run`, declared above.  The maintainer shipped the discard
+rule early in the round (`5406805`), so `abe56de` no longer plays as `main`
+does.  Their seed bases are still fresh and are kept for the runs that replace
+them.
+
+Declared in their place, queued by `target/plan/followups3.sh` at priority 1:
+two smokes, `plan-grade-points-smoke-rebased` and
+`plan-grade-segments-smoke-rebased`, each 5,000 deals, `SEED_BASE=1
+RESHUFFLE=8`, traces `~/ab/plan-grade-<slug>-smoke-rebased.tsv`, not counted.
+
+- Both patches are rebased on `5406805`, which is also the control, with no
+  line of theirs changed; all their checks pass.  The curve and the weights
+  are not fitted again: the rule parts 1.9% of deals, and `dead`, which parts
+  7.3%, moved the curve by 2.4 points at most.
+- Each smoke sizes its counted run as before: a standard error of 0.005 for
+  `grade-points`, at least 200,000 deals, and of 0.01 for `grade-segments`, in
+  whole hundreds of thousands, inside the cap of 36 hours.  Reading and
+  shipping as declared above.
+- X, the Monte Carlo trace, 5b and 5a stay queued from their frozen copies,
+  against the `HeuristicBot` of their day, as ruled for X.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
