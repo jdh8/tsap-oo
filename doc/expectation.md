@@ -346,7 +346,7 @@ with the deal count and the seed base fixed before the run.
 | D4 | The web's gate opened to 15 cards | A, "What a bot keeps", in wasm | Candidate | C's timing in wasm | Done: win, +0.141 |
 | D5 | The web's gate opened to 16 cards | A, the shared groups, in wasm | Candidate | D4 is a win | Done: win, +0.018; not shipped, every client stays at 15 |
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
-| F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Done: `dead` win, +0.066; the discard rule insufficient data |
+| F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Done: `dead` win, +0.066; the discard rule insufficient data, early in the round only a win, +0.007, not shipped |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
 | H | Monte Carlo's playouts and leaves | The points of a choice | Candidate | A is a win | The DP as the leaf: loss, −0.067 (`eval.md`, "Items 2 to 6"), its trace owed; the dearer playout policy not started |
 | I | Labels for long hands, to train an eval past the gate | The values of nodes | No | D is a win | Design: [`eval.md`](eval.md) |

@@ -23,7 +23,7 @@ Each batch is about one session.  Update this table when a batch is done.
 | 1 | The `ceiling` solver and its tests | no, to be measured at zero deals that part | all tests pass | done |
 | 2 | The probe's A/B, with groups declared beforehand | candidate | see batch 2 | done: loss overall (−2.173 ± 0.008, CI [−2.189, −2.156]); A +0.0143 and B +0.0254 points a deal, both CIs above 0 → batch 3 (800,000 deals, seed 1794940763, control 168e1e4) |
 | 3 | The narrowed rule, an A/B on a new seed | yes | commit only on a win | done: win (+0.053 ± 0.002, CI [+0.049, +0.056]; 800,000 deals, seed 1794947206, control 5b62dc6) |
-| 4 | Other uses of the ceiling | candidate | a win in batch 2 or 3 | done: the node counts are measured and dynamic programming does not take over (`research/dp-nodes.md`); the floor on `short`, win (+0.002 ± 0.000, CI [+0.001, +0.003]; 200,000 deals, seed 1794954270, control 7ad669b); the pair-eat rule in `draw`, loss (−0.002 ± 0.000, CI [−0.003, −0.001]; 400,000 deals, seed 1794956595, control 39d37b2); `dead` by the ceiling, win (+0.066 ± 0.003, CI [+0.061, +0.071]; 200,000 deals, seed 2100000000, control 7e4d4f8); the discard rule, insufficient data (−0.002 ± 0.003, CI [−0.008, +0.005]; 250,000 deals, seed 2100300000, control 7e4d4f8) |
+| 4 | Other uses of the ceiling | candidate | a win in batch 2 or 3 | done: the node counts are measured and dynamic programming does not take over (`research/dp-nodes.md`); the floor on `short`, win (+0.002 ± 0.000, CI [+0.001, +0.003]; 200,000 deals, seed 1794954270, control 7ad669b); the pair-eat rule in `draw`, loss (−0.002 ± 0.000, CI [−0.003, −0.001]; 400,000 deals, seed 1794956595, control 39d37b2); `dead` by the ceiling, win (+0.066 ± 0.003, CI [+0.061, +0.071]; 200,000 deals, seed 2100000000, control 7e4d4f8); the discard rule, insufficient data (−0.002 ± 0.003, CI [−0.008, +0.005]; 250,000 deals, seed 2100300000, control 7e4d4f8); the same early in the round only, win (+0.007 ± 0.001, CI [+0.004, +0.009]; 500,000 deals, seed 2101200000, control 57e39d4), not shipped |
 
 ## Why the original experiment was replaced
 
@@ -446,6 +446,30 @@ A likely reason: g = 0 asks for a win without drawing another general, and
 late in a round the bot gives up a hand close to winning to keep such a way
 open.  A rule for 23 cards or more only would be a new candidate, against a
 control that has `dead` by the ceiling, on a fresh seed.
+
+### The discard rule early in the round (measured, win, not shipped)
+
+The candidate: the same rule with 17 draws left or more only, which is 23 cards
+in the pile at a table of four, on the bot that has `dead` by the ceiling.
+Shipping it is the maintainer's call; it stays as
+`research/hu-ceiling-discard-early.patch`.
+
+| Deals | seed base | Part | Points a deal | 95% CI | Verdict |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 500,000 | 2101200000 | 9,396 | +0.007 ± 0.001 | [+0.004, +0.009] | win |
+
+Control `57e39d4`, the same tree as `e6235a2` on `main`.  The deal count was
+declared before the data.  The gain is about half of the lead's +0.012.  Every
+deal parts at a discard.  By the cards left in the pile, grouped after the
+data:
+
+| Cards left in the pile | Part | Points each | Standard error | Points a deal |
+| --- | ---: | ---: | ---: | ---: |
+| 26 or more | 6,554 | +0.595 | 0.085 | +0.0078 |
+| 23 to 25 | 2,842 | −0.226 | 0.174 | −0.0013 |
+
+The stretch from 23 to 25 cards cannot be told from 0.  No other cut is tried:
+choosing one from these deals would fit the rule to them.
 
 ## Wrapping up each batch
 

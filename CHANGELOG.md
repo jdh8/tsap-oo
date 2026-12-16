@@ -92,6 +92,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the data, seed base 1797388889, `RESHUFFLE=8`): 4,983 deals part,
   +0.022 ± 0.012 points a deal, 95% CI [−0.003, +0.046], insufficient data.
   Nothing ships.
+- Measured `HeuristicBot`'s discard rule of the 胡 ceiling with 17 draws left or more only, 23 cards in the pile
+  at four players (`doc/hu-ceiling.md`, "The discard rule early in the round";
+  pueue `plan-ceiling-discard-early-run`, control `57e39d4`, the same tree as
+  `e6235a2`, `RESHUFFLE=8`, 500,000 deals declared before the data, seed base
+  2101200000): 9,396 deals part, +0.007 ± 0.001 points a deal, 95% CI [+0.004,
+  +0.009], a win.  Not shipped: the maintainer's call.  The patch is
+  `research/hu-ceiling-discard-early.patch`.
 
 ### Changed
 

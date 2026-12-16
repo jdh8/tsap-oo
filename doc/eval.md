@@ -5554,6 +5554,15 @@ expect a win.  The rows, rounded to whole numbers, go into `STAGES` of
 `target/plan/grade-segments.patch`, which is rebased on `main`; its A/B is
 queued only if its smoke's count fits the cap.
 
+Read 2026-12-16, `plan-ceiling-discard-early-run` (pueue 54): **a win, not
+shipped: it waits on the maintainer**, as declared.  500,000 deals, seed base
+2,101,200,000, control `57e39d4` (the same tree as `e6235a2` on `main`),
+`RESHUFFLE=8`: 9,396 deals part (1.9%), +0.007 ± 0.001 points a deal, 95% CI
+[+0.004, +0.009]; seat 1 wins 24.18% against 24.16%, in 4 minutes.  That is
+about a tenth of `dead`'s gain.  The patch is kept as
+`research/hu-ceiling-discard-early.patch` and the reading by the pile is in
+`hu-ceiling.md`, "The discard rule early in the round".
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
