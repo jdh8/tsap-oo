@@ -5693,6 +5693,28 @@ points`.
   insufficient data.  By the ruling on item 6 a win ships at four players at
   10 胡 only, without another call; a loss is traced first.
 
+Read 2026-12-16, `plan-grade-segments-smoke-rebased` (pueue 58), not counted:
+2,843 of 5,000 deals part, 56.9%, +0.125 ± 0.082 points a deal, 95% CI
+[−0.037, +0.286], inconclusive, seed base 1, control `5406805` (run as
+`a2924c1`), 13 seconds with the build.  1,227 of the deals that part move up
+and 1,255 down.  A standard error of 0.01 takes 5,000 × (0.082 / 0.01)² ≈
+336,000 deals, so 400,000 in whole hundreds of thousands, far inside the cap
+of 36 hours.
+
+Declared 2026-12-16, before any deal of it is played: **`grade-segments`'
+counted run**, `plan-grade-segments-run`, queued by `target/plan/grade-run.sh
+segments`.
+
+- 400,000 deals, seed base 2,102,300,000, `RESHUFFLE=8`, four players at 10 胡
+  with no 底, `HeuristicBot` in the other seats, from the smoke's frozen copy,
+  `~/ab/tsap-oo-plan-grade-segments`.  Control `5406805`, whose `HeuristicBot`
+  is `main` HEAD's.  Trace `~/ab/plan-grade-segments-run.tsv`.
+- The standard error should come to about 0.009, in about 15 minutes, behind
+  `plan-grade-points-run` and ahead of X's runs left in the queue, at priority
+  1.
+- Reading: as `plan-grade-points-run`.  If both win, the second is rebased on
+  the first and measured again before it ships, as ruled for item 4.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
