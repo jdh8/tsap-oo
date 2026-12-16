@@ -5820,6 +5820,12 @@ table at seed base 1, `RESHUFFLE=8`, at three players at 10 胡, four players at
 weights.  It passes if no deal parts at any of the three; a deal that parts is
 a bug in the restriction.
 
+Read 2026-12-17, `plan-grade-segments-elsewhere` (pueue 57): **it passes**.  No
+deal parts in 20,000 at any of the three tables, seed base 1, `RESHUFFLE=8`,
+control `4a068a1` (run as its unsigned twin `49ad778`, the same tree): at three
+players at 10 胡, four at 8 胡, and four at 10 胡 under a 底 of 1,
+`HeuristicBot` plays as it did before the weights.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
