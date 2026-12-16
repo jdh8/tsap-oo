@@ -5532,6 +5532,28 @@ is 1.24 ± 0.01 over all choices and 3.3 ± 0.1 for those 16 to 64 behind.  The
 new rows go into `POINTS` of `target/plan/grade-points.patch`, which is rebased
 on `main` and smoked again before its deal count is declared.
 
+Read 2026-12-16, `plan-grade-segments-fit` (pueue 51): the weights fitted to
+the score by stretch of the pile, 200,000 rounds at seed base 3,000,000,000,
+under the `HeuristicBot` that ships, in 11 minutes.  Each is scaled so that the
+胡 of the hand weighs 32, as now:
+
+| Term | Now | 23 or more | 14 to 22 | 13 or fewer |
+| --- | ---: | ---: | ---: | ---: |
+| `loose` | −128 | −54.97 ± 0.77 | −39.59 ± 0.42 | −28.78 ± 2.69 |
+| `short` | −64 | −14.62 ± 0.38 | −12.67 ± 0.60 | −13.98 ± 1.41 |
+| `own` | 2 | −2.62 ± 0.29 | −3.02 ± 0.28 | −4.56 ± 1.07 |
+| `kept` | 1 | 2.67 ± 0.04 | 2.17 ± 0.11 | 1.68 ± 0.26 |
+| `lonely` | −1 | −1.61 ± 0.10 | −2.20 ± 0.18 | −3.24 ± 0.63 |
+| `waits` | 8 | 25.57 ± 0.14 | 28.76 ± 0.15 | 35.24 ± 0.56 |
+| `gain`, the 胡 of a meld claimed | 32 | 22.17 ± 0.57 | 25.14 ± 0.77 | 26.49 ± 1.62 |
+
+As in `research/fitted-weights.md`, a loose card is fitted cheaper and a card
+waited on dearer, the more so the later it is.  Weights fitted to the whole
+round moved nothing that could be measured there, so there is no reason yet to
+expect a win.  The rows, rounded to whole numbers, go into `STAGES` of
+`target/plan/grade-segments.patch`, which is rebased on `main`; its A/B is
+queued only if its smoke's count fits the cap.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
