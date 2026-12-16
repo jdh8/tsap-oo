@@ -105,6 +105,32 @@ Samples at 13 cards or fewer are few (about thirty thousand records in the
 even shards, and only a few dozen to two hundred in each bin at −480 or
 below), and that column pools to a single value at −480 or below.
 
+#### Fitted again
+
+Fitted again 2026-12-16 by the same command under the `HeuristicBot` that then
+ships, with the floor on `short` come and gone and `dead` by the 胡 ceiling
+(pueue `plan-grade-points-fit`, from a copy of `ca68807`).  The other tables of
+this document are still the first fit's.
+
+| Grade | Whole round | 23 cards or more | 14–22 cards | 13 cards or fewer |
+| ---: | ---: | ---: | ---: | ---: |
+| −1280 or below | −10.44 | −10.43 | −11.15 | −9.15 |
+| −960 | −7.72 | −7.58 | −10.53 | −7.86 |
+| −640 | −4.74 | −4.34 | −9.86 | −7.62 |
+| −320 | −0.04 | +1.37 | −6.05 | −6.83 |
+| −160 | +2.19 | +4.38 | −4.02 | −5.77 |
+| 0 | +4.93 | +8.37 | −1.23 | −4.00 |
+| 160 | +10.78 | +14.57 | +6.95 | +1.51 |
+| 320 | +17.61 | +23.34 | +14.37 | +8.15 |
+| 480 | +22.87 | +26.76 | +20.80 | +13.43 |
+| 640 | +32.37 | +37.33 | +28.38 | +19.60 |
+
+The shape is the same and so are the conclusions.  Over the 468,414 choices of
+the odd shards the slope of actual on predicted is 1.24 ± 0.01 by stretch
+(1.20 before) and 3.28 ± 0.08 for those 16 to 64 behind (3.29 before), and a
+choice 32 to 64 behind (−4.13 points) still costs more than one 64 to 128
+behind (−1.75).
+
 ### The curve's prediction of what a choice costs
 
 The 501,555 choices of the odd shards.  "Predicted" is the score difference

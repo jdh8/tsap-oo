@@ -5522,6 +5522,16 @@ rounds, so 24,000, about 19 hours at 2.84 seconds a round, inside the cap of
 1's decisions gave 20,000 to 25,000 by another road.  At h × 1 the same band
 would take 38,000 rounds and is left to come out wider.
 
+Read 2026-12-16, `plan-grade-points-fit` (pueue 50): the curve from grade to
+points fitted again under the `HeuristicBot` that ships, 60,000 rounds at seed
+base 20,261,119, in under 4 minutes.  It is close to the old one: at the ten
+grades `grade-points` uses, the early stretch moves by at most 0.5 points, the
+middle by at most 1.1 and the late by at most 2.4 (`research/grade-in-points.md`, "Fitted
+again").  It still tells little of a choice: the slope of actual on predicted
+is 1.24 ± 0.01 over all choices and 3.3 ± 0.1 for those 16 to 64 behind.  The
+new rows go into `POINTS` of `target/plan/grade-points.patch`, which is rebased
+on `main` and smoked again before its deal count is declared.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
