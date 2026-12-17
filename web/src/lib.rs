@@ -765,6 +765,51 @@ mod tests {
     use super::*;
     use tsap_oo::Step;
 
+    // Fixed public views, independent of either policy's own play.
+    #[test]
+    fn tog_presets_match_the_clients() {
+        let rules = Rules::new();
+        let mut rng = StdRng::seed_from_u64(72);
+        let mut round = Round::deal(rules, HUMAN, &mut rng);
+        let mut greedy = HeuristicBot::new(&rules);
+        let mut pairs =
+            [(false, 0, 5_000_000), (true, 18, 8_000_000)].map(|(search, deeper, budget)| {
+                (
+                    bot(&rules, search),
+                    ExpectBot::new(&rules)
+                        .gated(0)
+                        .shallow(Eval::of(&rules), 20)
+                        .deeper(deeper)
+                        .budget(budget),
+                )
+            });
+        let mut checked = [false; 2];
+        while !checked.iter().all(|&seen| seen) {
+            match round.phase() {
+                Phase::Claim(seat) => {
+                    let view = View::new(&round, seat);
+                    let options = round.claim_options(seat);
+                    for (client, preset) in &mut pairs {
+                        assert_eq!(client.claim(&view, &options), preset.claim(&view, &options));
+                    }
+                    let claim = greedy.claim(&view, &options);
+                    round.claim(seat, claim).unwrap();
+                    checked[0] = true;
+                }
+                Phase::Discard(seat) => {
+                    let view = View::new(&round, seat);
+                    for (client, preset) in &mut pairs {
+                        assert_eq!(client.discard(&view), preset.discard(&view));
+                    }
+                    let card = greedy.discard(&view);
+                    round.discard(seat, card).unwrap();
+                    checked[1] = true;
+                }
+                Phase::Finished => round = Round::deal(rules, HUMAN, &mut rng),
+            }
+        }
+    }
+
     /// The settings JSON picks the table; junk and absent fields default.
     #[test]
     fn settings_pick_the_threshold() {

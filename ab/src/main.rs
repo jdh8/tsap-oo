@@ -24,7 +24,7 @@
 //! with one input read off the other hands (`oracle.rs`); with `WARY`
 //! `ExpectBot::wary`; and with `DEAL` `ExpectBot::dealing`.  Set `BASELINE_SAMPLES` to seat the control's
 //! `MonteCarloBot` of that many samples in seat 1 on the control side, gated
-//! at `GATE_CARDS` (default 10), in place of its `HeuristicBot`: a head to
+//! at `BASELINE_GATE` (falling back to `GATE_CARDS`, then 10), in place of its `HeuristicBot`: a head to
 //! head of two bots that each beat it.  Set `BASELINE_EXPECT` to seat the
 //! control's `ExpectBot::new` there instead, gated as it ships whatever
 //! `GATE_CARDS` says, or at `BASELINE_GATE`: a wider gate against the one in
@@ -65,16 +65,20 @@
 //! `Giveaway::cost`, what the `danger` oracle keeps of the value, and what
 //! the other seat does with the card.  Sort by the mean for the deals that
 //! moved the most.
+//!
+//! See `tog.rs` for the optional ToG measurement hooks.
 #[cfg(feature = "peek")]
 mod oracle;
 #[cfg(feature = "peek")]
 mod peeker;
+mod tog;
 
 use new::susik::Card;
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use rand::seq::SliceRandom as _;
 use std::cell::RefCell;
+#[cfg(feature = "peek")]
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::sync::{Mutex, OnceLock};
@@ -180,6 +184,9 @@ fn expect_bot(rules: &new::Rules) -> Option<new::ExpectBot> {
 }
 
 fn candidate_bot(rules: &new::Rules, seed: u64) -> Box<dyn new::Strategy> {
+    if std::env::var_os("EVAL_ONLY").is_some() {
+        return Box::new(new::ExpectBot::new(rules).eval_only(new::Eval::of(rules)));
+    }
     let gate = |name| std::env::var(name).ok().map(|s| s.parse().unwrap());
     if let Some(mut bot) = expect_bot(rules) {
         if std::env::var_os("WARY").is_some() {
@@ -243,7 +250,9 @@ fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>>
         return Some(Box::new(bot));
     }
     let n = std::env::var("BASELINE_SAMPLES").ok()?.parse().unwrap();
-    let cards = std::env::var("GATE_CARDS").map_or(10, |s| s.parse().unwrap());
+    let cards = std::env::var("BASELINE_GATE")
+        .or_else(|_| std::env::var("GATE_CARDS"))
+        .map_or(10, |s| s.parse().unwrap());
     let rng = SmallRng::seed_from_u64(!seed);
     Some(Box::new(
         old::MonteCarloBot::new(rules, n, rng).gated(cards, None),
@@ -314,6 +323,7 @@ fn play_with(
     let mut b = old::Round::from_pile(or, old::Seat::ALL[dealer], deck.to_vec()).unwrap();
     let mut bot = candidate_bot(&nr, seed);
     let mut baseline = baseline_bot(&or, seed);
+    let mut others = tog::opponents(&or, seed);
     let mut done: Vec<Act> = Vec::new();
     loop {
         let (s, t, claim) = match (a.phase(), b.phase()) {
@@ -327,7 +337,10 @@ fn play_with(
             let view = old::View::new(&b, t);
             let bot: &mut dyn old::Strategy = match baseline.as_deref_mut() {
                 Some(bot) if s.index() == CANDIDATE => bot,
-                _ => &mut *heuristic,
+                _ => match others[t.index()].as_mut() {
+                    Some(other) => other,
+                    None => &mut *heuristic,
+                },
             };
             if claim {
                 Act::Claim(to_new(bot.claim(&view, &b.claim_options(t))))
@@ -596,15 +609,37 @@ fn main() {
     let mut args = std::env::args().skip(1).map(|s| s.parse::<u64>().unwrap());
     let (base, n) = (args.next().unwrap(), args.next().unwrap());
     let reshuffles: usize = std::env::var("RESHUFFLE").map_or(RESHUFFLE, |k| k.parse().unwrap());
+    if let Some(path) = std::env::var_os("MOVES") {
+        return tog::time(path, base, n);
+    }
+    let rows = std::env::var_os("DEALS").map(|path| {
+        let mut file = std::fs::File::create_new(path).unwrap();
+        writeln!(
+            file,
+            "seed\tdealer\tdelta\tcontrol_win\tcandidate_win\twithin_variance"
+        )
+        .unwrap();
+        Mutex::new(file)
+    });
     let threads = std::thread::available_parallelism().unwrap().get() as u64;
     let total = std::thread::scope(|scope| {
         let shards: Vec<_> = (0..threads)
             .map(|t| {
+                let rows = &rows;
                 scope.spawn(move || {
                     let mut acc = Totals::default();
                     for i in (t..n).step_by(threads as usize) {
                         let dealer = (i % players() as u64) as usize;
                         let (d, p, cw, tw, within) = deal(base + i, dealer, reshuffles);
+                        if let Some(rows) = rows {
+                            writeln!(
+                                rows.lock().unwrap(),
+                                "{}\t{dealer}\t{d}\t{cw}\t{tw}\t{}",
+                                base + i,
+                                within.unwrap_or_default()
+                            )
+                            .unwrap();
+                        }
                         acc.sum += d;
                         acc.squares += d * d;
                         acc.plain += p;

@@ -710,6 +710,8 @@ pub struct ExpectBot {
     /// Past the gate: the tables that value a leaf, and the most cards a
     /// graph two claims deep is built for, one deep beyond
     shallow: Option<(Eval, usize)>,
+    /// Use only the learned curve at the roots (offline comparison).
+    eval_only: bool,
     /// The most cards a graph three claims deep is built for past the gate
     deeper: usize,
     /// [`Prune::budget`] past the gate
@@ -769,6 +771,7 @@ impl ExpectBot {
             outlook,
             cards: 10,
             shallow: None,
+            eval_only: false,
             deeper: 0,
             budget: 0,
             gone: Hand::EMPTY,
@@ -821,7 +824,19 @@ impl ExpectBot {
     /// whose every table starts within both
     #[must_use]
     pub fn shallow(mut self, eval: Eval, deep: usize) -> Self {
+        self.eval_only = false;
         self.shallow = Some((eval, deep));
+        self
+    }
+
+    /// Use the depth-zero control of the evaluation experiment. As in
+    /// `eval loss`, roots still pass through the ceiling test.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn eval_only(mut self, eval: Eval) -> Self {
+        self.shallow = Some((eval, 0));
+        self.eval_only = true;
+        self.budget = 0;
         self
     }
 
@@ -882,7 +897,7 @@ impl ExpectBot {
     /// How deep a graph is built with `cards` concealed cards once
     /// discarded: `Some(None)` whole, `None` none, as `HeuristicBot` plays
     fn depth(&self, view: &View<'_>, cards: usize) -> Option<Option<u32>> {
-        if cards <= self.cards {
+        if !self.eval_only && cards <= self.cards {
             return Some(None);
         }
         let (_, deep) = self.shallow.as_ref()?;
@@ -898,6 +913,7 @@ impl ExpectBot {
             return None;
         }
         Some(Some(match cards {
+            _ if self.eval_only => 0,
             _ if cards <= self.deeper => 3,
             _ if cards <= *deep => 2,
             _ => 1,
