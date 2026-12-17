@@ -78,7 +78,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   authored and queued"; pueue `plan-montecarlo-leaf-run`, control `7e4d4f8`,
   128 samples on both sides, gate of 10 cards, `RESHUFFLE=0`, 58,000 deals
   declared before the data, seed base 2100600000): 2,769 deals differ,
-  −0.067 ± 0.027 points a deal, 95% CI [−0.119, −0.014], a loss.  Nothing
+  −0.067 ± 0.027 points a deal, 95% CI [−0.119, −0.014], a loss.  Traced on
+  the same deals (`plan-montecarlo-leaf-trace`, `RESHUFFLE=8`), three quarters
+  of it is in claims the short playouts pass and the full ones take.  Nothing
   ships, and no client seats this bot; the patch is
   `research/montecarlo-leaf.patch`.
 - `examples/regret.rs` checks the predicted chance to win against the wins by

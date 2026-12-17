@@ -348,7 +348,7 @@ with the deal count and the seed base fixed before the run.
 | E | The hint shows the chance to win and the expected 胡 | Other payoffs | No | Batch 2's calibration passes | Not started |
 | F | The two items left of batch 4 of `hu-ceiling.md` | A | Candidate | A is a win | Done: `dead` win, +0.066; the discard rule insufficient data, early in the round only a win, +0.007; both wins shipped 2026-12-16 |
 | G | The socket for opponent inference | p(c) and h replaced by inferred ones | Candidate | Route 1 has an inference to plug in | Not started |
-| H | Monte Carlo's playouts and leaves | The points of a choice | Candidate | A is a win | The DP as the leaf: loss, −0.067 (`eval.md`, "Items 2 to 6"), its trace owed; the dearer playout policy not started |
+| H | Monte Carlo's playouts and leaves | The points of a choice | Candidate | A is a win | The DP as the leaf: loss, −0.067 (`eval.md`, "Items 2 to 6"), most of it in claims passed; closed 2026-12-18, the dearer playout policy not designed |
 | I | Labels for long hands, to train an eval past the gate | The values of nodes | No | D is a win | Design: [`eval.md`](eval.md) |
 | J | The next deal: a win, a loss and an exhausted pile pay g of the place they leave | A, `research/dealer.md` | Candidate | D4 is a win | Done: insufficient data, −0.009 ± 0.008; the bots stay |
 
@@ -1168,7 +1168,7 @@ The fifteen took 19 minutes, the control still without the memos.
   Monte Carlo's +0.070?~~  As large: +0.076 ± 0.008 against +0.070 ± 0.026,
   the intervals overlap, and neither can be called the stronger; the
   single-player assumption did not eat it up (batch 3).  The two head to
-  head is the A/B of application B.
+  head was to follow a win of application B, which lost, so it is not run.
 - At how many cards should the gate open?  (Application D)
 - How far off is taking the other seats' discards as uniform?  This is the
   first problem for opponent inference.  (Application G)

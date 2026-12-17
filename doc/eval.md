@@ -1400,7 +1400,7 @@ After batch 4 has one win.  Those that change play each run their own A/B.
 | | Application | Changes play | Condition to start |
 | --- | --- | --- | --- |
 | A | The hint marks points throughout | No, with batch 4 (done) | Batch 4 is a win |
-| B | k = 0 for Monte Carlo's playouts and leaves (`expectation.md` application H) | Candidate | Batch 4 is a win |
+| B | k = 0 for Monte Carlo's playouts and leaves (`expectation.md` application H) | No: the exact DP as the leaf is a loss, −0.067 ± 0.027, closed 2026-12-18 ("Items 2 to 6") | Batch 4 is a win |
 | C | The hint shows the chance to win: one more output of the same table, labelled with `Payoff::Win` | No | Batch 1's calibration passes |
 | D | Tables for 8 胡 | Two players: done, both settings wins.  Four players: candidate | The web is to give 8 胡 the same opponents |
 | E | Opponent inference: `live` replaced by inferred counts, the pattern key unchanged | Candidate | Route 1 has an inference to plug in |
@@ -4957,7 +4957,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    底 the floor itself (H's two deep to 17, and at four players the gate of
    15 with two deep to 20).  Likeliest to win: every extension of the budget
    so far has won.
-2. Application B, k = 0 for Monte Carlo's playouts and leaves
+2. (Closed 2026-12-18: the short playouts a loss, and traced.)
+   Application B, k = 0 for Monte Carlo's playouts and leaves
    (`expectation.md`, application H, "Not started").  Its condition, a win
    in batch 4, has held for some time.  No client ships `MonteCarloBot`, so
    a win changes nothing a player sees.
@@ -5872,6 +5873,31 @@ deal parts in 20,000 at any of the three tables, seed base 1, `RESHUFFLE=8`,
 control `4a068a1` (run as its unsigned twin `49ad778`, the same tree): at three
 players at 10 胡, four at 8 胡, and four at 10 胡 under a 底 of 1,
 `HeuristicBot` plays as it did before the weights.
+
+Read 2026-12-18, `plan-montecarlo-leaf-trace` (pueue 52): **the loss is traced
+and application B is closed.**  The 58,000 deals of `plan-montecarlo-leaf-run`
+again (seed base 2,100,600,000, control `7e4d4f8`, 128 samples on both sides,
+gate of 10 cards), now with `RESHUFFLE=8`, in an hour: 6,652 deals part
+(11.5%), −0.065 ± 0.014 points a deal, 95% CI [−0.091, −0.038]; seat 1 wins
+24.43% against 24.54%.  The deals were read before, so this is no second
+verdict.  By the first parting, in points a deal over all 58,000 (the split was
+made after the data, so it only describes):
+
+| Control → candidate | Deals | 23 or more in the pile | 14 to 22 | 13 or fewer | All |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| eat → pass | 901 | −0.006 ± 0.003 | −0.018 ± 0.004 | −0.006 ± 0.002 | −0.030 ± 0.006 |
+| pong → pass | 1,120 | −0.007 ± 0.004 | −0.012 ± 0.005 | +0.001 ± 0.003 | −0.018 ± 0.007 |
+| another discard | 4,564 | −0.011 ± 0.008 | −0.006 ± 0.007 | −0.001 ± 0.002 | −0.017 ± 0.010 |
+| other claims | 67 | −0.000 ± 0.001 | +0.001 ± 0.001 | −0.000 ± 0.000 | +0.000 ± 0.001 |
+| all | 6,652 | −0.024 ± 0.009 | −0.035 ± 0.010 | −0.006 ± 0.004 | −0.065 ± 0.014 |
+
+Three quarters of the loss, −0.048, is in 2,021 deals where the short playout
+passes a claim that the full one takes; the reverse is 28 deals.  The other
+discards are more than two thirds of the deals and a quarter of the loss, not
+distinguishable from 0 alone.  No few deals make it: 2,727 of those that part
+move down and 2,516 up.  Why the DP's value as a leaf leans to passing was not
+looked into.  No variant is proposed: no client seats this bot, and by the plan
+a loss closes B after its trace.
 
 ## Known approximations
 
