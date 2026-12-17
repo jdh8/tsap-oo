@@ -4971,7 +4971,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    drops the ceiling below the threshold.  They are `HeuristicBot`'s, which
    is the web's opponents.  The other two uses moved play by +0.002
    and −0.002 points a deal, so runs of several hundred thousand deals.
-5. The two open questions below ("Open questions") that are not struck out:
+5. (The second, the labels at 18 cards or more, closed 2026-12-18: within
+   tolerance.)  The two open questions below ("Open questions") that are not struck out:
    the win rate of long hands underestimated by 24% (`Loose` or h × 1.5?),
    and how far off the labels at 18 cards or more are.  Diagnostics; either
    could lead to relabelling and retraining `Eval`; no candidate yet.
@@ -5899,6 +5900,28 @@ move down and 2,516 up.  Why the DP's value as a leaf leans to passing was not
 looked into.  No variant is proposed: no client seats this bot, and by the plan
 a loss closes B after its trace.
 
+Read 2026-12-18, `plan-calibration-5b-run` (pueue 53): **it passes, and the
+question is closed.**  `EXPECT=1.5 LEAST=18 nodes 1000 2100900000 20 1`,
+counted as declared: 1,000 rounds, 2,414 decisions with 18 cards or more after
+the discard, each graph built with `Loose` and again without pruning, in 4.8
+hours, 10.7 GB at the peak (6.9 GB resident).  Bias and RMSE are over the
+roots, in points, unpruned minus `Loose`:
+
+| Cards | Decisions | Best move differs | Regret | Root bias | Root RMSE | Win, `Loose` | Win, unpruned |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 1,000 | 7.80% | 0.0046 | 0.0743 | 0.2222 | 0.1403 | 0.1428 |
+| 19 | 263 | 7.98% | 0.0049 | 0.0715 | 0.2470 | 0.1255 | 0.1285 |
+| 18 | 1,151 | 6.69% | 0.0049 | 0.0529 | 0.2151 | 0.1286 | 0.1308 |
+| all | 2,414 | 7.29% | 0.0048 | 0.0644 | 0.2220 | 0.1331 | 0.1355 |
+
+The limits are a bias within ±1 and an RMSE of at most 2, so both are met about
+eight times over or better, at each card count and overall.  The labels from
+`Loose` graphs are a little low, as pruning must make them, and are not the
+bottleneck: nothing is relabelled or retrained.  On 5a's question, pruning
+lowers the chance to win by 1.8% here, where the step of batch 1's calibration
+from 15 to 17 cards to 18 to 20 (0.80 to 0.71) is 11%: `Loose` is a small part
+of it at most.  The rest is 5a's to read.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
@@ -5911,6 +5934,8 @@ a loss closes B after its trace.
   has to learn these three; should it learn them badly, batch 3 lists three
   remedies.
 - **The labels at 18 cards or more come from graphs with pruned discards.**
+  They are low by 0.06 points, with an RMSE of 0.22 (item 5b, read
+  2026-12-18).
 - **The teacher is not the opponent.**  The table learns the DP's value, not
   how to beat `HeuristicBot`, so it has one doubt fewer than route 4's
   original distillation, "valid only against this opponent"; `Outlook`'s
@@ -5944,7 +5969,9 @@ a loss closes B after its trace.
   was measured.
 - ~~Can nine added vectors learn the threshold?  How large must D be?~~
   Batch 3: they can, validation RMSE 0.78 at D = 16; D = 1 is not enough.
-- How far off are the labels at 18 cards or more, taken from `Loose` graphs?
+- ~~How far off are the labels at 18 cards or more, taken from `Loose`
+  graphs?~~  Low by 0.06 points, RMSE 0.22, against a tolerance of 1 and 2:
+  not the bottleneck (item 5b, read 2026-12-18).
 - Whom should the tables of two be measured against?  They are measured
   from `HeuristicBot` self-play, and at two players the bot that ships is
   `ExpectBot` with these tables: the hint advises a player whose opponent
