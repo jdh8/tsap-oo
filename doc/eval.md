@@ -4924,6 +4924,25 @@ budget, so at that table the candidate is both together.
   `~/ab/tsap-oo-budget-base-again` (script `target/budget-base/again.sh`).
   Traces `~/ab/budget-base-desktop-<n>-<hu>-again.tsv`.
 
+Read 2026-12-18, `budget-base-gate-check` (pueue 57): **it passes.**
+`gate_budget 3000 2103300000 17 0 8000000 3 8 500 1`, natively, three players
+at 8 胡 under a 底 of 1.  Of 11,520 hands of 15 cards or fewer the budget cuts
+12, all of 15 cards, and 1 changes its move, to one worth the same: 0.00000 ±
+0.00000 points lost a deal, upper 95% end 0.00000 against 0.01.
+
+| Hands | Timed | Mean ms | 99th percentile | Slowest | Past 500 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 15 cards or fewer, gate 15 | 11,520 | 18.27 | 174.60 | 416.04 | 0 |
+| 15 cards or fewer, gate 0 | 11,520 | 18.24 | 174.72 | 347.82 | 0 |
+| past 15 cards | 12,556 | 145.16 | 340.21 | 452.18 | 0 |
+
+Every move is inside 500 ms, past 15 cards too, so nothing goes to the
+maintainer from here.  With a gate of 15 no hand of these rounds passes 500 ms
+either: the 529 ms move is not among them, so the check does not show that move
+itself brought under the limit, only that none of these is over it.  It bounds
+the gate's part of the change; whether the gate of 0 with the budget may ship
+waits on `budget-base-desktop-3-8-again`.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
