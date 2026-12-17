@@ -1,0 +1,165 @@
+# ToG Experiment Plan
+
+Date 2026-12-18. Reference code revision `4738b90`. This document is a pre-execution plan for a Full Paper in IEEE Transactions on Games (ToG). All new confirmatory, timing, and mechanism runs remain unstarted, and every proposed threshold, grid, and sample size represents an explicit design choice.
+
+## Research Question and Scope
+
+The central question asks whether a shared directed acyclic graph (DAG) paired with learned leaf curves can exploit the shrinking concealed hand of `十胡` to improve points per deal at interactive latency. Draws in `十胡` are public and never enter the concealed hand. Each accepted nonterminal claim paired with a discard strictly shrinks the concealed hand, whereas passing consumes remaining horizon steps alone. Sharing `(concealed hand, exposed 胡)` nodes across all legal roots allows one backward sweep over the remaining horizon while modeling opponents statistically.
+
+Exactness holds strictly inside this simplified statistical model when approximations such as pruning remain disabled. We make no claim of optimal multiplayer play. Prior work by [Kurita and Hoki](https://arxiv.org/abs/1904.07491) already applied MDP abstractions to mahjong, and [Tang et al.](https://doi.org/10.1109/TG.2025.3535740) established a ToG mahjong MCTS precedent. Because our search baseline uses flat Monte Carlo rollouts, we make no claims against MCTS or human experts. Background notes live in [prior-art.md](../research/prior-art.md) and [public-opponents.md](../research/public-opponents.md), which did not identify a confirmed plug-compatible external bot. Any independent replication or external baseline remains optional and deferred until after core experiments conclude.
+
+## Exploratory Anchors
+
+Three historical results guide experimental sizing without serving as confirmatory evidence.
+
+- **Gate-10 DP vs flat Monte Carlo.** Experiment B in [expectation.md](expectation.md) paired full-depth DP inside gate 10 against 128-sample flat Monte Carlo over 100,000 deals, observing `+0.047` points/deal with 95% CI `[+0.011, +0.084]`. Historical timings of roughly `14 ms` vs `900 ms` came from mismatched measurement protocols and require fresh measurement.
+- **Batch 4 gate comparisons.** Results in [eval.md](eval.md) showed `+0.191` for Web and `+0.204` for desktop against their own separate older gates. Adding effects across distinct anchors is invalid.
+- **Reshuffling variance reduction.** Historical logs in [reshuffle.md](../research/reshuffle.md) showed that matching the original standard error took about `1/4.3` of the CPU time and `1/5.5` of the deals at `K = 8` for one specific change. That factor applies to that single contrast and supports no universal speedup claim.
+
+## Policies, Rules, and Tooling
+
+Freeze one clean Git revision for both arms of every comparison. Record SHA-256 hashes of all configs, weight files, `Cargo.lock` file(s), and output artifacts alongside the Rust toolchain version, CPU model, OS, and worker thread count.
+
+All core games use `Rules::new` with four players, a `10 胡` threshold, no `底`, no `點花`, no `NEXT_DEAL`, and no peeking. Both paired arms play seat index `1` on identical deals against identical three-opponent lineups. The dealer rotates each deal. Each arm settles via `Game::settle` on a fresh game. The outcome is seat 1’s points in the candidate arm minus its points in the control arm. A lineup such as `HHH` lists the other three seats in turn order from seat 1. Leaf scoring calls `Eval::of`, and card gates count concealed cards after discarding or the current hand size when answering an offer. `BUDGET` weights internal graph work and carries no wall-clock guarantee. The shipped `D = 16` value table indexes 9 meld blocks to predict 45 horizon outputs.
+
+| ID | Policy | Parameters and Notes |
+| --- | --- | --- |
+| `H` | `HeuristicBot` | Fast deterministic heuristic anchor |
+| `G` | `ExpectBot::new` | `GATE_CARDS=10`, full depth inside gate, `H` outside |
+| `M` | `MonteCarloBot` | Gated flat MC (3 top candidates, confidence `1`, greedy rollouts), greedy outside |
+| `V` | Pure `Eval` | Depth `0` via new hook (`SHALLOW=0` executes depth `1`) |
+| `S` | One-claim DP past gate | Same as `G` plus `SHALLOW=0` and `BUDGET=0` |
+| `E` | Shipped desktop | From [lib.rs](../web/src/lib.rs), `EXPECT=new`, `GATE_CARDS=0`, `SHALLOW=20`, `DEEPER=18`, `BUDGET=8000000` |
+| `W` | Shipped web hint | `EXPECT=new`, `GATE_CARDS=0`, `SHALLOW=20`, `DEEPER=0`, `BUDGET=5000000` |
+
+Baseline control switches such as `BASELINE_EXPECT=new` and `BASELINE_GATE` already exist, while `BASELINE_SAMPLES` currently shares `GATE_CARDS` with the candidate arm. Five tooling gaps in [main.rs](../ab/src/main.rs) require resolution before calibration or pilots begin.
+
+1. Replace the hardcoded `H`-only bystander pool with configurable bystander lineups.
+2. Separate the baseline Monte Carlo gate from the candidate `GATE_CARDS` setting.
+3. Add a dedicated depth-0 hook for `V` distinct from `SHALLOW=0`.
+4. Emit a full-precision per-deal score log covering all deals including zero-delta deals, since `TRACE` records splits only.
+5. Build a common timing driver covering every policy under identical call hooks.
+
+Before collecting experimental data, verify five automated guardrails. Replay fixed observation views to confirm exact action parity with shipped `E` and `W` presets. Confirm identical bots yield exact zero score difference across a test batch. Confirm paired arms share the exact seeded deck, dealer schedule, and opponent policies. Separate the deck, reshuffle, and policy RNG streams. Repeat the same policy seed on each side of the identical-bot check. Confirm every policy receives legal observation views with zero hidden-state leakage.
+
+## Seed Hygiene and Ledger
+
+Current runs draw deal seeds via `base + i` with dealer `i % 4`. Distinct seed bases can still overlap. Batch 3 arm 1 (`base 1794988309`, `N = 100,000`, half-open `[1794988309, 1795088309)`) completely contains Web batch 4 (`base 1795055385`, `N = 30,000`, `[1795055385, 1795085385)`), and because `1795055385 - 1794988309 = 67,076` is divisible by `4`, both runs share the identical dealer schedule. Treat all historical batches as development evidence without implying that individual historical runs were invalid.
+
+Every new run prohibits default clock seeds and verifies half-open seed intervals `[start, start + N)` against the log before execution. Each distinct dataset reserves a `u64` start `1000000000000 + 10000000 * j` from an immutable monotonic `j` ledger, capped at `N <= 10,000,000` per slot. Datasets remain disjoint across historical seeds, training, tuning, calibration, pilots, secondary checks, mechanism probes, and confirmatory tests, while paired arms deliberately reuse identical deals inside a single slot. Never tune parameters on confirmatory sets. After any code or protocol fix, allocate a fresh `j` slot and document invalidated slots without recycling their indices.
+
+| `j` | `SEED_BASE` | Max `N` | Allocation |
+| --- | --- | --- | --- |
+| `0` | `1000000000000` | `100` | Timing warmup practice deals |
+| `1` | `1000010000000` | `400` | Single-thread timing calibration (`HHH`) |
+| `2` | `1000020000000` | `2,000` | `M` candidate selection vs `H` (`HHH`) |
+| `3` | `1000030000000` | `3,000` | Post-freeze timing verification |
+| `4` | `1000040000000` | `2,000` | Primary `P1` pilot (`E - M`, `HHH`, `K = 0`) |
+| `5` | `1000050000000` | `2,000` | Primary `P2` pilot (`S - G`, `HHH`, `K = 8`) |
+| `6` | `1000060000000` | `10,000,000` | Primary `P1` confirmatory (`E - M`, `HHH`, `K = 0`) |
+| `7` | `1000070000000` | `10,000,000` | Primary `P2` confirmatory (`S - G`, `HHH`, `K = 8`) |
+| `8` | `1000080000000` | `4,000` | Standalone `HHH` comparisons against `H` |
+| `9` | `1000090000000` | `4,000` | Secondary `E - M` under `GGG` (`K = 0`) |
+| `10` | `1000100000000` | `4,008` | Secondary `E - M` under mixed `H, G, E` (`K = 0`) |
+| `11` | `1000110000000` | `500` | Offline mechanism common views (`eval.rs`, `nodes.rs`) |
+| `12+` | `1000120000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
+
+## Timing Calibration and M Selection
+
+Complete all tooling fixes and guardrail checks before running calibration. Run single-thread native release benchmarks on one fixed idle machine after warming up on the `100` separate deals in `j = 0`. Measure every configuration over the `400` common `HHH` deals in `j = 1`, timing every focal `Strategy` invocation including any fallback path.
+
+The matching cost metric sums focal move times within each deal and averages across the `400` deals to produce mean ms/deal. Alongside mean ms/deal, log per-move mean, p50, p95, p99, and max latency, counts of moves exceeding `500 ms`, breakdowns across remaining-card bands `<=10`, `11-14`, `15-17`, and `18-20`, and peak resident memory. Plot policy strength against actual measured time.
+
+Evaluate `M` over the 21-point grid crossing sample counts `{2, 4, 8, 16, 32, 64, 128}` with gates `{10, 15, 20}`. Time every candidate first and discard any configuration slower than `110%` of `E` mean ms/deal. Among eligible candidates, select the one achieving the highest paired point estimate against `H` on the `2,000` separate shared development deals in `j = 2`. Break ties by lower mean ms/deal, then smaller gate, then fewer samples. If no candidate meets the `110%` threshold, report the timing gap and replan before starting confirmatory runs.
+
+After freezing the chosen `M` and binary, verify timing on the `3,000` fresh deals in `j = 3`. If `M` lands outside `+/-10%` of `E` mean ms/deal on `j = 3`, classify the pair as unequal compute cost, report the measured cost-strength frontier, omit any matched-speed claim, and refrain from retuning. For client deployment checks, run [expect_time.rs](../examples/expect_time.rs) natively and compiled to WASI under standalone Node. Treat the `455 ms` web budget as an offline proxy distinct from on-device browser latency, and state no universal speedup factor.
+
+## Confirmatory Contrasts and Power
+
+The main confirmatory table contains exactly two primary contrasts under `HHH` bystanders.
+
+- **P1 (`E - M`, `K = 0`).** Plain paired comparison measuring play strength and interactive cost of shipped desktop `E` against calibrated flat Monte Carlo `M`.
+- **P2 (`S - G`, `K = 8`).** Paired comparison with `8` post-split reshuffles testing whether extending search past gate 10 via learned leaves improves score. Both policies are deterministic. At the first different action, keep every hand fixed and shuffle the remaining pile eight times, sharing each shuffle across both arms. Deals with no action split record exact zero. Average the eight differences within each deal before computing variance.
+
+Pilot runs use `2,000` fresh deals per primary (`j = 4` for `P1`, `j = 5` for `P2`) strictly to estimate paired standard deviation `s` and runtime cost. Follow [CLAUDE.md](../CLAUDE.md) by queuing one frozen `pueue` job at a time with no competing builds, and never apply `AFTER` win filtering. No queue job has been started yet. Once code and ledger freeze, run the `P2` pilot from the clean repository root in a shell with no other experiment variables set. These options already exist and match `j = 5`.
+
+```bash
+CONTROL_REV="$(git rev-parse HEAD)"
+SEED_BASE=1000050000000 \
+  EXPECT=new GATE_CARDS=10 SHALLOW=0 \
+  BASELINE_EXPECT=new BASELINE_GATE=10 RESHUFFLE=8 \
+  ab/queue.sh tog-p2-pilot 2000 "$CONTROL_REV"
+```
+
+Inflate pilot SD by `10%` and size each primary for `80%` power (`z = 0.8416`) at target effect `delta = 0.10` points/deal under a two-sided Bonferroni familywise error rate of `0.05` (`alpha = 0.025` per test, `z = 2.2414`). That `0.10` target is a resolution choice that can miss effects near the historical `+0.047`. Compute the planned sample size and round up to a multiple of `4` with a floor of `10,000`.
+
+```text
+N = max(10000, ceil_mult4(ceil(((2.2414 + 0.8416) * 1.10 * s / 0.10)^2)))
+```
+
+For a worked example with `s = 8`, `(3.0830 * 1.10 * 8 / 0.10)^2 = 271.304^2 = 73,605.86`, which rounds up to `73,606` and then to `N = 73,608` deals. If a pilot produces zero or unstable variance, inspect code and per-deal logs before completing the pre-run declaration. Project confirmatory wall hours at the fixed worker count via `N * pilot_elapsed_seconds / 2000 / 3600`, excluding compilation time. If the projection exceeds available compute, revise scope before launching confirmatory runs and never silently truncate a running batch.
+
+Analyze each finished confirmatory dataset from its full-precision per-deal deltas with `SE = s_final / sqrt(N)`. Report both ordinary `95%` intervals (`z = 1.96`) and simultaneous familywise `95%` intervals using individual `97.5%` intervals (`d_bar +/- 2.2414 * SE`). Confirmatory verdicts rely solely on the `97.5%` Bonferroni intervals rather than printed `95%` output from `ab`. A positive lower bound supports a gain, a negative upper bound supports harm, and an interval spanning zero is inconclusive. Peeking at interim confirmatory scores and post-hoc sample extensions are prohibited. Report win-rate changes in percentage points with descriptive `95%` CIs, and inspect losing deals only after locking primary verdicts.
+
+## Secondary Comparisons
+
+Secondary evaluations run at fixed `K = 0` for descriptive context only. Under `HHH`, compare `H`, `G`, `V`, `S`, `W`, `E`, and `M` against the common `H` anchor over `4,000` deals. Use `j = 8` for all policies, with the same deal and dealer in each arm. Plot mean points gained over `H` with descriptive 95% intervals against mean ms/deal from `j = 3`.
+
+To test opponent-pool sensitivity, repeat `E - M` under `GGG` over `4,000` deals (`j = 9`) and under mixed `H, G, E` bystanders over `4,008` deals (`j = 10`, a multiple of `12` balancing cyclic seat orders with four-player dealer rotation). Bound every performance statement to its evaluated opponent pool. When compute budget binds, protect the two primaries and mechanism studies ahead of secondary comparisons.
+
+## Mechanism Studies
+
+Run offline mechanism probes on the `500` fresh common rounds in `j = 11`. Capture seat 1’s claim and discard views once using the gate-14 policy in `eval.rs` against `HHH`, extending capture to include hands of ten cards or fewer. Replay those views in both probes. Today `nodes.rs` generates its own heuristic games, so matching its initial seed alone cannot match positions. Group uncertainty estimates by original deal.
+
+- **Learned leaf quality.** Extend [eval.rs](../examples/eval.rs) to log loss, per-band action regret against a reference model (`V_best - V_chosen`), action disagreement rate, horizon-curve RMSE and bias, and table byte footprint. Compare search depths `0`, `1`, and `2` against `H`, and compare value-table dimensions `D = 1, 4, 16` trained on matched splits for equal epochs without test-set selection. Use the full-depth model with default ceiling pruning as the reference on 11–20 cards. Because `Discards::Loose` labels are approximate at `18+` cards, audit the first 50 such decisions in deal order against `Discards::All`, or all if fewer. Regret measures agreement with the model. Only the paired games establish playing strength.
+- **DAG sharing and pruning.** Extend [nodes.rs](../examples/nodes.rs) to record paired build and sweep timing, node counts, and edge counts. For `<=14` cards, contrast separate per-root graphs against the shared DAG at full depth with identical pruning. Investigate any root value difference above `1e-9` points before interpreting speedups. Isolate `Prune.generals` (`Some(1)` vs `None`, approximate) by checking value deltas and action shifts at every root.
+- **Budget floor.** Compare `E` against an otherwise identical fixed-depth floor with `BUDGET=0`. Record achieved depth, latency and reference regret on the same long-hand decisions. Restrict full-depth sweeps on long hands to offline analysis.
+- **Deferred optional studies.** After core runs complete, optional slots (`j >= 12`) may test untied symmetries retrained on matched data, a `K in {0, 1, 4, 8, 16}` cost-by-variance sweep across multiple deterministic contrasts, and separate rule variants such as two-player, three-player, or `8 胡` play.
+
+## Ordered Execution Checklist
+
+1. Resolve the five tooling gaps, including the common timing driver.
+2. Run all five parity, zero-difference, RNG, and leakage guardrails.
+3. Freeze the clean release revision and verify hashes of weights, configs, and `Cargo.lock`.
+4. Warm up on `j = 0`, time all policies and `M` grid candidates on `j = 1`, and filter against `110%` of `E`.
+5. Rank eligible `M` candidates vs `H` on `j = 2` and lock the chosen `M`.
+6. Verify post-freeze timing on `j = 3` and run native plus WASI Node checks via [expect_time.rs](../examples/expect_time.rs).
+7. Execute `P1` (`j = 4`) and `P2` (`j = 5`) pilots sequentially via `pueue`, compute `N`, check variance stability, and verify wall-hour feasibility.
+8. Complete and archive the Pre-Run Declaration Template before starting any confirmatory run.
+9. Run confirmatory `P1` (`j = 6`) and `P2` (`j = 7`), lock Bonferroni verdicts, and record win-rate shifts.
+10. Run mechanism ablations (`j = 11`) and secondary comparisons (`j = 8` through `10`), then inspect losses and assemble submission artifacts.
+
+## Pre-Run Declaration Template
+
+Archive this block with the exact commands and the seed ledger before launching confirmatory runs.
+
+```toml
+declaration_date = ""
+git_revision = ""
+working_tree_clean = true
+rustc_version = ""
+hardware_os_threads = ""
+cargo_lock_sha256 = ""
+weights_sha256 = ""
+configs_sha256 = ""
+chosen_m_samples = 0
+chosen_m_gate = 0
+calib_e_ms_per_deal = 0.0
+calib_m_ms_per_deal = 0.0
+verify_e_ms_per_deal = 0.0
+verify_m_ms_per_deal = 0.0
+cost_match_status = "matched_or_frontier_only"
+p1_pilot_sd = 0.0
+p1_planned_n = 0
+p1_projected_hours = 0.0
+p1_seed_interval = "[1000060000000, ...)"
+p2_pilot_sd = 0.0
+p2_planned_n = 0
+p2_projected_hours = 0.0
+p2_seed_interval = "[1000070000000, ...)"
+invalidated_j_slots = []
+```
+
+## Submission Package
+
+Final manuscript artifacts comprise a cost-strength frontier plot, the confirmatory contrast table, mechanism ablation tables, an explicit limitations section, and an anonymous reproducibility package containing the run manifest, raw per-deal logs, execution scripts, and full seed ledger. Format all submission materials to match the [ToG submission guidelines](https://www.transactions.games/submit/submission-guidelines). Report measured results strictly as logged without extrapolating unobserved regimes.
