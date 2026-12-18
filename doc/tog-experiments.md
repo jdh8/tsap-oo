@@ -226,6 +226,27 @@ Per-move latency by concealed-card band for the three interactive policies:
 
 Across these deals, 3 of `E`'s 23,831 moves took over 500 ms, all at 18 to 20 cards, with the slowest at 577.33 ms; no other policy had a move over 500 ms.
 
+### Client timing
+
+On 2026-12-19, `pueue` job 65 (`tog-clients`) ran `examples/expect_time.rs` on the same Apple M4 machine at frozen revision `51a0471be0` over 3,000 rounds at seed base `1000030000000` (the timing slot), once natively with the desktop preset (`0 20 18 8000000`, as `E`, logged in `native.log`) and once compiled to WASI under standalone Node with the web preset (`0 20 0 5000000`, as `W`, logged in `wasi.log`).
+
+Natively, the run recorded 23,831 decisions (the same count as `E` in post-freeze timing verification), with mean 79.06 ms, p50 40.71 ms, p95 251.95 ms, p99 316.75 ms and max 577.92 ms. The slowest move passed 500 ms at two card counts: 18 cards (577.92 ms) and 20 cards (519.06 ms). The log holds no count of moves over 500 ms; the harness counted 3 over the same number of decisions on slot 3. Under WASI, the run recorded 24,075 decisions, with mean 67.40 ms, p50 41.05 ms, p95 203.57 ms, p99 261.80 ms and max 524.99 ms. Against the 455 ms offline proxy, the slowest move passed it at one card count only, 20 cards (524.99 ms; p99 at 20 cards is 291.58 ms); at every other count the slowest was 384.55 ms or less. The log holds no count of moves over 455 ms.
+
+| Cards | Native decisions | Native p99 (ms) | Native max (ms) | WASI decisions | WASI p99 (ms) | WASI max (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 11 | 1528 | 8.85 | 19.79 | 1589 | 12.75 | 28.00 |
+| 12 | 1497 | 18.53 | 28.05 | 1468 | 24.84 | 54.80 |
+| 13 | 1259 | 51.97 | 77.98 | 1267 | 63.83 | 103.93 |
+| 14 | 2712 | 108.43 | 243.93 | 2701 | 148.38 | 300.63 |
+| 15 | 2051 | 212.77 | 357.75 | 2045 | 245.11 | 326.33 |
+| 16 | 1209 | 293.43 | 407.17 | 1165 | 236.34 | 303.70 |
+| 17 | 4074 | 317.54 | 373.13 | 4107 | 266.95 | 323.23 |
+| 18 | 2023 | 337.50 | 577.92 | 2082 | 282.26 | 384.55 |
+| 19 | 331 | 315.05 | 432.15 | 250 | 312.06 | 338.88 |
+| 20 | 4552 | 360.55 | 519.06 | 4594 | 291.58 | 524.99 |
+
+A caveat was found on reading: the WASI rounds are not slot 3's deals, though the seed numbers are the same. `SmallRng` in `rand` 0.10.3 is Xoshiro256++ on 64-bit targets and Xoshiro128++ on 32-bit ones, and `wasm32` is 32-bit, so the same seed shuffles a different deck. Checked on 40 rounds with the same seeds and arguments, the native run made 308 decisions against 327 under WASI. The WASI figures are therefore a timing of the web preset over 3,000 other rounds, not a replay of the native ones. Node was v26.15.0 when checked (the run itself did not log it). As the plan says, the WASI figure is an offline proxy and not on-device browser latency.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
