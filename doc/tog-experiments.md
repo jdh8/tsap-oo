@@ -133,6 +133,33 @@ All four identity checks reused the same 12 deals in slot 12, seed base `1000120
 
 Both `E` and `W` matched their clients on fixed claim and discard views. The determinization test passed. The timing driver completed four smoke-test deals apiece for `H`, `G`, `S`, `V`, `E` and `W`, with no warm-up; these are not calibration data.
 
+### Timing calibration
+
+On 2026-12-19, `pueue` job 62 (`tog-calibrate`) ran on the same Apple M4 machine at frozen revision `51a0471be0`, slot 1, seed base `1000010000000`, across 400 `HHH` deals on a single thread, with each of the 27 configurations (the six fixed policies and the 21-point `M` grid) preceded by 100 unrecorded warm-up deals from slot 0. Every focal move was timed.
+
+| Policy | Mean ms/deal | Moves | Mean ms | p50 ms | p95 ms | p99 ms | Max ms | >500 ms | Peak RSS (MB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `H` | 0.504 | 3318 | 0.061 | 0.012 | 0.250 | 0.387 | 1.730 | 0 | 20.7 |
+| `G` | 0.934 | 3323 | 0.112 | 0.025 | 0.369 | 1.272 | 7.640 | 0 | 24.2 |
+| `S` | 4.017 | 3306 | 0.486 | 0.349 | 1.390 | 2.339 | 5.224 | 0 | 26.8 |
+| `V` | 0.622 | 3298 | 0.075 | 0.022 | 0.287 | 0.461 | 2.359 | 0 | 23.3 |
+| `E` | 642.885 | 3293 | 78.091 | 38.329 | 255.970 | 312.158 | 425.350 | 0 | 1103.1 |
+| `W` | 423.019 | 3318 | 50.997 | 29.381 | 153.863 | 200.352 | 267.483 | 0 | 861.1 |
+
+Mean ms per deal across the 21-point `M` grid:
+
+| Samples | Gate 10 | Gate 15 | Gate 20 |
+| ---: | ---: | ---: | ---: |
+| 2 | 1.930 | 9.480 | 30.548 |
+| 4 | 3.274 | 18.475 | 60.196 |
+| 8 | 5.830 | 34.927 | 116.425 |
+| 16 | 10.891 | 67.033 | 229.958 |
+| 32 | 20.513 | 133.219 | 457.453 |
+| 64 | 40.204 | 258.949 | 906.384 |
+| 128 | 78.064 | 513.097 | 1770.419 |
+
+The eligibility ceiling is 110% of `E`, 707.174 ms per deal. Of the 21 `M` configurations, 19 are eligible; `M64-20` (1.41 times `E`) and `M128-20` (2.75 times `E`) are over the ceiling and are dropped. In the `M` grid, moves over 500 ms occurred only for `M128-15` (1 move, slowest 531.75 ms) and `M128-20` (180 moves, slowest 699.48 ms), with 0 for every other configuration. Per-band figures for every configuration are in `cal-*.json` in the results directory.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

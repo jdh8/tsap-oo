@@ -129,6 +129,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - macOS harness checks (`tog-check`) in `doc/tog-experiments.md` at frozen
   SHA `51a0471be0` (seed base `1000120000000`): passed on the Apple M4, all
   four identity checks zero on 12 deals; no play change.
+- Timing calibration (`tog-calibrate`) in `doc/tog-experiments.md` at frozen
+  SHA `51a0471be0` (seed base `1000010000000`, 400 deals): `E` 642.885 ms per
+  deal, 19 of 21 `M` configurations within 110% of it; no play change.
 
 ### Changed
 
