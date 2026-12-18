@@ -153,6 +153,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `51a0471be0` (seed base `1000040000000`, 2,000 paired deals, sample SD
   20.0550622166, inflated SD 22.060568, proposed `N = 462,576`, projected
   26.712 hours) with no play decision.
+- `ab/tog.py` gains the confirmatory stages `c1` and `c2`, the matched-cost
+  arm's `match-time` and `match-score`, the secondaries `s8` to `s10`, and
+  the analysis `read`, and refuses a slot or deal count outside the seed
+  ledger; `doc/tog-experiments.md` records the amendments of 2026-12-19 and
+  the filled pre-run declaration (P1 462,576 deals on slot 6, P2 68,968 on
+  slot 7, `M16-20`, frontier only). No bot's play changes.
 
 ### Changed
 

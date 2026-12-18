@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the development and pilot slots in doc/tog-experiments.md on a frozen export."""
+"""Run the slots of doc/tog-experiments.md on a frozen export."""
 
 import csv
 import hashlib
@@ -31,6 +31,24 @@ GRID = {
     for g in (10, 15, 20)
     for n in (2, 4, 8, 16, 32, 64, 128)
 }
+# Frozen on slot 2, and the arm that costs what E does, fixed by cost alone.
+M = {"M16-20": {"SAMPLES": 16, "GATE_CARDS": 20}, "M44-20": {"SAMPLES": 44, "GATE_CARDS": 20}}
+# The most deals a slot may hold: the seed ledger.
+SLOTS = {
+    1: 400,
+    2: 2000,
+    3: 3000,
+    4: 2000,
+    5: 2000,
+    6: 462576,
+    7: 68968,
+    8: 4000,
+    9: 4000,
+    10: 4008,
+    12: 12,
+    13: 400,
+    14: 4000,
+}
 
 
 def digest(path):
@@ -48,8 +66,8 @@ def load(name):
 
 
 def run(name, slot, n, config, timed=False):
-    # Slot 12 contains only deterministic checks. Never read a final deal.
-    if slot not in (1, 2, 3, 4, 5, 12) or not 0 < n <= 10_000_000:
+    # Slot 12 contains only deterministic checks.
+    if not 0 < n <= SLOTS.get(slot, 0):
         raise ValueError((slot, n))
     base = 10**12 + slot * 10**7
     path = OUT / (name + ".tsv")
@@ -207,6 +225,67 @@ def pilot(p):
     print("Proposed N", n, "projected hours", result["seconds"] * n / 2000 / 3600)
 
 
+def versus(name, slot, n, m, **more):
+    """E minus the Monte Carlo arm `m`, K = 0."""
+    arm = dict(FIXED["E"], BASELINE_GATE=M[m]["GATE_CARDS"], BASELINE_SAMPLES=M[m]["SAMPLES"])
+    return run(name, slot, n, dict(arm, RESHUFFLE=0, **more))
+
+
+def confirm(stage):
+    if stage == "c1":
+        versus("c1", 6, 462576, "M16-20")
+    else:
+        run("c2", 7, 68968, dict(FIXED["S"], BASELINE_EXPECT="new", BASELINE_GATE=10, RESHUFFLE=8))
+
+
+def matched(stage):
+    if stage == "match-time":
+        costs = {
+            name: run("match-" + name, 13, 400, cfg, timed=True)["ms_per_deal"]
+            for name, cfg in (("E", FIXED["E"]), ("M44-20", M["M44-20"]))
+        }
+        ratio = costs["M44-20"] / costs["E"]
+        save("match.json", {"ratio": ratio, "matched": 0.9 <= ratio <= 1.1})
+    else:
+        versus("match", 14, 4000, "M44-20")
+
+
+def secondary(stage):
+    if stage == "s8":
+        for name, cfg in (FIXED | M).items():
+            if name != "H":
+                run("vsH-" + name, 8, 4000, dict(cfg, RESHUFFLE=0))
+    elif stage == "s9":
+        versus("ggg", 9, 4000, "M16-20", OPPONENTS="GGG")
+    else:
+        versus("mixed", 10, 4008, "M16-20", OPPONENTS="HGE")
+
+
+def analyze(name):
+    """The paired analysis of the plan, from the per-deal log alone."""
+    with (OUT / (name + ".tsv")).open() as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    n = len(rows)
+    result = {"n": n}
+    for key, xs in [
+        ("points", [float(r["delta"]) for r in rows]),
+        ("wins", [float(r["candidate_win"]) - float(r["control_win"]) for r in rows]),
+    ]:
+        mean, se = fmean(xs), stdev(xs) / math.sqrt(n)
+        result[key] = {
+            "mean": mean,
+            "sd": stdev(xs),
+            "se": se,
+            "ci95": [mean - 1.96 * se, mean + 1.96 * se],
+            "ci975": [mean - 2.2414 * se, mean + 2.2414 * se],
+        }
+    if name in ("c1", "c2"):
+        # Only the two primaries have a verdict, and only by this interval.
+        low, high = result["points"]["ci975"]
+        result["verdict"] = "gain" if low > 0 else "harm" if high < 0 else "inconclusive"
+    return result
+
+
 def calibrate():
     for name, cfg in (FIXED | GRID).items():
         run("cal-" + name, 1, 400, cfg, timed=True)
@@ -279,5 +358,15 @@ if __name__ == "__main__":
         if stage == "p1":
             load("cost.json")
         pilot(stage)
+    elif stage in ("c1", "c2"):
+        confirm(stage)
+    elif stage in ("match-time", "match-score"):
+        matched(stage)
+    elif stage in ("s8", "s9", "s10"):
+        secondary(stage)
+    elif stage == "read":
+        for path in sorted(OUT.glob("*.tsv")):
+            if "delta" in path.open().readline():
+                print(path.stem, json.dumps(analyze(path.stem), indent=2), flush=True)
     else:
         {"calibrate": calibrate, "select": select, "verify": verify}[stage]()

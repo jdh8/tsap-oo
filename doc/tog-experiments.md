@@ -63,7 +63,9 @@ Every new run prohibits default clock seeds and verifies half-open seed interval
 | `10` | `1000100000000` | `4,008` | Secondary `E - M` under mixed `H, G, E` (`K = 0`) |
 | `11` | `1000110000000` | `500` | Offline mechanism common views (`eval.rs`, `nodes.rs`) |
 | `12` | `1000120000000` | `12` | Identity checks and timing smoke tests |
-| `13+` | `1000130000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
+| `13` | `1000130000000` | `400` | Matched-cost arm timing (`M44-20` beside `E`, `HHH`) |
+| `14` | `1000140000000` | `4,000` | Secondary `E - M44-20` under `HHH` (`K = 0`) |
+| `15+` | `1000150000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
 
 ## Timing Calibration and M Selection
 
@@ -108,6 +110,55 @@ Run offline mechanism probes on the `500` fresh common rounds in `j = 11`. Captu
 - **DAG sharing and pruning.** Extend [nodes.rs](../examples/nodes.rs) to record paired build and sweep timing, node counts, and edge counts. For `<=14` cards, contrast separate per-root graphs against the shared DAG at full depth with identical pruning. Investigate any root value difference above `1e-9` points before interpreting speedups. Isolate `Prune.generals` (`Some(1)` vs `None`, approximate) by checking value deltas and action shifts at every root.
 - **Budget floor.** Compare `E` against an otherwise identical fixed-depth floor with `BUDGET=0`. Record achieved depth, latency and reference regret on the same long-hand decisions. Restrict full-depth sweeps on long hands to offline analysis.
 - **Deferred optional studies.** After core runs complete, optional slots (`j >= 13`) may test untied symmetries retrained on matched data, a `K in {0, 1, 4, 8, 16}` cost-by-variance sweep across multiple deterministic contrasts, and separate rule variants such as two-player, three-player, or `8 胡` play.
+
+## Amendments of 2026-12-19
+
+These decisions were taken by the maintainer on 2026-12-19, after slots 1 to 5 and 12 were read and before any deal of slots 6 to 10, 13, or 14 is played. Nothing here changes a threshold, the grid, or the sizing rule fixed on 2026-12-18. The filled Pre-Run Declaration follows at the end of the Execution Record.
+
+### Primary target
+
+The desktop client, policy `E`, is the paper's primary target; the web client is slower and is there for user experience. Policy `W` stays as one point on the secondary frontier (slot 8), and the WASI timing stays as recorded, an offline proxy over other rounds than the native ones. No further web timing, no phone measurement, and no web claim enter the main text.
+
+The latency statement is the desktop's alone: native on the Apple M4 against 500 ms, with `E`'s moves past 500 ms reported as measured (3 of 23,831 on slot 3, the slowest 577.33 ms) and `E` left as it ships.
+
+### Cost match and the primary contrast
+
+On slot 3, `M` over `E` was 0.3612, outside 0.9 to 1.1. P1 stays `E` minus `M16-20`, exactly as declared: the measured frontier is reported, no matched-speed claim is made, and `M` is not retuned. P1's size stays at 462,576 deals, as given by the rule fixed beforehand, and is not resized from anything the pilot showed.
+
+### A matched-cost arm, secondary
+
+A secondary arm, `M44-20` (44 samples, gate 20), is added. It is fixed by arithmetic on cost alone from data already read: on slot 3, `M16-20` cost 224.206 ms per deal (14.01 ms per sample) and `E` cost 620.718 ms per deal, which puts equal cost at 44.3 samples. No sweep of candidates and no strength result went into the choice.
+
+`M44-20` is timed beside `E` on slot 13 (400 `HHH` deals, single thread, 100 warm-up deals from slot 0), and its measured ratio is reported whatever it is, called matched only inside 0.9 to 1.1. It is scored as `E` minus `M44-20` under `HHH`, `K = 0`, over 4,000 deals on slot 14, the size of the other secondaries, and is added to slot 8 as an eighth policy against `H` so that its point on the frontier is placed by the same yardstick as the others. It is descriptive, outside the Bonferroni family, and read only after both primary verdicts are locked.
+
+### Runner and frozen export
+
+`ab/tog.py` gains the stages below and now refuses any slot that is not in the ledger and any deal count above the slot's row:
+
+- `c1` (slot 6, P1) and `c2` (slot 7, P2)
+- `match-time` (slot 13) and `match-score` (slot 14)
+- `s8`, `s9`, and `s10` (slots 8 to 10)
+- `read`
+
+All of them run from one fresh `git archive` export of the commit that carries this section and the declaration, after `check` is rerun in that export; `check` reruns the test that `E` and `W` match the clients. Against the pilots' export, everything the harness binary is built from is unchanged, namely `src/`, `ab/src/`, the three `Cargo.lock` files, and `src/eval-16.bin`, with the same SHA-256 hashes as in `machine.json`. Four things differ: `ab/tog.py`; documentation and the changelog; `examples/regret.rs`, a diagnostic example the harness does not build; and `web/src/lib.rs`, where two desktop tables under a 底 of 1 (three players at 8 胡 and at 10 胡) gained a budget in branches that `Rules::new` never reaches. The maintainer had agreed to an export differing only in `ab/tog.py` and documentation; the two further files are disclosed here so that the runs can be vetoed on this difference before they start.
+
+### Analysis fixed beforehand
+
+`ab/tog.py read` computes, from the per-deal log alone, the mean, sample SD, and standard error of the paired point difference with its 95% interval (`z = 1.96`) and its 97.5% Bonferroni interval (`z = 2.2414`), and the same for the paired difference in wins. Only `c1` and `c2` get a verdict, and only from the 97.5% interval. It was written before any confirmatory deal and tried on the P1 pilot's log, where it returns the SD of 20.0550622166 already recorded.
+
+### P2 on the same machine
+
+P2's confirmatory run moves to the Apple M4, from the same export, right after P1. Both of its policies are deterministic and the deals are fixed by the seeds. Its projection of 0.11262 hours is the Linux machine's and is kept in the declaration as such.
+
+### A run that fails
+
+A run stopped from outside (power, a reboot, or a lost queue) with no score read restarts on the same slot from an empty log, since its deals are fixed by the seeds and nothing was seen. A run that fails through a defect in code or protocol burns its slot: after the fix is committed and exported, it takes the next free slot from 15 up, and the burnt slot is listed as invalidated. Nobody reads a partial log in either case.
+
+### Order and what waits
+
+The queued stages run one job at a time through `pueue` on the Apple M4, each starting only if the one before succeeded: `check`, `c1`, `c2`, `match-time`, `match-score`, `s8`, `s9`, `s10`. They sit behind an unrelated diagnostic of about 30 hours, which is the window for a veto.
+
+The mechanism studies on slot 11 wait for their own declaration, after both primary verdicts are committed. The export is of an unsigned commit, as the pilots' was: its hash is in the export's `revision` file and is entered in the record when the runs are read, together with the signed commit of the same tree.
 
 ## Execution Record
 
@@ -254,6 +305,48 @@ On 2026-12-19, `pueue` job 66 (`tog-p1`) ran on the same Apple M4 machine at fro
 Overall sample SD is 20.0550622166 points per deal, 22.060568 after 10% inflation, with proposed `N = 462,576`. Pilot runtime of 415.77533 seconds excluding build projects 26.712 hours at the same parallelism on this machine. Slot 6 remains unopened. This pilot makes no strength inference.
 
 Both pilots are now read. P1 is sized at 462,576 deals and about 26.7 hours on the Apple M4; P2 is sized at 68,968 deals and 6.76 minutes on the Linux machine. The cost-match status for the declaration is frontier only. Slots 6 and 7 stay unopened until the maintainer has reviewed feasibility and the Pre-Run Declaration Template is filled in and archived.
+
+### Pre-run declaration
+
+Filled in on 2026-12-19 from the records above, before any deal of slot 6 or 7 is played.
+
+```toml
+declaration_date = "2026-12-19"
+git_revision = "the commit that adds this block; its hash is in the export's revision file"
+working_tree_clean = true
+rustc_version = "rustc 1.100.1 (20ddd0171 2026-11-25)"
+hardware_os_threads = "Apple M4, macOS 27.0.1 arm64, 10 logical CPUs, the harness's default threads"
+cargo_lock_sha256 = "5cc09adb72b390d252578085b5c95f8fc11276bdcd8f6780e3d1b7224e060a69"
+ab_cargo_lock_sha256 = "b87a842669680cdb722331a1d4a21cc6ed265285e623825d94b7a5f97b78f310"
+web_cargo_lock_sha256 = "3f9bec75d5df935fbcda0cf0a5aa68398a60b9f0d2cf9c08c5a0dff75aadb226"
+weights_sha256 = "fc85297503f9e9804d6c4f9cc866e7681e741c548ca5ed99c12d1e477fcaf465" # src/eval-16.bin
+configs_sha256 = "64a09484f2e49dc614a4bf83920deaf99f67999dd9be38541d8ada8dc76f720c" # ab/tog.py
+chosen_m_samples = 16
+chosen_m_gate = 20
+calib_e_ms_per_deal = 642.885306
+calib_m_ms_per_deal = 229.958248
+verify_e_ms_per_deal = 620.717735
+verify_m_ms_per_deal = 224.205732
+cost_match_status = "frontier_only"
+p1_pilot_sd = 20.0550622166
+p1_planned_n = 462576
+p1_projected_hours = 26.712
+p1_seed_interval = "[1000060000000, 1000060462576)"
+p1_command = "python3 -u ab/tog.py c1"
+p2_pilot_sd = 7.7437051843
+p2_planned_n = 68968
+p2_projected_hours = 0.11262 # on the Linux machine; the run is on the Apple M4
+p2_seed_interval = "[1000070000000, 1000070068968)"
+p2_command = "python3 -u ab/tog.py c2"
+matched_m_samples = 44
+matched_m_gate = 20
+matched_timing_seed_interval = "[1000130000000, 1000130000400)"
+matched_score_seed_interval = "[1000140000000, 1000140004000)"
+secondary_seed_intervals = ["[1000080000000, 1000080004000)", "[1000090000000, 1000090004000)", "[1000100000000, 1000100004008)"]
+queue_order = ["check", "c1", "c2", "match-time", "match-score", "s8", "s9", "s10"]
+analysis_command = "python3 -u ab/tog.py read"
+invalidated_j_slots = []
+```
 
 ## Ordered Execution Checklist
 
