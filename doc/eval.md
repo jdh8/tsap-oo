@@ -4979,6 +4979,27 @@ stays two claims deep to 17 cards.  Eleven of X's twelve tables now have the
 budget; the desktop now has it at every table size at 10 胡.  Trace in
 `~/ab/budget-base-desktop-3-10-again.tsv`.
 
+Read 2026-12-19, `budget-base-desktop-2-8-again` (pueue 60): insufficient
+data; as declared before the run, the desktop keeps a budget of 0 at two
+players at 8 胡 under a 底 of 1 with no 點花 (gate 15, two claims deep to 17
+cards), and there is no third run at this budget.  Gate 15 with a budget of
+8,000,000 against the same with no budget on control `4fe3d0a`, the unsigned
+twin of `7246a29` (same tree).  30,000 deals declared before the data, seed
+base 2,103,200,000, `RESHUFFLE=8`: 13,253 deals part (44.2%), +0.006 ± 0.006
+points a deal, 95% CI [−0.005, +0.016]; among the deals that part, mean
++0.013, sd 3.76 within a deal and 0.54 between deals; seat 1 wins 50.24%
+against the control's 50.14%.  The CI straddles 0.  It is not a loss, so no
+trace is owed; it also does not say there is no gain.  This is the table's
+second run, read on the new deals alone, never pooled with the first (+0.018 ±
+0.009 on 10,000 deals, also insufficient data).  Trace file:
+`~/ab/budget-base-desktop-2-8-again.tsv`.
+
+X is closed.  Eleven of its twelve tables have the budget: the web at all six,
+and the desktop at every table size at 10 胡 and at four and three players at
+8 胡 (three players there with a gate of 0).  The one table without it is the
+desktop at two players at 8 胡, which stays as it ships.  As it ships, its
+slowest move took 443.64 ms in its timing, inside the limit of 500.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -5009,7 +5030,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    read 2026-12-17: nine wins shipped, three desktop tables insufficient data.
    Run again, the desktop at three players at 8 胡 won with a gate of 0 and
    shipped 2026-12-18, and at three players at 10 胡 won and shipped
-   2026-12-19; the last is in the queue.
+   2026-12-19; at two players at 8 胡 it was insufficient data again, so that
+   table keeps a budget of 0 and X is closed.
    Still undeclared, each table and each client its own run: the depths and the gate of 0 under a 底
    of 1; any other 底; and at the web's 8 胡 tables and its tables under a
    底 the floor itself (H's two deep to 17, and at four players the gate of
