@@ -122,6 +122,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   frozen control `51a0471be0`, seed base 1000120000000). All four identity
   checks on the same 12 deals gave zero score differences. The desktop and
   web presets matched their clients on both claims and discards.
+- P2 pilot (`tog-p2`) sizing in `doc/tog-experiments.md` at frozen control
+  SHA `51a0471be0` (seed base `1000050000000`, 2,000 paired deals, sample
+  SD 7.7437051843, inflated SD 8.518076, proposed `N = 68,968`, projected
+  6.76 minutes) with no play decision.
 
 ### Changed
 

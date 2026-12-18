@@ -82,15 +82,7 @@ The main confirmatory table contains exactly two primary contrasts under `HHH` b
 - **P1 (`E - M`, `K = 0`).** Plain paired comparison measuring play strength and interactive cost of shipped desktop `E` against calibrated flat Monte Carlo `M`.
 - **P2 (`S - G`, `K = 8`).** Paired comparison with `8` post-split reshuffles testing whether extending search past gate 10 via learned leaves improves score. Both policies are deterministic. At the first different action, keep every hand fixed and shuffle the remaining pile eight times, sharing each shuffle across both arms. Deals with no action split record exact zero. Average the eight differences within each deal before computing variance.
 
-Pilot runs use `2,000` fresh deals per primary (`j = 4` for `P1`, `j = 5` for `P2`) strictly to estimate paired standard deviation `s` and runtime cost. Follow [CLAUDE.md](../CLAUDE.md) by queuing one frozen `pueue` job at a time with no competing builds, and never apply `AFTER` win filtering. Once code and ledger freeze, run the `P2` pilot from the clean repository root in a shell with no other experiment variables set. These options already exist and match `j = 5`.
-
-```bash
-CONTROL_REV="$(git rev-parse HEAD)"
-SEED_BASE=1000050000000 \
-  EXPECT=new GATE_CARDS=10 SHALLOW=0 \
-  BASELINE_EXPECT=new BASELINE_GATE=10 RESHUFFLE=8 \
-  ab/queue.sh tog-p2-pilot 2000 "$CONTROL_REV"
-```
+ToG pilots run via `pueue` on a frozen `git archive` with `python3 -u ab/tog.py p1` for slot 4 or `python3 -u ab/tog.py p2` for slot 5, evaluating 2,000 deals each at one job per machine with no competing builds or `AFTER` win filtering. These runs serve strictly for sample sizing and runtime estimation.
 
 Inflate pilot SD by `10%` and size each primary for `80%` power (`z = 0.8416`) at target effect `delta = 0.10` points/deal under a two-sided Bonferroni familywise error rate of `0.05` (`alpha = 0.025` per test, `z = 2.2414`). That `0.10` target is a resolution choice that can miss effects near the historical `+0.047`. Compute the planned sample size and round up to a multiple of `4` with a floor of `10,000`.
 
@@ -126,6 +118,12 @@ On 2026-12-18, `tog-check` (pueue 12, `ab/tog.py check`) passed on an AMD Ryzen 
 All four identity checks reused the same 12 deals in slot 12, seed base `1000120000000`. With `K = 8`, neither `H` against itself under `HHH` nor `G` against itself under `GGG` split on any action. With `K = 0`, scores matched on every deal for `M` (2 samples, gate 20) under `HHH` and for `H` under mixed `HGE`. Every paired difference and each sample SD was zero.
 
 Both `E` and `W` matched their clients on fixed claim and discard views. The determinization test passed. The timing driver completed four smoke-test deals apiece for `H`, `G`, `S`, `V`, `E` and `W`. Calibration uses separate deals in slot 1.
+
+### P2 pilot
+
+On 2026-12-18, `pueue` job 13 (`tog-p2`) ran on the same Linux machine at frozen revision `51a0471be0`, slot 5, seed base `1000050000000`, scoring `S` minus `G` against `HHH` (`K = 8`) across 2,000 paired deal deltas from `p2.tsv` including all 432 zeros. By seed order, four 500-deal blocks gave SDs 7.799, 7.576, 7.813, and 7.777. Dealers 0 to 3 gave SDs 7.728, 8.468, 7.411, and 7.311. Dropping any block gives SD between 7.723 and 7.792, confirming stability for sizing.
+
+Overall sample SD is 7.7437051843 points per deal, 8.518076 after 10% inflation, with proposed `N = 68,968`. Pilot runtime of 11.75736 seconds excluding build projects 0.11262 hours (6.76 minutes) at the same parallelism. Slot 7 remains unopened pending P1, joint feasibility, and frozen declarations. This pilot makes no strength inference.
 
 ## Ordered Execution Checklist
 
