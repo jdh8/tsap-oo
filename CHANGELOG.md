@@ -132,6 +132,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Timing calibration (`tog-calibrate`) in `doc/tog-experiments.md` at frozen
   SHA `51a0471be0` (seed base `1000010000000`, 400 deals): `E` 642.885 ms per
   deal, 19 of 21 `M` configurations within 110% of it; no play change.
+- `M` selection (`tog-select`) in `doc/tog-experiments.md` at frozen SHA
+  `51a0471be0` (seed base `1000020000000`, 2,000 deals): `M16-20` chosen at
+  +0.5110 points per deal over `H`; no play change.
 
 ### Changed
 

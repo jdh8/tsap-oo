@@ -160,6 +160,34 @@ Mean ms per deal across the 21-point `M` grid:
 
 The eligibility ceiling is 110% of `E`, 707.174 ms per deal. Of the 21 `M` configurations, 19 are eligible; `M64-20` (1.41 times `E`) and `M128-20` (2.75 times `E`) are over the ceiling and are dropped. In the `M` grid, moves over 500 ms occurred only for `M128-15` (1 move, slowest 531.75 ms) and `M128-20` (180 moves, slowest 699.48 ms), with 0 for every other configuration. Per-band figures for every configuration are in `cal-*.json` in the results directory.
 
+### `M` selection
+
+On 2026-12-19, `pueue` job 63 (`tog-select`) ran on the same Apple M4 machine at frozen revision `51a0471be0`, slot 2, seed base `1000020000000`, across 2,000 deals (`K = 0`), pairing each of the 19 eligible `M` configurations against `H` under `HHH`. Configurations are ranked below by mean points per deal over `H`, with `SD/sqrt(2000)` listed as a descriptive standard error.
+
+| Configuration | Mean | Sample SD | SE | Deals differing | Calibration (ms/deal) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `M16-20` | +0.5110 | 17.103 | 0.382 | 794 | 229.96 |
+| `M64-15` | +0.4700 | 12.048 | 0.269 | 356 | 258.95 |
+| `M32-15` | +0.4205 | 11.918 | 0.266 | 345 | 133.22 |
+| `M16-15` | +0.3780 | 13.503 | 0.302 | 414 | 67.03 |
+| `M32-20` | +0.2310 | 17.287 | 0.387 | 714 | 457.45 |
+| `M128-15` | +0.2225 | 11.890 | 0.266 | 371 | 513.10 |
+| `M64-10` | +0.1985 | 4.178 | 0.093 | 45 | 40.20 |
+| `M128-10` | +0.1845 | 5.928 | 0.133 | 65 | 78.06 |
+| `M16-10` | +0.1415 | 5.528 | 0.124 | 64 | 10.89 |
+| `M32-10` | +0.1165 | 4.809 | 0.108 | 58 | 20.51 |
+| `M4-10` | -0.2080 | 5.872 | 0.131 | 77 | 3.27 |
+| `M8-10` | -0.2825 | 6.235 | 0.139 | 84 | 5.83 |
+| `M2-10` | -0.4430 | 5.170 | 0.116 | 42 | 1.93 |
+| `M8-15` | -0.5840 | 14.279 | 0.319 | 463 | 34.93 |
+| `M8-20` | -1.0020 | 19.294 | 0.431 | 940 | 116.43 |
+| `M2-20` | -1.3710 | 15.192 | 0.340 | 562 | 30.55 |
+| `M2-15` | -1.3920 | 12.115 | 0.271 | 291 | 9.48 |
+| `M4-15` | -1.4410 | 14.893 | 0.333 | 456 | 18.47 |
+| `M4-20` | -1.5950 | 18.540 | 0.415 | 879 | 60.20 |
+
+The rule declared beforehand takes the highest point estimate, so the chosen `M` is `M16-20`: 16 samples, gate 20 (`selected.json`). The first four point estimates lie within one such standard error of each other, so the choice follows the rule and is not evidence that `M16-20` is the strongest of them. Every configuration with 2, 4 or 8 samples scored below `H`. No tie-break was needed. `M` is now frozen and is not retuned.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
