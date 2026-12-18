@@ -4943,6 +4943,16 @@ itself brought under the limit, only that none of these is over it.  It bounds
 the gate's part of the change; whether the gate of 0 with the budget may ship
 waits on `budget-base-desktop-3-8-again`.
 
+Read 2026-12-18, `budget-base-desktop-3-8-again` (pueue 58): **a win.**  Gate
+0 with a budget of 8,000,000 against control `4fe3d0a` (the unsigned twin of
+`7246a29`, same tree), 70,000 deals, seed base 2,103,000,000, `RESHUFFLE=8`:
+29,746 deals part, +0.028 ± 0.006 points a deal, 95% CI [+0.016, +0.039];
+among the deals that part a mean of +0.065, sd 6.17 within a deal and 0.94
+between deals; seat 1 wins 33.85% against the control's 33.56%.  Read on the
+new deals alone.  With the check above passed, the gate of 0 with the budget
+may ship on the desktop at this table, on the maintainer's call; nothing ships
+until then.  Trace `~/ab/budget-base-desktop-3-8-again.tsv`.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
