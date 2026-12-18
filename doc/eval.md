@@ -4953,6 +4953,16 @@ new deals alone.  With the check above passed, the gate of 0 with the budget
 may ship on the desktop at this table, on the maintainer's call; nothing ships
 until then.  Trace `~/ab/budget-base-desktop-3-8-again.tsv`.
 
+Shipped 2026-12-18, on the maintainer's call: the desktop at three players at
+8 胡 under a 底 of 1 with no 點花 has a gate of 0 with a budget of 8,000,000.
+`bot` calls `ExpectBot::gated(0)` (was 15) and `ExpectBot::budget(8_000_000)`
+(was 0) there when `search` is on; the floor stays two deep to 17 cards.  The
+run above is a win in its own right, so the exception of 2026-12-14 is not
+what ships it; the check bounds the gate's part and the time.  The slowest
+move of the check's 24,076 is 452.18 ms, at more than 15 cards, against 500.
+Ten of X's twelve tables now have the budget; the desktop at three players at
+10 胡 and at two at 8 胡 waits on its reruns.
+
 ## What is left
 
 As of 2026-12-15, applications A to Q are read and closed or shipped; R and
@@ -4981,6 +4991,8 @@ costs time), declaration and A/B.  In the order they would be taken up:
    both clients have a budget of 0.
    The budget under a 底 of 1 at all twelve tables is X, declared above and
    read 2026-12-17: nine wins shipped, three desktop tables insufficient data.
+   Run again, the desktop at three players at 8 胡 won with a gate of 0 and
+   shipped 2026-12-18; the other two are in the queue.
    Still undeclared, each table and each client its own run: the depths and the gate of 0 under a 底
    of 1; any other 底; and at the web's 8 胡 tables and its tables under a
    底 the floor itself (H's two deep to 17, and at four players the gate of

@@ -26,7 +26,8 @@ const HUMAN: Seat = Seat::ALL[0];
 /// plays by a graph one claim deep, two to 17 cards on the desktop
 /// (`doc/eval.md`, batch 4) and on the web at 10 胡 with no 底 or 點花
 /// (`doc/eval.md`, F and H), its leaves read from the tables of that
-/// table.  Both go two deep to all 20 cards at four players at 10 胡 with no
+/// table.  The desktop at three players at 8 胡 under a 底 of 1 has the gate
+/// of 0 too (`doc/eval.md`, X).  Both go two deep to all 20 cards at four players at 10 胡 with no
 /// 底 or 點花 (`doc/eval.md`, G), and there the desktop goes three deep at 16
 /// to 18 cards (`doc/eval.md`, J and K) and both whole layers deeper within
 /// a budget (`doc/eval.md`, L), as the web does at two and three players
@@ -34,8 +35,8 @@ const HUMAN: Seat = Seat::ALL[0];
 /// N).  Both have the budget at every table size at 8 胡 with no 底 or 點花 too
 /// (`doc/eval.md`, P, S and W for the web, Q, R and V for the desktop), and at
 /// 10 胡 under a 底 of 1 the desktop at four and two players and the web at
-/// every table size, and at 8 胡 under it the desktop at four and the web
-/// at every table size (`doc/eval.md`, X).
+/// every table size, and at 8 胡 under it the desktop at four and three and
+/// the web at every table size (`doc/eval.md`, X).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
     let eight = rules.threshold == 8 && rules.base.is_none() && !rules.flower;
@@ -44,6 +45,9 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     let (gate, deep) = match (search, measured, rules.players) {
         (_, true, 4) => (0, 20),
         (true, ..) if measured || eight => (0, 17),
+        // The gate's DP, not the search past it, took this table's slowest
+        // move past the limit, 529 ms (`doc/eval.md`, X).
+        (true, _, 3) if eight_based => (0, 17),
         (true, ..) => (15, 17),
         (false, true, _) => (10, 17),
         (false, false, _) => (10, 0),
@@ -64,8 +68,8 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     // at three and 339 at two (`doc/eval.md`, L, M, N, P, Q, R, S, V and W).
     // At 10 胡 under a 底 of 1 the desktop takes 413 ms at four players and
     // 381 at two, and the web 352, 366 at three and 323 at two; at 8 胡
-    // under it the desktop takes 441 ms at four players, and the web 312,
-    // 361 at three and 316 at two.  Only the tables whose own run won have
+    // under it the desktop takes 441 ms at four players and 452 at three,
+    // and the web 312, 361 at three and 316 at two.  Only the tables whose own run won have
     // one (`doc/eval.md`, X).
     let budget = match (search, measured, rules.players) {
         (true, true, _) => 8_000_000,
@@ -74,7 +78,7 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
         (false, false, _) if eight => 5_000_000,
         (true, false, 2 | 4) if based => 8_000_000,
         (false, false, _) if based => 5_000_000,
-        (true, false, 4) if eight_based => 8_000_000,
+        (true, false, 3 | 4) if eight_based => 8_000_000,
         (false, false, _) if eight_based => 5_000_000,
         _ => 0,
     };

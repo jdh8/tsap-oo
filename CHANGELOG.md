@@ -320,6 +320,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a deal, 95% CI [+0.048, +0.099], a win.  Wasm timing under node on an Apple
   M4 over 300 rounds (`expect_time 300 1000 10 0 0 5000000 4 8 1`): slowest
   20.58 to 311.78 ms (limit 455 ms), mean 0.83 to 68.86 ms.
+- A gate of 0 with a budget of 8,000,000 for the desktop at three players at
+  8 胡 under a 底 of 1 with no 點花 (`doc/eval.md`, X; shipped 2026-12-18 on
+  the maintainer's call): `bot` calls `ExpectBot::gated(0)` (was 15) and
+  `ExpectBot::budget(8_000_000)` (was 0, off) when `search` is on, the
+  desktop's upper calibration tier; the floor stays two deep to 17 cards.
+  The gate's DP took this table's slowest move to 529 ms, past the limit of
+  500, and the budget is what bounds it.  A/B (pueue
+  `budget-base-desktop-3-8-again`, control `4fe3d0a`, the unsigned twin of
+  `7246a29`, `RESHUFFLE=8`, 70,000 deals declared before the data, seed base
+  2103000000): 29,746 deals part, seat 1 wins 33.85% against 33.56%, +0.028
+  ± 0.006 points a deal, 95% CI [+0.016, +0.039], a win, read on the new
+  deals alone; the table's first run (10,000 deals) was insufficient data.
+  Check against the gate of 15 (pueue `budget-base-gate-check`, `gate_budget
+  3000 2103300000 17 0 8000000 3 8 500 1`, natively on an Apple M4): 12 of
+  11,520 hands of 15 cards or fewer cut, 1 move changed, 0.00000 points lost
+  a deal; slowest move 347.82 ms at 15 cards or fewer and 452.18 ms past 15,
+  none of 24,076 past 500 ms.
 - Layer-budget search past the gate of 15 for the desktop at four players at
   8 胡 under a 底 of 1 with no 點花 (`doc/eval.md`, X; shipped 2026-12-16):
   `bot` calls `ExpectBot::budget(8_000_000)` (was 0, off) when `search` is on,
