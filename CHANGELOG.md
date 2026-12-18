@@ -126,6 +126,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   SHA `51a0471be0` (seed base `1000050000000`, 2,000 paired deals, sample
   SD 7.7437051843, inflated SD 8.518076, proposed `N = 68,968`, projected
   6.76 minutes) with no play decision.
+- macOS harness checks (`tog-check`) in `doc/tog-experiments.md` at frozen
+  SHA `51a0471be0` (seed base `1000120000000`): passed on the Apple M4, all
+  four identity checks zero on 12 deals; no play change.
 
 ### Changed
 

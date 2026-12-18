@@ -125,6 +125,14 @@ On 2026-12-18, `pueue` job 13 (`tog-p2`) ran on the same Linux machine at frozen
 
 Overall sample SD is 7.7437051843 points per deal, 8.518076 after 10% inflation, with proposed `N = 68,968`. Pilot runtime of 11.75736 seconds excluding build projects 0.11262 hours (6.76 minutes) at the same parallelism. Slot 7 remains unopened pending P1, joint feasibility, and frozen declarations. This pilot makes no strength inference.
 
+### Harness checks on macOS
+
+On 2026-12-19, `tog-check` (`pueue` 61, `ab/tog.py check`) passed on an Apple M4 with 10 logical CPUs, macOS 27.0.1 and rustc 1.100.1, repeating the Linux checks on the machine that then ran the timing work because timing is specific to a machine. All six 2026-12-19 macOS runs executed one job at a time through `pueue`, from the same frozen `git archive` export of revision `51a0471be0` (same tree as signed `cb9ece9`) as the Linux runs, in release mode without peeking. On reading, the source archive's SHA-256, all six hashes in `machine.json`, the binary hash in `ready.json` against every run's recorded binary, and all 64 TSV checksums across the macOS runs (27 calibration, 19 selection, 7 verification, 4 identity, 6 smoke, 1 pilot) verified, including all ten TSV checksums of this stage.
+
+All four identity checks reused the same 12 deals in slot 12, seed base `1000120000000`. With `K = 8`, `H` against itself under `HHH` and `G` against itself under `GGG` had 0 deals part. With `K = 0`, `M` (2 samples, gate 20) under `HHH` and `H` under mixed `HGE` had 0 deals differ. Every paired difference and each sample SD was zero.
+
+Both `E` and `W` matched their clients on fixed claim and discard views. The determinization test passed. The timing driver completed four smoke-test deals apiece for `H`, `G`, `S`, `V`, `E` and `W`, with no warm-up; these are not calibration data.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
