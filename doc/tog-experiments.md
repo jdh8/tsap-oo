@@ -1,6 +1,6 @@
 # ToG Experiment Plan
 
-Date 2026-12-18. Reference code revision `4738b90`. This document is a pre-execution plan for a Full Paper in IEEE Transactions on Games (ToG). All new confirmatory, timing, and mechanism runs remain unstarted, and every proposed threshold, grid, and sample size represents an explicit design choice.
+The 2026-12-18 plan for a Full Paper in IEEE Transactions on Games (ToG) uses reference revision `4738b90`. The thresholds, grid and sizing rule below were chosen before collecting data. The execution record tracks completed checks and pilots. Both confirmatory slots remain unopened.
 
 ## Research Question and Scope
 
@@ -32,7 +32,7 @@ All core games use `Rules::new` with four players, a `10 胡` threshold, no `底
 | `E` | Shipped desktop | From [lib.rs](../web/src/lib.rs), `EXPECT=new`, `GATE_CARDS=0`, `SHALLOW=20`, `DEEPER=18`, `BUDGET=8000000` |
 | `W` | Shipped web hint | `EXPECT=new`, `GATE_CARDS=0`, `SHALLOW=20`, `DEEPER=0`, `BUDGET=5000000` |
 
-Baseline control switches such as `BASELINE_EXPECT=new` and `BASELINE_GATE` already exist, while `BASELINE_SAMPLES` currently shares `GATE_CARDS` with the candidate arm. Five tooling gaps in [main.rs](../ab/src/main.rs) require resolution before calibration or pilots begin.
+Revision `cb9ece9` completed the five changes to the [A/B harness](../ab/src/main.rs) required for calibration and the pilots. The baseline Monte Carlo bot now honors `BASELINE_GATE` independently of the candidate gate.
 
 1. Replace the hardcoded `H`-only bystander pool with configurable bystander lineups.
 2. Separate the baseline Monte Carlo gate from the candidate `GATE_CARDS` setting.
@@ -62,7 +62,8 @@ Every new run prohibits default clock seeds and verifies half-open seed interval
 | `9` | `1000090000000` | `4,000` | Secondary `E - M` under `GGG` (`K = 0`) |
 | `10` | `1000100000000` | `4,008` | Secondary `E - M` under mixed `H, G, E` (`K = 0`) |
 | `11` | `1000110000000` | `500` | Offline mechanism common views (`eval.rs`, `nodes.rs`) |
-| `12+` | `1000120000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
+| `12` | `1000120000000` | `12` | Identity checks and timing smoke tests |
+| `13+` | `1000130000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
 
 ## Timing Calibration and M Selection
 
@@ -81,7 +82,7 @@ The main confirmatory table contains exactly two primary contrasts under `HHH` b
 - **P1 (`E - M`, `K = 0`).** Plain paired comparison measuring play strength and interactive cost of shipped desktop `E` against calibrated flat Monte Carlo `M`.
 - **P2 (`S - G`, `K = 8`).** Paired comparison with `8` post-split reshuffles testing whether extending search past gate 10 via learned leaves improves score. Both policies are deterministic. At the first different action, keep every hand fixed and shuffle the remaining pile eight times, sharing each shuffle across both arms. Deals with no action split record exact zero. Average the eight differences within each deal before computing variance.
 
-Pilot runs use `2,000` fresh deals per primary (`j = 4` for `P1`, `j = 5` for `P2`) strictly to estimate paired standard deviation `s` and runtime cost. Follow [CLAUDE.md](../CLAUDE.md) by queuing one frozen `pueue` job at a time with no competing builds, and never apply `AFTER` win filtering. No queue job has been started yet. Once code and ledger freeze, run the `P2` pilot from the clean repository root in a shell with no other experiment variables set. These options already exist and match `j = 5`.
+Pilot runs use `2,000` fresh deals per primary (`j = 4` for `P1`, `j = 5` for `P2`) strictly to estimate paired standard deviation `s` and runtime cost. Follow [CLAUDE.md](../CLAUDE.md) by queuing one frozen `pueue` job at a time with no competing builds, and never apply `AFTER` win filtering. Once code and ledger freeze, run the `P2` pilot from the clean repository root in a shell with no other experiment variables set. These options already exist and match `j = 5`.
 
 ```bash
 CONTROL_REV="$(git rev-parse HEAD)"
@@ -114,7 +115,17 @@ Run offline mechanism probes on the `500` fresh common rounds in `j = 11`. Captu
 - **Learned leaf quality.** Extend [eval.rs](../examples/eval.rs) to log loss, per-band action regret against a reference model (`V_best - V_chosen`), action disagreement rate, horizon-curve RMSE and bias, and table byte footprint. Compare search depths `0`, `1`, and `2` against `H`, and compare value-table dimensions `D = 1, 4, 16` trained on matched splits for equal epochs without test-set selection. Use the full-depth model with default ceiling pruning as the reference on 11–20 cards. Because `Discards::Loose` labels are approximate at `18+` cards, audit the first 50 such decisions in deal order against `Discards::All`, or all if fewer. Regret measures agreement with the model. Only the paired games establish playing strength.
 - **DAG sharing and pruning.** Extend [nodes.rs](../examples/nodes.rs) to record paired build and sweep timing, node counts, and edge counts. For `<=14` cards, contrast separate per-root graphs against the shared DAG at full depth with identical pruning. Investigate any root value difference above `1e-9` points before interpreting speedups. Isolate `Prune.generals` (`Some(1)` vs `None`, approximate) by checking value deltas and action shifts at every root.
 - **Budget floor.** Compare `E` against an otherwise identical fixed-depth floor with `BUDGET=0`. Record achieved depth, latency and reference regret on the same long-hand decisions. Restrict full-depth sweeps on long hands to offline analysis.
-- **Deferred optional studies.** After core runs complete, optional slots (`j >= 12`) may test untied symmetries retrained on matched data, a `K in {0, 1, 4, 8, 16}` cost-by-variance sweep across multiple deterministic contrasts, and separate rule variants such as two-player, three-player, or `8 胡` play.
+- **Deferred optional studies.** After core runs complete, optional slots (`j >= 13`) may test untied symmetries retrained on matched data, a `K in {0, 1, 4, 8, 16}` cost-by-variance sweep across multiple deterministic contrasts, and separate rule variants such as two-player, three-player, or `8 胡` play.
+
+## Execution Record
+
+### Harness checks on Linux
+
+On 2026-12-18, `tog-check` (pueue 12, `ab/tog.py check`) passed on an AMD Ryzen 7 8700F with 16 logical CPUs, Linux 7.3.6 and rustc 1.100.0. Both arms used frozen revision `51a0471be0` (same tree as signed `cb9ece9`) in release mode without peeking. The source archive, all six hashes in `machine.json`, the binary in `ready.json` and all ten TSV checksums verified.
+
+All four identity checks reused the same 12 deals in slot 12, seed base `1000120000000`. With `K = 8`, neither `H` against itself under `HHH` nor `G` against itself under `GGG` split on any action. With `K = 0`, scores matched on every deal for `M` (2 samples, gate 20) under `HHH` and for `H` under mixed `HGE`. Every paired difference and each sample SD was zero.
+
+Both `E` and `W` matched their clients on fixed claim and discard views. The determinization test passed. The timing driver completed four smoke-test deals apiece for `H`, `G`, `S`, `V`, `E` and `W`. Calibration uses separate deals in slot 1.
 
 ## Ordered Execution Checklist
 

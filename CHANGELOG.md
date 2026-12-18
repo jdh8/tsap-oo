@@ -118,6 +118,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Game`, saved and restored whole.  It turns on the `serde` of susik
   0.1.2, where a card is `"紅帥"` and a hand the sequence of its cards.  No
   bot is touched and nothing is compiled without the feature.
+- Verified the ToG harness (`doc/tog-experiments.md`, pueue `tog-check`,
+  frozen control `51a0471be0`, seed base 1000120000000). All four identity
+  checks on the same 12 deals gave zero score differences. The desktop and
+  web presets matched their clients on both claims and discards.
 
 ### Changed
 
