@@ -143,6 +143,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `51a0471be0` (seed base `1000030000000`, 3,000 rounds): native slowest
   577.92 ms, WASI slowest 524.99 ms against the 455 ms proxy; WASI deals
   differ from native ones under the same seeds; no play change.
+- P1 pilot (`tog-p1`) sizing in `doc/tog-experiments.md` at frozen SHA
+  `51a0471be0` (seed base `1000040000000`, 2,000 paired deals, sample SD
+  20.0550622166, inflated SD 22.060568, proposed `N = 462,576`, projected
+  26.712 hours) with no play decision.
 
 ### Changed
 

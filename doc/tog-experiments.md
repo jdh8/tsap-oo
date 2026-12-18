@@ -247,6 +247,14 @@ Natively, the run recorded 23,831 decisions (the same count as `E` in post-freez
 
 A caveat was found on reading: the WASI rounds are not slot 3's deals, though the seed numbers are the same. `SmallRng` in `rand` 0.10.3 is Xoshiro256++ on 64-bit targets and Xoshiro128++ on 32-bit ones, and `wasm32` is 32-bit, so the same seed shuffles a different deck. Checked on 40 rounds with the same seeds and arguments, the native run made 308 decisions against 327 under WASI. The WASI figures are therefore a timing of the web preset over 3,000 other rounds, not a replay of the native ones. Node was v26.15.0 when checked (the run itself did not log it). As the plan says, the WASI figure is an offline proxy and not on-device browser latency.
 
+### P1 pilot
+
+On 2026-12-19, `pueue` job 66 (`tog-p1`) ran on the same Apple M4 machine at frozen revision `51a0471be0`, slot 4, seed base `1000040000000`, scoring `E` minus `M16-20` against `HHH` (`K = 0`) across 2,000 paired deal deltas from `p1.tsv` including all 922 zeros. By seed order, four 500-deal blocks gave SDs 20.271, 20.102, 20.217 and 19.666. Dealers 0 to 3 gave SDs 21.302, 21.740, 17.039 and 19.624. Dropping any one block gives an SD between 19.989 and 20.187, confirming stability for sizing.
+
+Overall sample SD is 20.0550622166 points per deal, 22.060568 after 10% inflation, with proposed `N = 462,576`. Pilot runtime of 415.77533 seconds excluding build projects 26.712 hours at the same parallelism on this machine. Slot 6 remains unopened. This pilot makes no strength inference.
+
+Both pilots are now read. P1 is sized at 462,576 deals and about 26.7 hours on the Apple M4; P2 is sized at 68,968 deals and 6.76 minutes on the Linux machine. The cost-match status for the declaration is frontier only. Slots 6 and 7 stay unopened until the maintainer has reviewed feasibility and the Pre-Run Declaration Template is filled in and archived.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
