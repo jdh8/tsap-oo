@@ -135,6 +135,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `M` selection (`tog-select`) in `doc/tog-experiments.md` at frozen SHA
   `51a0471be0` (seed base `1000020000000`, 2,000 deals): `M16-20` chosen at
   +0.5110 points per deal over `H`; no play change.
+- Post-freeze timing verification (`tog-verify`) in `doc/tog-experiments.md`
+  at frozen SHA `51a0471be0` (seed base `1000030000000`, 3,000 deals):
+  `M`/`E` cost ratio 0.3612 (unequal cost, frontier only), 3 of 23,831 `E`
+  moves over 500 ms (slowest 577.33 ms); no play change.
 
 ### Changed
 

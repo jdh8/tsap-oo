@@ -188,6 +188,44 @@ On 2026-12-19, `pueue` job 63 (`tog-select`) ran on the same Apple M4 machine at
 
 The rule declared beforehand takes the highest point estimate, so the chosen `M` is `M16-20`: 16 samples, gate 20 (`selected.json`). The first four point estimates lie within one such standard error of each other, so the choice follows the rule and is not evidence that `M16-20` is the strongest of them. Every configuration with 2, 4 or 8 samples scored below `H`. No tie-break was needed. `M` is now frozen and is not retuned.
 
+### Post-freeze timing verification
+
+On 2026-12-19, `pueue` job 64 (`tog-verify`) ran on the same Apple M4 machine at frozen revision `51a0471be0`, slot 3, seed base `1000030000000`, across 3,000 fresh `HHH` deals on a single thread, preceded by 100 warm-up deals from slot 0 for each policy.
+
+| Policy | Mean ms/deal | Peak RSS (MB) |
+| --- | ---: | ---: |
+| `H` | 0.488 | 38.8 |
+| `G` | 0.773 | 44.0 |
+| `S` | 3.829 | 48.4 |
+| `V` | 0.617 | 43.0 |
+| `E` | 620.718 | 1206.8 |
+| `W` | 409.956 | 894.3 |
+| `M16-20` | 224.206 | 49.6 |
+
+`M` over `E` is 0.3612 (it was 0.3577 on slot 1), outside 0.9 to 1.1 (`cost.json`: `matched` is `false`). As declared, the pair is classed as unequal compute cost: report the measured cost-strength frontier only, make no matched-speed claim, and do not retune. For context, the 110% rule was a ceiling with no floor; at gate 20 the next grid step up, 32 samples, cost 0.71 times `E` on slot 1 and scored lower on slot 2, and 64 samples was over the ceiling.
+
+Per-move latency by concealed-card band for the three interactive policies:
+
+| Policy | Concealed cards | Moves | Mean ms | p50 ms | p95 ms | p99 ms | Max ms | >500 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `E` | 10 or fewer | 2595 | 0.36 | 0.17 | 1.31 | 2.88 | 5.24 | 0 |
+| `E` | 11-14 | 6996 | 10.85 | 4.26 | 43.62 | 84.33 | 242.28 | 0 |
+| `E` | 15-17 | 7334 | 105.41 | 83.00 | 260.68 | 304.93 | 401.53 | 0 |
+| `E` | 18-20 | 6906 | 146.57 | 138.32 | 289.23 | 349.46 | 577.33 | 3 |
+| `E` | All | 23831 | 78.14 | 40.08 | 249.20 | 314.07 | 577.33 | 3 |
+| `W` | 10 or fewer | 2582 | 0.36 | 0.17 | 1.33 | 2.87 | 5.23 | 0 |
+| `W` | 11-14 | 6910 | 10.69 | 4.19 | 42.95 | 83.14 | 238.80 | 0 |
+| `W` | 15-17 | 7375 | 75.61 | 72.04 | 163.51 | 197.39 | 282.81 | 0 |
+| `W` | 18-20 | 6935 | 86.15 | 80.18 | 177.89 | 220.20 | 283.55 | 0 |
+| `W` | All | 23802 | 51.67 | 31.64 | 155.78 | 197.68 | 283.55 | 0 |
+| `M16-20` | 10 or fewer | 2263 | 9.02 | 7.59 | 21.08 | 28.93 | 43.81 | 0 |
+| `M16-20` | 11-14 | 6576 | 17.06 | 14.81 | 39.34 | 49.67 | 69.27 | 0 |
+| `M16-20` | 15-17 | 7567 | 29.16 | 26.08 | 61.31 | 71.96 | 116.91 | 0 |
+| `M16-20` | 18-20 | 7641 | 41.79 | 40.39 | 74.77 | 85.97 | 135.30 | 0 |
+| `M16-20` | All | 24047 | 27.97 | 24.22 | 65.34 | 79.57 | 135.30 | 0 |
+
+Across these deals, 3 of `E`'s 23,831 moves took over 500 ms, all at 18 to 20 cards, with the slowest at 577.33 ms; no other policy had a move over 500 ms.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
