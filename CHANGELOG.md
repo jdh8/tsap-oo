@@ -310,6 +310,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deal, 95% CI [+0.015, +0.045], a win.  Timed natively on an Apple M4 over
   300 rounds (`expect_time 300 1000 15 17 0 8000000 2 10 1`): slowest 371.33
   to 381.19 ms (limit 500 ms), mean 7.98 to 66.35 ms.
+- Layer-budget search past the gate of 15 for the desktop at three players at
+  10 胡 under a 底 of 1 with no 點花 (`doc/eval.md`, X; shipped 2026-12-19):
+  `bot` calls `ExpectBot::budget(8_000_000)` (was 0, off) when `search` is on,
+  the desktop's upper calibration tier; the gate stays 15 and the floor stays
+  two claims deep to 17 cards.  A/B (pueue `budget-base-desktop-3-10-again`,
+  control `4fe3d0a`, the unsigned twin of `7246a29` with the same tree,
+  `RESHUFFLE=8`, 50,000 deals declared before the data, seed base 2103100000):
+  24,975 deals part (50.0%), seat 1 wins 33.56% against 33.30%, +0.022 ± 0.006
+  points a deal, 95% CI [+0.011, +0.033], a win; the table's second run, read
+  on the new deals alone (not pooled) after the first 10,000-deal run was
+  insufficient data at +0.022 ± 0.012.  Timed natively on an Apple M4 over 300
+  rounds (`expect_time 300 1000 15 17 0 8000000 3 10 1`): slowest move 318.67
+  ms without the budget to 433.47 ms with it (limit 500 ms), mean 9.21 to
+  76.28 ms.
 - Layer-budget search past the gate of 10 for the web at four players at 8 胡
   under a 底 of 1 with no 點花 (`doc/eval.md`, X; shipped 2026-12-16): `bot`
   calls `ExpectBot::budget(5_000_000)` (was 0, off) when `search` is off (also
