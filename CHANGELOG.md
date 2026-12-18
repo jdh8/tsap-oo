@@ -88,6 +88,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `examples/nodes.rs` takes `LEAST` and `EXPECT` and compares every root of a
   pruned graph with the unpruned one's (`doc/eval.md`, item 5).  No bot's play
   changes.
+- `examples/regret.rs` now values points and the regret under the bot's own
+  outlook, the measured h unscaled at four players at 10 胡 (it used h × 1.5),
+  checks at its start that this is `ExpectBot::new`'s outlook, and counts the
+  decisions inside the gate where the bot's answer is not the best instead of
+  asserting, exiting 1 at the end if there is one (`doc/eval.md`, item 5a).
+  No bot's play changes.
 - Measured on the desktop's upper-tier bot at three players at 10 胡 under a 底
   of 1 (no 點花) with a budget of 8,000,000 (`doc/eval.md`, X; pueue
   `budget-base-desktop-3-10-run`, control `95e5a0e`, 10,000 deals declared

@@ -6002,6 +6002,65 @@ lowers the chance to win by 1.8% here, where the step of batch 1's calibration
 from 15 to 17 cards to 18 to 20 (0.80 to 0.71) is 11%: `Loose` is a small part
 of it at most.  The rest is 5a's to read.
 
+Read 2026-12-19, pueue task 56 (`plan-calibration-5a-run`): failed (exit 101),
+no reading.  The run was `regret 24000 2101800000` from the frozen copy
+`~/ab/tsap-oo-plan-follow` (commit `403d3e1`).  After 27 minutes each of its
+ten threads had stopped on the assertion "inside the gate the bot plays the
+best", and no table was printed.  `examples/regret.rs` valued the bot's
+answers at h × 1.5 and took that for the bot's own scale.  It is not: at four
+players at 10 胡 `ExpectBot::new` has played by the measured h unscaled,
+h × 1, since the ranks' rates went in (`doc/generals.md`, batch 2b).  A
+decision whose best answer differs between the two scales trips the assertion.
+The bot is not at fault; the example is.
+
+A copy of the example that prints instead of asserting, run at `main` HEAD
+over 120 rounds of the same seed base, showed one such decision, at 14 cards:
+0.031 points short of the best at h × 1.5 and exactly the best at h × 1.  The
+smoke of 2026-12-16 (`regret 100 1`) passed only because no such decision fell
+in its 100 rounds.  The declaration of 2026-12-16 carried the same mistake: it
+reads the verdict "at h × 1.5, the bot's own".  Nothing was read from the
+counted seeds beyond that one diagnostic line; the seed base 2,101,800,000 is
+retired all the same.
+
+Declared 2026-12-19, before any round of it is played: **item 5a again.**
+
+- Corrected example (this commit, `examples/regret.rs` only; no bot plays
+  differently): points, the regret and the per-card table are valued under the
+  bot's own outlook, h × 1, and `main` asserts at its start that the outlook
+  of `ExpectBot::new(&Rules::new())` is that one, so this mistake cannot come
+  back unseen.  The chance to win is still swept at h × 1, × 1.25 and × 1.5 on
+  the played answer's best root by points.  A decision inside the gate where
+  the bot's answer is 10⁻⁹ points or more short of the best is printed and
+  counted instead of asserted, the count is printed at the end, and the run
+  exits 1 if it is not 0, so a day's run is read to its end.  Tried on 20
+  rounds at seed base 7: 0 short.
+- Frozen copy: of this commit, `~/ab/tsap-oo-plan-5a`.  The three other seats,
+  and seat 1 past its gate, are thus the `HeuristicBot` that ships today (its
+  weights by pile segment shipped 2026-12-17), not that of `403d3e1`: the
+  opponents the hint's player meets.  The old copy `~/ab/tsap-oo-plan-follow`
+  is removed.
+- Smoke: `plan-calibration-5a-smoke-3`, `regret 600 1`, not counted, about 28
+  minutes.  It passes when it exits 0, that is with 0 decisions short inside
+  the gate.  The counted run is queued after it and starts only if it passes.
+- Counted run: `plan-calibration-5a-run-2`, `regret 38000 2103400000`, seeds
+  2,103,400,000 to 2,103,437,999, about 30 hours at 2.84 seconds a round,
+  inside the cap of 36.  Size: a standard error of 0.02 in the widest band at
+  the bot's own scale, which by the smoke of 2026-12-16 is 0 to 10 cards at
+  h × 1, 0.390 on 100 rounds: 100 × (0.390 / 0.02)² ≈ 38,000, the figure that
+  read already gave for h × 1.  Both the smoke and the counted run are queued
+  at priority −1, behind anything else queued.
+- Reading: as declared 2026-12-16 with the scale corrected.  At h × 1, the
+  bot's own, a band passes when the whole 95% CI of predicted over actual wins
+  lies inside 0.85 to 1.15, fails when it lies wholly outside, and otherwise
+  is insufficient data.  A band that passes is what item 3 may show.  The
+  readings at h × 1.25 and × 1.5 are leads: showing the chance at another
+  scale than the bot's own owes a run on fresh seeds first.  A run that
+  reports any decision short inside the gate gives no verdict.
+- Open to the maintainer's veto while queued (`pueue remove` drops it): three
+  things differ from the declaration of 2026-12-16 — the scale read (h × 1 for
+  × 1.5), the rounds (38,000 for 24,000, so about 30 hours for 19), and the
+  frozen copy (today's `HeuristicBot`).
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the

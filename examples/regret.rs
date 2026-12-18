@@ -5,7 +5,8 @@
 //! [`Discards::Loose`] from 18 cards: the regret is what `HeuristicBot`'s
 //! first choice falls short of the best, and the win chance of the answer
 //! played is checked against whether the seat won, under the measured h
-//! times each of `SCALES`.
+//! times each of `SCALES`.  Points are valued under the bot's own outlook,
+//! which at `Rules::new` is the measured h unscaled.
 //!
 //! Cards are counted as the gate counts them: in hand when answering an
 //! offer, after the discard when discarding.
@@ -17,6 +18,7 @@ use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 use tsap_oo::expect::END_SCALE;
 use tsap_oo::susik::{Card, Hand, Meld};
@@ -28,9 +30,16 @@ use tsap_oo::{
 /// The gate the desktop plays at
 const GATE: usize = 14;
 
-/// What the calibration scales the measured h by.  The last is the bot's
-/// own, [`END_SCALE`], which the regret is valued under.
+/// What the calibration scales the measured h by.  [`OWN`] is the bot's own
+/// at [`Rules::new`], unscaled, which the regret is valued under; the last
+/// is [`END_SCALE`], the bot's own elsewhere.
 const SCALES: [f64; 3] = [1.0, 1.25, END_SCALE];
+
+/// Which of [`SCALES`] the bot plays by: `main` checks it against the bot
+const OWN: usize = 0;
+
+/// Decisions inside the gate where the bot's answer was not the best
+static SHORT: AtomicUsize = AtomicUsize::new(0);
 
 /// Cards, regret in points, and the predicted win chance of the answer
 /// played under each of [`SCALES`]
@@ -74,7 +83,7 @@ impl Logged {
         let roots: Vec<_> = groups.iter().flatten().copied().collect();
         let graph = Graph::new(rules, live, &roots, prune);
         let draws = view.pile_len().saturating_sub(rules.dead());
-        let points = graph.values(&self.outlooks[2], draws, Payoff::Points);
+        let points = graph.values(&self.outlooks[OWN], draws, Payoff::Points);
         // The node each answer leads to: its best root by points
         let mut nodes = graph.roots().iter();
         let best: Vec<usize> = groups
@@ -95,13 +104,13 @@ impl Logged {
             .iter()
             .map(|&node| points[node])
             .fold(f64::NEG_INFINITY, f64::max);
-        if cards <= GATE {
-            // The bot sums its own graph in another order, so ties may break
-            // on the last bits.
-            assert!(
-                top - points[best[played]] < 1e-9,
-                "inside the gate the bot plays the best"
-            );
+        // The bot sums its own graph in another order, so ties may break on
+        // the last bits.  Counted, not asserted: a run of a day is read to
+        // its end and `main` fails it there.
+        let short = top - points[best[played]];
+        if cards <= GATE && short >= 1e-9 {
+            eprintln!("inside the gate, at {cards} cards, the bot is {short} short of the best");
+            SHORT.fetch_add(1, Ordering::Relaxed);
         }
         let regret = top - points[best[greedy]];
         let chances = self
@@ -233,6 +242,11 @@ fn main() {
         outlook.end.iter_mut().for_each(|h| *h *= scale);
         outlook
     });
+    assert_eq!(
+        *ExpectBot::new(&Rules::new()).outlook_mut(),
+        outlooks[OWN],
+        "the regret is valued under the bot's own outlook"
+    );
 
     let start = Instant::now();
     let played: Vec<(Vec<Decision>, bool)> = std::thread::scope(|scope| {
@@ -268,7 +282,7 @@ fn main() {
             .flat_map(|(log, won)| {
                 log.iter()
                     .filter(|d| d.0 == cards)
-                    .map(|d| (d.1, d.2[2], *won))
+                    .map(|d| (d.1, d.2[OWN], *won))
             })
             .collect();
         if rows.is_empty() {
@@ -360,5 +374,10 @@ fn main() {
                 var.sqrt() / wins
             );
         }
+    }
+    let short = SHORT.load(Ordering::Relaxed);
+    println!("\ninside the gate the bot was short of the best at {short} decisions");
+    if short > 0 {
+        std::process::exit(1);
     }
 }
