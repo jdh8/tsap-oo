@@ -120,6 +120,10 @@ required-features = ["rand"]
 name = "safe"
 required-features = ["rand"]
 
+[[example]]
+name = "soldiers"
+required-features = ["peek"]
+
 [profile.dev.package."*"]
 opt-level = 2
 
