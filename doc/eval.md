@@ -6061,6 +6061,20 @@ Declared 2026-12-19, before any round of it is played: **item 5a again.**
   × 1.5), the rounds (38,000 for 24,000, so about 30 hours for 19), and the
   frozen copy (today's `HeuristicBot`).
 
+Read 2026-12-19, `plan-calibration-5a-smoke-3` (pueue 57), not counted:
+passed, `regret 600 1` exited 0; 600 rounds at seed base 1, 4,701 decisions,
+the bot short of the best at 0 decisions inside the gate, meeting the pass
+condition declared just above; from the frozen copy `~/ab/tsap-oo-plan-5a`,
+1,602 seconds on 10 threads, 2.67 seconds a round.  At that pace the counted
+run's 38,000 rounds take about 28 hours, inside the cap of 36 (the declaration
+estimated about 30 hours at 2.84 seconds a round).  The sizing holds: the
+widest band at the bot's own scale, h × 1, is again 0 to 10 cards, with a
+standard error of 0.135 on predicted over actual wins over 449 decisions; at
+38,000 rounds that is 0.135 × √(600 / 38,000) ≈ 0.017, under the 0.02 the run
+was sized for.  The smoke's own ratios give no verdict and are not read as
+one.  The counted run `plan-calibration-5a-run-2` (pueue 58) started behind it
+at 07:59 on 2026-12-19.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
