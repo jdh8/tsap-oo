@@ -6105,6 +6105,51 @@ read found `Loose` pruning lowers the chance by only 1.8%, so pruning explains
 at most a small part.  Next: pop pueue tasks 57 and 58 and remove the frozen
 copy; building item 3 is a change to the web hint's display, not to play.
 
+Declared 2026-12-21, before any of its runs: **item 3 built.**
+
+- Built (this commit): `ExpectBot::chances(cards)`, off unless asked.  After
+  its points sweep, where the hand was solved whole (its graph has no `Eval`
+  leaves) with `cards` concealed cards or fewer once discarded, the bot sweeps
+  the same graph once more with `Payoff::Win` and keeps the chance to win of
+  the answer it ranks first, through that answer's best hand by points: the
+  quantity item 5a calibrated.  Its answers are the same; a test checks that
+  the rankings match a bot without it and that the chance equals that of a
+  whole graph built afresh for the pick.  `ExpectBot::chance` reads it.
+- Hint: asks for it only at `Rules::new`'s table (four players, 10 胡, no 底,
+  no 點花), to 14 cards: 5a's two passing bands, 0 to 10 and 11 to 14.  Both
+  clients show the same page, so it is on in the web and on the desktop alike.
+  The page adds " · 27%" (for example) after the pick's expected points and,
+  in its tooltip, "這局胡牌的機會約 27%".  The chance is shown only on the
+  pick.
+- Harness: `examples/expect_time.rs` takes a tenth argument, `chances`; `ab/`
+  takes `CHANCES` for the candidate's `ExpectBot`.
+- Timing (first): from a frozen copy of this commit, `~/ab/tsap-oo-chance`,
+  through pueue behind the ToG tasks: the web as wasm under node,
+  `expect_time 300 1000 0 20 0 5000000 4 10 0 14`, against 455 ms for the
+  slowest move; the desktop natively,
+  `expect_time 300 1000 0 20 18 8000000 4 10 0 14`, against 500 ms.  Each runs
+  again without the last argument on the same seeds, to price the extra sweep.
+  A client whose slowest move passes its limit with the chance does not show
+  it, without another call.
+- Zero: `ab/run.sh`, `RESHUFFLE=0`, control the commit before this one (its
+  code is that of `accdd51`); the pass is 0 deals that part in every run, and
+  any deal that parts is a defect, traced, and nothing ships.  Runs:
+  - web, four players: `EXPECT=new GATE_CARDS=0 SHALLOW=20 BUDGET=5000000
+    CHANCES=14` against `BASELINE_EXPECT=new BASELINE_GATE=0
+    BASELINE_SHALLOW=20 BASELINE_BUDGET=5000000`, 10,000 deals, seed base
+    2,103,500,000;
+  - desktop, four players: the same with `DEEPER=18`, `BUDGET=8000000` on both
+    sides, 10,000 deals, seed base 2,103,510,000;
+  - web, three and two players (`PLAYERS=3`, `PLAYERS=2`): `GATE_CARDS=10
+    SHALLOW=17 BUDGET=5000000` on both sides and no `CHANCES`, since the
+    change also rewrote how each answer's best hand is picked, which every
+    table plays through; 5,000 deals each, seed bases 2,103,520,000 and
+    2,103,530,000.
+- Verdict: no A/B win is owed and none can be had, as item 3 says; its checks
+  are calibration (passed, 5a), timing and the zero.  The changelog line goes
+  in with the verdict.
+- Seeds: used up to 2,103,534,999; the next starts at 2,103,600,000.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the

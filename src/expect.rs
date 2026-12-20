@@ -724,6 +724,11 @@ pub struct ExpectBot {
     kept: Kept,
     /// Whether its gate pays the next deal: see [`dealing`](Self::dealing)
     dealing: bool,
+    /// The most cards [`chance`](Self::chance) is worked out at: see
+    /// [`chances`](Self::chances)
+    chances: Option<usize>,
+    /// The chance to win of the last answer ranked first
+    chance: Option<f64>,
 }
 
 impl ExpectBot {
@@ -778,6 +783,8 @@ impl ExpectBot {
             wary: false,
             kept: Kept::new(rules),
             dealing: false,
+            chances: None,
+            chance: None,
         }
     }
 
@@ -889,6 +896,26 @@ impl ExpectBot {
         self
     }
 
+    /// The same bot working out, with `cards` concealed cards or fewer once
+    /// discarded, the chance to win of the answer it ranks first wherever
+    /// it solves the hand whole: one more sweep of the graph, with
+    /// [`Payoff::Win`], and the same answers
+    #[must_use]
+    pub const fn chances(mut self, cards: usize) -> Self {
+        self.chances = Some(cards);
+        self
+    }
+
+    /// The chance to win of the answer the last [`claims`](Self::claims) or
+    /// [`discards`](Self::discards) ranked first, through its best hand by
+    /// points; `None` unless [`chances`](Self::chances) covers its cards
+    /// and the hand was solved whole, its graph with no
+    /// [`leaves`](Graph::leaves)
+    #[must_use]
+    pub const fn chance(&self) -> Option<f64> {
+        self.chance
+    }
+
     /// The draws left at `view`'s table
     fn draws(view: &View<'_>) -> usize {
         view.pile_len().saturating_sub(view.rules().dead())
@@ -947,7 +974,9 @@ impl ExpectBot {
         (live, base)
     }
 
-    /// The value of each group of roots: the best of its nodes
+    /// The value of each group of roots: the best of its nodes; with
+    /// `cards` inside [`chances`](Self::chances), [`chance`](Self::chance)
+    /// too
     // ponytail: a drawn offer counts one public card fewer than is left;
     // `Graph::values` takes draws, not cards.
     fn values(
@@ -956,6 +985,7 @@ impl ExpectBot {
         live: Hand,
         groups: &[Vec<(Hand, u32)>],
         depth: Option<u32>,
+        cards: usize,
     ) -> Vec<f64> {
         let roots: Vec<_> = groups.iter().flatten().copied().collect();
         let prune = Prune {
@@ -995,22 +1025,42 @@ impl ExpectBot {
             .collect();
         let values = graph.values_with(&self.outlook, draws, Payoff::Points, &curves);
         let mut nodes = graph.roots().iter();
-        groups
+        // Each group's best node, the first of equals
+        let best: Vec<Option<usize>> = groups
             .iter()
             .map(|group| {
                 nodes
                     .by_ref()
                     .take(group.len())
-                    .map(|&node| values[node])
-                    .fold(f64::NEG_INFINITY, f64::max)
+                    .copied()
+                    .reduce(|a, b| if values[b] > values[a] { b } else { a })
             })
-            .collect()
+            .collect();
+        let worth: Vec<f64> = best
+            .iter()
+            .map(|node| node.map_or(f64::NEG_INFINITY, |node| values[node]))
+            .collect();
+        if self.chances.is_some_and(|most| cards <= most) && graph.leaves().is_empty() {
+            // The first of equals, as `rank` leaves them
+            let pick = (0..worth.len()).reduce(|a, b| {
+                if worth[b].total_cmp(&worth[a]).is_gt() {
+                    b
+                } else {
+                    a
+                }
+            });
+            if let Some(node) = pick.and_then(|pick| best[pick]) {
+                self.chance = Some(graph.values(&self.outlook, draws, Payoff::Win)[node]);
+            }
+        }
+        worth
     }
 
     /// The answers to the offer, best first, each with its value in points;
     /// outside the gate, unless [`shallow`](Self::shallow), `HeuristicBot`'s,
     /// with its grades
     pub fn claims(&mut self, view: &View<'_>, options: &ClaimOptions) -> Vec<(Claim, f64)> {
+        self.chance = None;
         let graded = self.policy.claims(view, options);
         let hand = view.hand();
         let Some(depth) = self.depth(view, hand.len()) else {
@@ -1050,13 +1100,14 @@ impl ExpectBot {
                     .collect()
             })
             .collect();
-        rank(claims, self.values(view, live, &groups, depth))
+        rank(claims, self.values(view, live, &groups, depth, hand.len()))
     }
 
     /// The legal discards, best first, each with its value in points;
     /// outside the gate, unless [`shallow`](Self::shallow), `HeuristicBot`'s,
     /// with its grades
     pub fn discards(&mut self, view: &View<'_>) -> Vec<(Card, f64)> {
+        self.chance = None;
         let graded = self.policy.discards(view);
         let hand = view.hand();
         let Some(depth) = self.depth(view, hand.len() - 1) else {
@@ -1071,7 +1122,10 @@ impl ExpectBot {
             .iter()
             .map(|&card| vec![(hand.without(card), base)])
             .collect();
-        rank(cards, self.values(view, live, &groups, depth))
+        rank(
+            cards,
+            self.values(view, live, &groups, depth, hand.len() - 1),
+        )
     }
 }
 
@@ -1578,6 +1632,58 @@ mod tests {
             }
         }
         assert!(decisions > 150, "only {decisions} decisions");
+    }
+
+    #[test]
+    fn the_chance_is_the_whole_graphs_and_changes_nothing() {
+        let rules = Rules::new();
+        // The web's hint: every hand solved whole if it fits the budget
+        let web = ExpectBot::new(&rules)
+            .gated(0)
+            .shallow(Eval::of(&rules), 20)
+            .budget(5_000_000);
+        let mut asks = web.clone().chances(14);
+        let mut rng = Rng(0x5eed_c4a2_c3d1_0f00);
+        let mut shown = 0;
+        for dealer in 0..4 {
+            let mut pile: Vec<Card> = Hand::FULL.iter().collect();
+            for i in (1..pile.len()).rev() {
+                pile.swap(i, rng.below(i + 1));
+            }
+            let mut round = crate::Round::from_pile(rules, Seat::ALL[dealer], pile).unwrap();
+            loop {
+                match round.phase() {
+                    crate::Phase::Claim(seat) => {
+                        let (view, options) = (View::new(&round, seat), round.claim_options(seat));
+                        let ranked = asks.claims(&view, &options);
+                        assert_eq!(ranked, web.clone().claims(&view, &options));
+                        if view.hand().len() > 14 {
+                            assert_eq!(asks.chance(), None);
+                        }
+                        round.claim(seat, ranked[0].0).unwrap();
+                    }
+                    crate::Phase::Discard(seat) => {
+                        let view = View::new(&round, seat);
+                        let ranked = asks.discards(&view);
+                        assert_eq!(ranked, web.clone().discards(&view));
+                        if let Some(got) = asks.chance() {
+                            assert!(view.hand().len() - 1 <= 14);
+                            let (live, base) = asks.table(&view);
+                            let root = (view.hand().without(ranked[0].0), base);
+                            let whole = Graph::new(&rules, live, &[root], Prune::default());
+                            let draws = ExpectBot::draws(&view);
+                            let want = whole.values(&asks.outlook, draws, Payoff::Win);
+                            let want = want[whole.roots()[0]];
+                            assert!((got - want).abs() < 1e-9, "{got} against {want}");
+                            shown += 1;
+                        }
+                        round.discard(seat, ranked[0].0).unwrap();
+                    }
+                    crate::Phase::Finished => break,
+                }
+            }
+        }
+        assert!(shown > 20, "only {shown} chances");
     }
 
     #[test]

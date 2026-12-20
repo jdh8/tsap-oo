@@ -93,6 +93,11 @@ fn bot(rules: &Rules, search: bool) -> ExpectBot {
     bot.shallow(Eval::of(rules), deep)
 }
 
+/// The most concealed cards, once discarded, the hint shows its pick's
+/// chance to win with, and only at [`Rules::new`]'s table: the bands of
+/// cards whose calibration passed there (`doc/eval.md`, item 5a)
+const CHANCE_CARDS: usize = 14;
+
 /// What the human calls each seat at a table of `players`, counting on from
 /// them in turn order
 fn name(players: usize, seat: Seat) -> &'static str {
@@ -163,11 +168,16 @@ impl Settings {
 /// Where [`ExpectBot`] searches (`points`) that is the expected points,
 /// plus or minus; elsewhere, `HeuristicBot`'s grade, a priority without a
 /// unit, `null` when the move leaves the hand dead.
+/// The pick alone may carry `chance`, its chance to win, from 0 to 1:
+/// where the hand is solved whole, at [`Rules::new`]'s table with
+/// [`CHANCE_CARDS`] or fewer.  `code` stays first: `tauri/` reads it so.
 #[derive(Serialize)]
 struct HintJson {
     code: String,
     value: Option<f64>,
     points: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    chance: Option<f64>,
 }
 
 #[derive(Serialize)]
@@ -560,11 +570,16 @@ impl Core {
         let rules = settings.rules();
         let game = Game::new(rules, Seat::ALL[rng.random_range(..rules.players)]);
         let table = Self::seat(&game, &mut rng, search);
+        let hint = bot(&rules, search == Some(true));
         Self {
             game,
             table,
             rng,
-            hint: bot(&rules, search == Some(true)),
+            hint: if rules == Rules::new() {
+                hint.chances(CHANCE_CARDS)
+            } else {
+                hint
+            },
         }
     }
 
@@ -645,6 +660,7 @@ impl Core {
                 .collect(),
             _ => Vec::new(),
         };
+        let mut chance = bot.chance();
         rated
             .into_iter()
             .map(|(code, value)| HintJson {
@@ -653,6 +669,7 @@ impl Core {
                 // the DP prices a dead hand in points like any other.
                 value: (points || value > -16_000.0).then_some(value),
                 points,
+                chance: chance.take(),
             })
             .collect()
     }
@@ -731,7 +748,9 @@ impl WebGame {
     /// far it falls behind the pick: expected points when `points`, where
     /// [`ExpectBot`] searches, else `HeuristicBot`'s grade, `null` for a move
     /// that leaves the hand dead (short of the 胡 to win however the cards
-    /// come); empty when it is not your decision
+    /// come); the pick alone may have `chance`, its chance to win from 0 to
+    /// 1, where the bot solved the hand whole at the default table with 14
+    /// cards or fewer; empty when it is not your decision
     #[must_use]
     pub fn hint(&mut self) -> String {
         serde_json::to_string(&self.core.hint()).expect("hints serialize")
@@ -1016,6 +1035,7 @@ mod tests {
                 Phase::Claim(HUMAN) => {
                     assert!(value["options"].is_object());
                     let hints = core.hint();
+                    assert!(hints[1..].iter().all(|hint| hint.chance.is_none()));
                     assert!(
                         hints.iter().all(|hint| hint.value <= hints[0].value),
                         "the pick is the best"
@@ -1042,6 +1062,8 @@ mod tests {
                     let legal = discardable(round.hand(HUMAN), round.locked());
                     let hints = core.hint();
                     assert_eq!(hints.len(), legal.distinct().count(), "every move is rated");
+                    assert!(hints[1..].iter().all(|hint| hint.chance.is_none()));
+                    assert!(hints[0].chance.is_none_or(|p| (0.0..=1.0).contains(&p)));
                     for hint in &hints {
                         assert!(legal.contains(hint.code.parse::<Card>().unwrap()));
                     }

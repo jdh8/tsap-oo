@@ -441,7 +441,7 @@ async function showHint() {
     ),
   ];
   els(rows[0].code).at(-1)?.classList.add('hint');
-  for (const { code, value, points } of rows) {
+  for (const { code, value, points, chance } of rows) {
     for (const el of els(code)) {
       const mark = document.createElement('span');
       mark.className = 'grade';
@@ -454,6 +454,13 @@ async function showHint() {
           : points
             ? `電腦估計走了這步，這局的期望值是 ${value.toFixed(2)} 點`
             : `電腦給這步的分數是 ${value}（只是排序用的分數，沒有單位）`;
+      // The pick's chance to win, only where it was calibrated: the
+      // default table, 14 cards or fewer, the hand solved whole.
+      if (chance != null) {
+        const percent = Math.round(chance * 100);
+        mark.textContent += ` · ${percent}%`;
+        mark.title += `；這局胡牌的機會約 ${percent}%`;
+      }
       el.append(mark);
     }
   }

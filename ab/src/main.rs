@@ -22,7 +22,8 @@
 //! under `BASE` (`Eval::under`); and with `ORACLE`
 //! (`live`, `danger`, or its halves `win` and `claim`) that `ExpectBot`
 //! with one input read off the other hands (`oracle.rs`); with `WARY`
-//! `ExpectBot::wary`; and with `DEAL` `ExpectBot::dealing`.  Set `BASELINE_SAMPLES` to seat the control's
+//! `ExpectBot::wary`; with `DEAL` `ExpectBot::dealing`; and with `CHANCES`
+//! `ExpectBot::chances` to that many cards, the hint's extra sweep.  Set `BASELINE_SAMPLES` to seat the control's
 //! `MonteCarloBot` of that many samples in seat 1 on the control side, gated
 //! at `BASELINE_GATE` (falling back to `GATE_CARDS`, then 10), in place of its `HeuristicBot`: a head to
 //! head of two bots that each beat it.  Set `BASELINE_EXPECT` to seat the
@@ -194,6 +195,9 @@ fn candidate_bot(rules: &new::Rules, seed: u64) -> Box<dyn new::Strategy> {
         }
         if std::env::var_os("DEAL").is_some() {
             bot = bot.dealing();
+        }
+        if let Some(cards) = gate("CHANCES") {
+            bot = bot.chances(cards);
         }
         #[cfg(feature = "peek")]
         if let Ok(kind) = std::env::var("ORACLE") {

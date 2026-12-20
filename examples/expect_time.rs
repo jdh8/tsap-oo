@@ -5,9 +5,9 @@
 //! the browser's wasm engine:
 //!
 //! ```sh
-//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base]
+//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base] [chances]
 //! cargo build --release --example expect_time --target wasm32-wasip1
-//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base]
+//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base] [chances]
 //! ```
 //!
 //! `gate` (default 10) is [`ExpectBot::gated`]'s; a wider one adds a row for
@@ -17,7 +17,9 @@
 //! ([`ExpectBot::deeper`]); with `budget`, deeper still by
 //! [`ExpectBot::budget`].  `players` (default 4) is the table's size and
 //! `threshold` (default 10) the 胡 to win and `base` the 底 (default 0, none),
-//! the leaves read from that table's [`Eval::of`].
+//! the leaves read from that table's [`Eval::of`].  With `chances`, the
+//! bot also works out its pick's chance to win to that many cards, as the
+//! hint does at [`Rules::new`]'s table ([`ExpectBot::chances`]).
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
@@ -70,6 +72,7 @@ fn main() {
     let mut rest = |default: usize| args.next().map_or(default, |s| s.parse().unwrap());
     let (deeper, budget, players, threshold) = (rest(0), rest(0), rest(4), rest(10));
     let base_points = rest(0) as u32;
+    let chances = args.next().map(|s| s.parse::<usize>().unwrap());
     let mut rules = Rules::new();
     rules.players = players;
     rules.threshold = threshold as u32;
@@ -80,6 +83,9 @@ fn main() {
             .shallow(Eval::of(&rules), deep)
             .deeper(deeper)
             .budget(budget);
+    }
+    if let Some(cards) = chances {
+        bot = bot.chances(cards);
     }
     let log = Rc::<RefCell<Vec<Decision>>>::default();
 
