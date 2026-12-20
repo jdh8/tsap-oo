@@ -162,6 +162,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The desktop app's icon draws its coin as large on the tile as the web
+  page's favicon does, 81% of the tile's width where it was 60%.  The tile
+  keeps the macOS margin.
 - `HeuristicBot`, the web's opponents and the policy behind the searching
   bots, takes a hand for dead when its 胡 ceiling with at most one general
   from outside is below the threshold (`doc/hu-ceiling.md`, "`dead` by the
