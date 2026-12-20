@@ -6075,6 +6075,36 @@ was sized for.  The smoke's own ratios give no verdict and are not read as
 one.  The counted run `plan-calibration-5a-run-2` (pueue 58) started behind it
 at 07:59 on 2026-12-19.
 
+Read 2026-12-21, `plan-calibration-5a-run-2` (pueue 58), counted:
+`regret 38000 2103400000` from the frozen copy `~/ab/tsap-oo-plan-5a`, seeds
+2,103,400,000 to 2,103,437,999, 304,785 decisions; 104,655 seconds (about 29
+hours) on 10 threads, 2.75 seconds a round, peak memory 9.96 GB.  The last
+line reports the bot short of the best at 0 decisions inside the gate, so the
+run gives a verdict.  Declared rule at h × 1, the bot's own scale: a band
+passes when the whole 95% CI of predicted over actual wins (ratio ± 1.96 SE)
+lies inside 0.85 to 1.15, fails when wholly outside, else insufficient data:
+
+| Cards    | Decisions | Pred win |   Won | Pred/won |    SE | 95% CI         |
+| -------- | --------: | -------: | ----: | -------: | ----: | -------------- |
+| 0 to 10  |    31,868 |    0.340 | 0.308 |    1.105 | 0.015 | [1.076, 1.134] |
+| 11 to 14 |    85,995 |    0.268 | 0.274 |    0.980 | 0.009 | [0.962, 0.998] |
+| 15 to 17 |    95,877 |    0.214 | 0.251 |    0.852 | 0.008 | [0.836, 0.868] |
+| 18 to 20 |    91,045 |    0.184 | 0.247 |    0.743 | 0.007 | [0.729, 0.757] |
+
+0 to 10 and 11 to 14 pass; 15 to 17 is insufficient data (straddles 0.85);
+18 to 20 fails.  The widest band's SE, 0.015, is under the 0.02 the run was
+sized for.  Verdict: item 3 (the hint shows the chance to win, four players at
+10 胡 only) may show the chance for hands of 0 to 14 cards, not 15 or more, so
+item 3 is to be built, confined to those two bands.  Leads only (not verdicts,
+per the declaration): at h × 1.25 the ratios are 0.979, 0.847, 0.715, 0.610
+(same order) and at h × 1.5 0.875, 0.741, 0.610, 0.510.  Raising the scale
+lowers every ratio, so no swept scale puts 15 to 20 cards inside the tolerance:
+from 15 cards the outlook underrates the chance to win even at h × 1.  The step
+from 15 to 17 cards to 18 to 20 (0.852 to 0.743) is about 13%; the earlier 5b
+read found `Loose` pruning lowers the chance by only 1.8%, so pruning explains
+at most a small part.  Next: pop pueue tasks 57 and 58 and remove the frozen
+copy; building item 3 is a change to the web hint's display, not to play.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
