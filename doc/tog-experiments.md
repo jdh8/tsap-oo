@@ -348,6 +348,14 @@ analysis_command = "python3 -u ab/tog.py read"
 invalidated_j_slots = []
 ```
 
+### Harness checks in the confirmatory export
+
+On 2026-12-20, `tog-check-2` (`pueue` 59, `ab/tog.py check`) passed in 30 seconds on the same Apple M4 with 10 logical CPUs, macOS 27.0.1 and rustc 1.100.1, from the confirmatory `git archive` export of revision `7edf1ac8c4` (same tree as signed `15d9170`; the trees were compared and match), in release mode without peeking. On reading (2026-12-21), the source archive's SHA-256 against `SHA256SUMS`, all six hashes in `machine.json` against the export's files, the binary hash in `ready.json` against the recorded binary of every run of this stage, and all ten TSV checksums of this stage verified. Behind `tog-check-2`, `c1` (`pueue` 60) started at 13:03 on 2026-12-20 and is still running; nothing of it has been read.
+
+Against the pilots' export (`51a0471be0`), the three `Cargo.lock` files and `src/eval-16.bin` have the same hashes, and `src/`, `ab/src/`, both `Cargo.toml` files and `README.md` are byte-identical, as the amendment stated; `ab/tog.py` differs, as declared. The harness binary's hash differs too (6,934,496 bytes against 6,934,624), likely because Cargo hashes each path crate's absolute directory into its symbol metadata and the two exports sit in different directories; this was not confirmed by a rebuild, since no build runs beside the queue. Every confirmatory run is checked against this export's own `ready.json`, so the runs are unaffected; the difference is disclosed, not treated as a defect.
+
+The identity checks used the same 12 deals in slot 12, seed base `1000120000000`. With `K = 8`, `H` against itself under `HHH` and `G` against itself under `GGG` had 0 deals part. With `K = 0`, `M` (2 samples, gate 20) under `HHH` and `H` under mixed `HGE` had 0 deals differ. Every paired difference and each sample SD was zero. The test that `E` and `W` match their clients (`tog_presets_match_the_clients`) and the determinization test passed. The timing driver completed four smoke deals apiece for `H`, `G`, `S`, `V`, `E` and `W`, with no warm-up and no move over 500 ms (slowest: `E` 336 ms, `W` 232 ms); these are not calibration data.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
