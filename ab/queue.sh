@@ -20,7 +20,8 @@
 #   pueue log ID --full      the run's output: seed base, control, verdict
 #   pueue kill ID / remove ID
 #   ab/cores.sh 0|1|2        pause / E-cores only / every core (macOS)
-#   git worktree remove --force ~/ab/tsap-oo-SLUG    once the verdict is read
+#   git worktree remove --force ~/ab/tsap-oo-SLUG    once the verdict is
+#                            committed; a win lands from it (CLAUDE.md, Workflow)
 set -euo pipefail
 
 if [[ $# -lt 1 || $1 == -h || $1 == --help ]]; then

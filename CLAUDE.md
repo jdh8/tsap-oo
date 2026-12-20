@@ -98,7 +98,19 @@ Decided 2026-12-05 (`doc/eval.md`, L).
 
 ### Workflow
 
-- Commit directly on `main`, and only when asked.
+- `main` holds measured work only.  Commit directly on it, and only when
+  asked.
+- A candidate waits in its worktree.  `ab/queue.sh SLUG` saves the dirty
+  checkout there as a snapshot commit, the worktree's `HEAD`.  Once all of
+  a candidate's runs are queued, take it out of the main checkout
+  (`git stash -u`), so the next candidate starts from `main` and each
+  worktree holds one change.
+- Land a win from its worktree: `git cherry-pick -n` the snapshot onto
+  `main`, add the numbers to `CHANGELOG.md`, commit.  A loss or
+  insufficient data lands its write-up alone.
+- Pop a task (`pueue remove ID`, then `git worktree remove --force` its
+  worktree) once its verdict is committed.  Finished tasks are read oldest
+  first, one commit each.
 
 Invariants, each guarded by `tests/round.rs`:
 
