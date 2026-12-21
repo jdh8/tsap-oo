@@ -214,6 +214,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   invalidated and `ab/tog.py` moves the stage to slot 15 as `match-score`.
   `doc/tog-experiments.md` discloses that the invalid run's summary was seen.
   Slots 8 to 10 are unopened; no play change.
+- Matched-cost score (`tog-match-score`) in `doc/tog-experiments.md` at frozen
+  SHA `5d481b3478` (tree of `15d9170` with the fixed `ab/tog.py`; slot 15,
+  seed base `1000150000000`, 4,000 paired deals, `K = 0`): `E` minus `M44-20`
+  under `HHH` is +0.0510 ± 0.3096 points per deal, 95% CI [-0.5558, +0.6578],
+  2,006 deals differ; descriptive, no verdict; no play change.
 
 ### Changed
 

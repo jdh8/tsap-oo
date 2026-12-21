@@ -421,6 +421,12 @@ As promised when the third export was recorded, the binary hash comparison is re
 
 Revision `5d481b3478` is an unsigned commit off `main`, kept by the local tag `tog-export-3`; its parent is the signed `15d9170`. No signed commit of the same tree exists yet; one is still owed to this record.
 
+### Matched-cost arm: score
+
+From 2026-12-21 21:17 to 21:37, `pueue` job 74 (`tog-match-score`, command `python3 -u ab/tog.py match-score`) ran on the same Apple M4 machine in the third export (`~/ab/tsap-oo-tog-5d481b3478/`, revision `5d481b3478`), taking 1,189.2 seconds across 4,000 paired deals of slot 15, seed base `1000150000000`, scoring `E` minus `M44-20` (Monte Carlo, 44 samples, gate 20) under `HHH` bystanders (`K = 0`, `RESHUFFLE=0`), as declared on 2026-12-19 and moved from the invalidated slot 14. The runner checked that every seed was present once with its dealer. Of the 4,000 deals, 2,006 differed and the rest counted zero. The mean paired difference was +0.0510 points per deal, sample SD 19.5789, SE 0.3096, 95% interval (`z = 1.96`) [-0.5558, +0.6578]. In the seat, `E` won 24.77% and `M44-20` won 24.35%, a paired difference of +0.425 percentage points, 95% interval [-0.839, +1.689]. On 2026-12-22, when `match-score.tsv` was read with `ab/tog.py read`, its SHA-256 `4dfa43f3acf2e9a2233dc38eb37ee1a8f9ba15033056177041d99a829dedde50` matched `match-score.json`, and the binary hash recorded for the run matched `ready.json` and the binary on disk.
+
+This run is secondary and descriptive, outside the Bonferroni family, and carries no verdict (the harness prints its own `Verdict:` line for every run, which carries no decision here). At matched mean cost per deal (ratio 1.0271 on slot 13), 4,000 deals did not separate `E` from `M44-20`: the interval contains zero, and its width (about ±0.61) is that of a 4,000-deal secondary, far from P1's. For scale only, P1's `E` minus `M16-20` (Monte Carlo, 16 samples, gate 20) was +1.0461 with 97.5% interval [+0.9790, +1.1131]; this interval's upper end, +0.6578, lies below that. That comparison is a descriptive juxtaposition of two different arms on different deals, not a test. This is the only result for the matched arm's score; the figure seen from invalidated slot 14 (-0.205) remains not a result.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
