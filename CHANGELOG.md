@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The hint shows the chance to win of its pick after the expected points
+  (" · 27%", tooltip "這局胡牌的機會約 27%") in `web/` and the desktop app,
+  at `Rules::new`'s table only (four players, 10 胡, no 底, no 點花) and when
+  the hand is solved whole with 14 concealed cards or fewer after the
+  discard. `ExpectBot::chances(cards)` asks for it (off by default) and
+  `ExpectBot::chance` reads it; details in `doc/eval.md`, "item 3 built".
+  Checks declared before the data all passed: slowest move with the chance
+  was 389.28 ms on the web (limit 455 ms, wasm under node) and 409.21 ms on
+  the desktop (limit 500 ms), `expect_time` 300 rounds at seed base 1000.
+  Play is unchanged: against control `5685f8a` (code of `accdd51`),
+  `RESHUFFLE=0`, no deal parts in 10,000 of the web's bot at four players
+  (seed base 2103500000), 10,000 of the desktop's (2103510000), 5,000 at
+  three players (2103520000) and 5,000 at two (2103530000). Pueue labels:
+  `chance-time-web`, `chance-time-desktop`, `chance-zero-web`,
+  `chance-zero-desktop`, `chance-zero-3p`, `chance-zero-2p`.
 - `research/soldiers.md`: 兵兵卒 at the discard that leaves the hand waiting,
   under a 底 of 1 with 點花, on the `soldiers` example (600,000 rounds, seed
   1797717061, 32 reshuffles, 5,719 spots, four desktop `ExpectBot`s, frozen

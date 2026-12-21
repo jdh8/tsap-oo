@@ -6214,6 +6214,19 @@ same control and frozen copy, `PLAYERS=3`,
 rewrite of how each answer's best hand is picked, which every table plays
 through. The seat won 34.70% on both sides; difference was +0.000 ± 0.000.
 
+Read 2026-12-22, `chance-zero-2p` (pueue 72): passed; 0 deals differed, so
+the web's bot was unchanged at two players. Ran `ab/run.sh 5000` with the
+same control, frozen copy, and settings as the three-player run
+(`EXPECT=new GATE_CARDS=10 SHALLOW=17 BUDGET=5000000` on both sides without
+`CHANCES`, `RESHUFFLE=0`), with `PLAYERS=2`, seed base 2,103,530,000, 5,000
+deals, 2026-12-21 20:57 to 21:16. The seat won 49.54% on both sides.
+
+Every declared check for item 3 passed: calibration (5a), both timings
+(389.28 ms against 455 ms on the web, 409.21 ms against 500 ms on the
+desktop), and all four zeros (0 of 10,000, 10,000, 5,000 and 5,000 deals
+differed). So the hint's chance to win stays on in both clients as built; no
+A/B win was owed. The changelog line goes in with this read.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
