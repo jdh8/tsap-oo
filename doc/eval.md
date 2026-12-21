@@ -6166,6 +6166,23 @@ cards only; the mean at 14 cards went from 27.56 to 42.45 ms, and the slowest
 move overall moved from 17 cards (340.53 ms) to 14 cards (389.28 ms). From 15
 cards the two runs agreed to within noise.
 
+Read 2026-12-21, `chance-time-desktop` (pueue 68): passed; slowest move with
+the chance was 409.21 ms against the 500 ms limit. Ran native from
+`~/ab/tsap-oo-chance`, `expect_time 300 1000 0 20 18 8000000 4 10 0` then the
+same with `14`, 300 rounds at seed base 1000 (2,379 decisions each), 18:49 to
+18:56 with the queue otherwise idle.
+
+| Desktop  | Mean ms |   p50 |    p95 |    p99 |    Max | Max at 14 cards |
+| -------- | ------: | ----: | -----: | -----: | -----: | --------------: |
+| without  |   79.35 | 44.09 | 249.34 | 323.23 | 411.02 |          160.25 |
+| with     |   81.20 | 48.79 | 250.31 | 323.13 | 409.21 |          265.00 |
+
+The sweep cost 1.85 ms a decision on average (2.3%); the mean at 14 cards
+went from 22.02 to 34.33 ms. The slowest move stayed at 20 cards, where the
+chance was not computed (411.02 and 409.21 ms were the same move within
+noise). Both clients stayed inside their limits with the chance, so neither
+needed it turned off on timing.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
