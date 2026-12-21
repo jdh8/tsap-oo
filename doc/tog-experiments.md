@@ -405,6 +405,12 @@ The comparison is secondary and descriptive, with no verdict and outside the Bon
 
 In this commit, the stage's run is named `match-score` and moved to slot 15 (seed base `1000150000000`, 4,000 deals), the runner's ledger drops slot 14 so that it refuses it, and extensions now start at slot 16. The rerun and the three secondaries need a new export, since the fix must be exported. Since `15d9170`, `main` has gained changes under `src/` (a rule variant, 大肚胡牌, and the hint's chance to win), so an export of `main` would build the secondaries' harness from other sources than the primaries'. Nothing is queued until the maintainer chooses the export.
 
+### Export for the matched score and the secondaries
+
+On 2026-12-21, the maintainer chose the tree for the new export as that of `15d9170` (the confirmatory export's) with `ab/tog.py` alone replaced by the fixed one, rather than an export of `main`, whose `src/` had moved since. That tree is commit `5d481b3478` (full hash `5d481b3478090d1a2474944c6c86fa01f145626d`), a child of `15d9170` off `main`, kept by the local tag `tog-export-3`. Its diff against `15d9170` is `ab/tog.py` only, with three lines added and two removed, and a recursive comparison of the two extracted exports found no other file differing; everything the harness binary is built from is therefore the primaries'. The commit was exported with `git archive` to `~/ab/tsap-oo-tog-5d481b3478/`, where `source.tar` has SHA-256 `8e62b6da68a09618df0e90fd1485e696c385c663a973a1cd184a84f4356541d0`.
+
+Through `pueue` on the same Apple M4, `tog-check-3` (73, `check`), `tog-match-score` (74, slot 15), `tog-s8` (75), `tog-s9` (76), and `tog-s10` (77) were queued, each after the one before, behind an unrelated set of checks. No deal of slots 8, 9, 10, or 15 had been played when they were queued. Because the export is new, `check` runs again; it is expected to rebuild the harness, and its binary hash is to be compared with the confirmatory export's on reading and reported either way. The remaining four are descriptive, with 95% intervals and no verdict.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
