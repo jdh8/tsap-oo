@@ -511,6 +511,12 @@ analysis_command = "python3 -u ab/tog.py m-read"
 invalidated_j_slots = [14]
 ```
 
+### Export for the mechanism studies
+
+On 2026-12-22, after the declaration above was committed as `5351f9b`, commit `c453a1b6c2` was exported with `git archive` to `~/ab/tsap-oo-tog-c453a1b6c2/`, where `source.tar` had SHA-256 `928a217a84282638f5ffdfc4a2ce86c605b9020fd9d9d4d89b00810f0259438f`. A recursive comparison of this extracted export with the third extracted export found that only `ab/tog.py` and `examples/eval.rs` differed. Through `pueue` on the same Apple M4, whose queue was empty, the following were queued, each after the one before: `tog-check-4` (0), `tog-m-check` (1), `tog-m-label` (2), `tog-m-train` (3), `tog-m-leaf` (4), `tog-m-audit` (5), `tog-m-dag` (6), `tog-m-floor-time` (7), and `tog-m-floor` (8). No round of slot 11 had been played when they were queued.
+
+The signed commit owed to the third export was in place: `e2f0f26871` (full hash `e2f0f26871e53691e8d08a5648670d9fbff40e10`, local tag `tog-export-3-signed`), a child of `15d9170` with the tree of `5d481b3478` (`cc1ecda6e2ffa3544cb60544bd1fb0b565603f28`). This export also had a signed commit: `21045e2ec8` (full hash `21045e2ec87c6429324cca351e245ee4a2fcb2f2`, local tag `tog-export-4-signed`), a child of `e2f0f26871` with the tree of `c453a1b6c2` (`a5c4befdb0b8b0a931fdee349320d40879a57bf0`). In both cases, the two tree hashes were compared and matched. The runs came from the unsigned commits, whose hashes were in the exports' `revision` files.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
