@@ -178,6 +178,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ledger; `doc/tog-experiments.md` records the amendments of 2026-12-19 and
   the filled pre-run declaration (P1 462,576 deals on slot 6, P2 68,968 on
   slot 7, `M16-20`, frontier only). No bot's play changes.
+- P1 confirmatory (`tog-c1`) in `doc/tog-experiments.md` at frozen SHA
+  `7edf1ac8c4` (same tree as `15d9170`; seed base `1000060000000`, 462,576
+  paired deals, `K = 0`): `E` minus `M16-20` under `HHH` is +1.0461 ± 0.0299
+  points per deal, 95% CI [+0.9874, +1.1047], 97.5% Bonferroni interval
+  [+0.9790, +1.1131], a gain; wins +2.557 percentage points. Frontier only,
+  `M16-20` costing 0.3612 of `E`; no play change.
 
 ### Changed
 
