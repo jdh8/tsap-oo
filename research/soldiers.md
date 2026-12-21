@@ -102,3 +102,26 @@ bot knows 點花, and no bot's play changes from this run.
 - The opponents are `ExpectBot`s, and the spots are those they reach.
 - A straight line on the log of the ratio is a summary, not a model.
 - h = 13+ pools everything from 13 up.
+
+## Declared: the default settlement
+
+Declared 2026-12-21, before any of its data, and asked for by the
+maintainer.  The same example with a last argument of 0, so no 底 and no
+點花: a win pays its whole 胡 and a 相公 pays every seat 10.
+
+```sh
+cargo run --release --features peek --example soldiers -- 600000 1797840000 32 0 > soldiers.csv
+```
+
+- The bots are those of the run above (gate 15, a graph to 17), not the
+  budgeted one the desktop seats at this table now, so the two runs differ
+  only in the settlement.  Four players, 10 胡, a fresh seed, 1797840000.
+- The verdict is by bin of h and ratio, as `soldiers.py` prints them: the
+  throw whose side of 0 the 95% CI lies on is better there, and a CI that
+  straddles 0 is insufficient data.  Break-even and its bootstrap by round
+  (4,000 resamples) are reported where the line crosses 0 inside the
+  ratios seen.
+- The arithmetic, with the same chance of losing: 1 + 2 / (h + 1 + ℓ) with
+  ℓ ≈ 3.7, so 1.15 at h = 9 falling to 1.11 at 13.  A win at 12 胡 pays
+  only 1.2 times one at 10 here, not 3 times.  Expected: the odd throw is
+  better from a ratio of 1.5 at every h.

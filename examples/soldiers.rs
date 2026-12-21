@@ -1,5 +1,5 @@
 //! 兵兵卒 at the discard that leaves the hand waiting, under a 底 of 1 with
-//! 點花: throw the odd soldier and wait with every card in a meld (a
+//! 點花, or with `base` 0 at the default settlement: throw the odd soldier and wait with every card in a meld (a
 //! general, a pair's third card: one 胡 more), or throw one of the pair and
 //! wait on the other two colours (three 胡 more).
 //!
@@ -21,7 +21,7 @@
 //! tables.
 //!
 //! ```sh
-//! cargo run --release --features peek --example soldiers -- [rounds] [seed] [shuffles] > soldiers.csv
+//! cargo run --release --features peek --example soldiers -- [rounds] [seed] [shuffles] [base] > soldiers.csv
 //! ```
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
@@ -161,7 +161,9 @@ fn main() {
     let seed = args.next().flatten().unwrap_or(0);
     let shuffles = args.next().flatten().unwrap_or(32) as usize;
     let mut rules = Rules::new();
-    (rules.base, rules.flower) = (Some(1), true);
+    // 底 and 點花 together, or with 0 neither: the default settlement
+    let base = args.next().flatten().unwrap_or(1) as u32;
+    (rules.base, rules.flower) = ((base > 0).then_some(base), base > 0);
     let rows = common::deals(rules, rounds, seed, |mut round| {
         // The deal's own shuffles, whatever thread plays it
         let key = round.hand(Seat::ALL[0]).to_bits() as u64 ^ seed;
