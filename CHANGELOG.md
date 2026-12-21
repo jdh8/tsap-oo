@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `research/soldiers.md`: 兵兵卒 at the discard that leaves the hand waiting,
+  under a 底 of 1 with 點花, on the `soldiers` example (600,000 rounds, seed
+  1797717061, 32 reshuffles, 5,719 spots, four desktop `ExpectBot`s, frozen
+  from `accdd51`).  Where throwing the odd soldier wins at exactly 10 胡 it
+  breaks even at 3.08 times the unseen cards, 95% CI [2.79, 3.43], not the
+  1.74 of the arithmetic; above that the line lies between 1.31 and 1.92 and
+  does not refute it.  Play unchanged.
 - Measured on the desktop's upper-tier bot at three players at 8 胡 (no 底,
   no 點花) with a budget of 8,000,000 (`doc/eval.md`, R; pueue
   `desktop-budget-eight-three-run`, control `c6dac10`, 110,000 deals declared
