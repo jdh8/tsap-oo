@@ -6205,6 +6205,15 @@ against the same without `CHANCES`, `RESHUFFLE=0`, seed base 2,103,510,000,
 against the declaration and matched. The seat won 25.28% on both sides;
 difference was +0.000 ± 0.000.
 
+Read 2026-12-22, `chance-zero-3p` (pueue 71): passed; 0 deals differed, so
+the web's bot was unchanged at three players. Ran `ab/run.sh 5000` with the
+same control and frozen copy, `PLAYERS=3`,
+`EXPECT=new GATE_CARDS=10 SHALLOW=17 BUDGET=5000000` on both sides without
+`CHANCES`, `RESHUFFLE=0`, seed base 2,103,520,000, 5,000 deals, 2026-12-21
+20:36 to 20:57. The chance is not shown at this table; this run guarded the
+rewrite of how each answer's best hand is picked, which every table plays
+through. The seat won 34.70% on both sides; difference was +0.000 ± 0.000.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
