@@ -6150,6 +6150,22 @@ Declared 2026-12-21, before any of its runs: **item 3 built.**
   in with the verdict.
 - Seeds: used up to 2,103,534,999; the next starts at 2,103,600,000.
 
+Read 2026-12-21, `chance-time-web` (pueue 67): passed; slowest move with the
+chance was 389.28 ms against the 455 ms limit (66 ms under). Ran wasm under
+node from `~/ab/tsap-oo-chance`, `expect_time 300 1000 0 20 0 5000000 4 10 0`
+then the same with last argument `14`, 300 rounds at seed base 1000 (2,421
+decisions each), 18:44 to 18:49 with nothing else running in the queue.
+
+| Web      | Mean ms |   p50 |    p95 |    p99 |    Max | Max at 14 cards |
+| -------- | ------: | ----: | -----: | -----: | -----: | --------------: |
+| without  |   66.47 | 39.92 | 199.56 | 253.31 | 340.53 |          249.49 |
+| with     |   68.97 | 44.99 | 199.46 | 255.73 | 389.28 |          389.28 |
+
+The extra sweep cost 2.50 ms a decision on average (3.8%), paid at 11 to 14
+cards only; the mean at 14 cards went from 27.56 to 42.45 ms, and the slowest
+move overall moved from 17 cards (340.53 ms) to 14 cards (389.28 ms). From 15
+cards the two runs agreed to within noise.
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
