@@ -6183,6 +6183,19 @@ chance was not computed (411.02 and 409.21 ms were the same move within
 noise). Both clients stayed inside their limits with the chance, so neither
 needed it turned off on timing.
 
+Read 2026-12-21, `chance-zero-web` (pueue 69): passed; 0 deals differed, so
+the web's four-player play was unchanged with the chance on. Ran
+`ab/run.sh 10000` from `~/ab/tsap-oo-chance` with control `5685f8a` (the
+unsigned twin of `2b57fce`, the commit before the build; its code was
+`accdd51`'s), four players,
+`EXPECT=new GATE_CARDS=0 SHALLOW=20 BUDGET=5000000 CHANCES=14` against the
+same without `CHANCES`, `RESHUFFLE=0`, seed base 2,103,500,000, 10,000 deals,
+18:56 to 19:35. The seat won 25.86% on both sides; difference was
++0.000 ± 0.000 (the harness printed "inconclusive" for a zero interval; the
+declared reading was the count of deals that differed). Still owed before
+item 3's verdict: `chance-zero-desktop` (pueue 70, running since 19:35),
+`chance-zero-3p` (71) and `chance-zero-2p` (72).
+
 ## Known approximations
 
 - **All six items of `expectation.md` are inherited.**  The eval learns the
