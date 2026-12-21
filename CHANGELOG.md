@@ -219,6 +219,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seed base `1000150000000`, 4,000 paired deals, `K = 0`): `E` minus `M44-20`
   under `HHH` is +0.0510 ± 0.3096 points per deal, 95% CI [-0.5558, +0.6578],
   2,006 deals differ; descriptive, no verdict; no play change.
+- Secondary `tog-s8`, frozen SHA `5d481b3478`, slot 8, seed base `1000080000000`, 4,000 deals
+  each, `K = 0`, points over `H` under `HHH` with 95% CI:
+  `G` +0.1658 [-0.0314, +0.3629], `V` -0.4592 [-1.0429, +0.1244],
+  `S` +0.3150 [-0.2807, +0.9107], `W` +0.5667 [-0.0142, +1.1477],
+  `E` +0.5553 [-0.0267, +1.1372], `M16-20` -0.5897 [-1.1236, -0.0559],
+  `M44-20` +0.1050 [-0.4274, +0.6374]; descriptive; no play change.
 
 ### Changed
 

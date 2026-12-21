@@ -427,6 +427,22 @@ From 2026-12-21 21:17 to 21:37, `pueue` job 74 (`tog-match-score`, command `pyth
 
 This run is secondary and descriptive, outside the Bonferroni family, and carries no verdict (the harness prints its own `Verdict:` line for every run, which carries no decision here). At matched mean cost per deal (ratio 1.0271 on slot 13), 4,000 deals did not separate `E` from `M44-20`: the interval contains zero, and its width (about ±0.61) is that of a 4,000-deal secondary, far from P1's. For scale only, P1's `E` minus `M16-20` (Monte Carlo, 16 samples, gate 20) was +1.0461 with 97.5% interval [+0.9790, +1.1131]; this interval's upper end, +0.6578, lies below that. That comparison is a descriptive juxtaposition of two different arms on different deals, not a test. This is the only result for the matched arm's score; the figure seen from invalidated slot 14 (-0.205) remains not a result.
 
+### Secondary: each policy against `H` (slot 8)
+
+From 2026-12-21 21:37 to 22:08, `pueue` job 75 (`tog-s8`, command `python3 -u ab/tog.py s8`) ran on the same Apple M4 machine in the same third export of revision `5d481b3478`, slot 8, seed base `1000080000000`, 4,000 deals per policy with the same deals and dealers in every arm, scoring each policy in the seat minus `H` in the seat under `HHH` bystanders (`K = 0`, `RESHUFFLE=0`). Eight policies were covered (`H` as the common control and the seven others scored against it, the eighth being `M44-20` as amended), and `H` in the seat won 24.60% in every arm (the same control games). This stage is secondary and descriptive (95% intervals with `z = 1.96`, outside the Bonferroni family, no verdict; the harness prints its own `Verdict:` line for every run, which carries no decision here). On 2026-12-22, when the stage was read with `ab/tog.py read`, every per-deal log's SHA-256 matched its JSON summary, and the binary hash recorded for each run matched `ready.json` and the binary on disk.
+
+| Policy | Deals differing | Mean points over `H` | SD | SE | 95% interval | Seat win % | Win difference (pp) with 95% interval | Run seconds |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | --- | ---: |
+| `G` | 170 | +0.1658 | 6.3630 | 0.1006 | [-0.0314, +0.3629] | 24.98 | +0.375 [-0.026, +0.776] | 2.8 |
+| `V` | 1,947 | -0.4592 | 18.8348 | 0.2978 | [-1.0429, +0.1244] | 23.82 | -0.775 [-1.978, +0.428] | 3.0 |
+| `S` | 1,882 | +0.3150 | 19.2237 | 0.3040 | [-0.2807, +0.9107] | 25.35 | +0.750 [-0.476, +1.976] | 6.1 |
+| `W` | 1,812 | +0.5667 | 18.7467 | 0.2964 | [-0.0142, +1.1477] | 25.98 | +1.375 [+0.170, +2.580] | 473.8 |
+| `E` | 1,817 | +0.5553 | 18.7798 | 0.2969 | [-0.0267, +1.1372] | 25.85 | +1.250 [+0.042, +2.458] | 697.8 |
+| `M16-20` | 1,508 | -0.5897 | 17.2258 | 0.2724 | [-1.1236, -0.0559] | 23.25 | -1.350 [-2.449, -0.251] | 205.3 |
+| `M44-20` | 1,436 | +0.1050 | 17.1785 | 0.2716 | [-0.4274, +0.6374] | 24.77 | +0.175 [-0.909, +1.259] | 491.7 |
+
+Only `M16-20`'s points interval excludes zero (below it); every other policy's points interval contains zero at this size. On slot 2 (the 2,000-deal development slot on which `M16-20` was chosen), `M16-20` had scored +0.5110 over `H`; on these fresh deals of slot 8 it scored -0.5897. The run seconds in the table are wall time of the paired harness (both arms, multi-threaded), not the cost axis: the plan's cost axis is the mean ms per deal on slot 3 (`H` 0.488, `G` 0.773, `S` 3.829, `V` 0.617, `E` 620.718, `W` 409.956, `M16-20` 224.206), and `M44-20`, which was not timed on slot 3, has 592.276 ms per deal on slot 13 (where `E` was 576.661).
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
