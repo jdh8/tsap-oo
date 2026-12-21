@@ -802,6 +802,24 @@ and `Eval` tables stand as is, and nothing is measured.**
   rounds, graph against recurrence, and ceiling bounding every win, off and
   on.
 - **`ab/`.**  No switch for `Rules::belly`.
+- **Timing, declared 2026-12-21, before any of its runs.**  A split adds
+  layouts, and both clients solve such a table whole by card count with no
+  budget, so the slowest move is not known.  `examples/expect_time` takes
+  an eleventh argument, `belly`, and `research/belly-time.sh` runs it, 300
+  rounds at seed base 1000, at each of 4, 3 and 2 players, 10 and 8 胡, and a
+  底 of 0 and 1, with the rule and without:
+  - desktop, natively: `expect_time 300 1000 15 17 0 0 <players> <胡> <底> 0
+    1`, limit 500 ms;
+  - web, as wasm under node: `expect_time 300 1000 10 0 0 0 <players> <胡>
+    <底> 0 1`, limit 455 ms.
+
+  The limits are the Apple M4's, and this runs on a Ryzen 7 8700F, whose
+  Geekbench 6 single-core score is about 0.7 of the M4's (2,631 against
+  3,774).  Four commands with M4 times in `doc/eval.md` (`budget-base-*-4-10`)
+  run first and give the ratio for this program.  A table whose slowest move
+  is inside its limit here passes.  One over it here is timed again on the
+  M4, which decides; one over it there gets a budget or a lower gate, timed
+  again, before the next release.
 - **What is owed.**  國粹天天樂 quoted and dated, and the lock's sources
   carried from `../susik/research/locked-sets.md` into
   `../tsap-oo-book/research/`; any measurement under the rule; timing against

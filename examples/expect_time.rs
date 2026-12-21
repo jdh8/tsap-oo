@@ -5,9 +5,9 @@
 //! the browser's wasm engine:
 //!
 //! ```sh
-//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base] [chances]
+//! cargo run --release --example expect_time -- [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base] [chances] [belly]
 //! cargo build --release --example expect_time --target wasm32-wasip1
-//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base] [chances]
+//! node --no-warnings research/wasi.mjs target/wasm32-wasip1/release/examples/expect_time.wasm [rounds] [seed base] [gate] [deep] [deeper] [budget] [players] [threshold] [base] [chances] [belly]
 //! ```
 //!
 //! `gate` (default 10) is [`ExpectBot::gated`]'s; a wider one adds a row for
@@ -19,7 +19,8 @@
 //! `threshold` (default 10) the 胡 to win and `base` the 底 (default 0, none),
 //! the leaves read from that table's [`Eval::of`].  With `chances`, the
 //! bot also works out its pick's chance to win to that many cards, as the
-//! hint does at [`Rules::new`]'s table ([`ExpectBot::chances`]).
+//! hint does at [`Rules::new`]'s table ([`ExpectBot::chances`]); 0 is none.
+//! `belly` (default 0, off) is 1 for 大肚胡牌 ([`Rules::belly`]).
 use rand::SeedableRng as _;
 use rand::rngs::SmallRng;
 use std::cell::RefCell;
@@ -72,11 +73,13 @@ fn main() {
     let mut rest = |default: usize| args.next().map_or(default, |s| s.parse().unwrap());
     let (deeper, budget, players, threshold) = (rest(0), rest(0), rest(4), rest(10));
     let base_points = rest(0) as u32;
-    let chances = args.next().map(|s| s.parse::<usize>().unwrap());
+    let chances = rest(0);
+    let belly = rest(0) > 0;
     let mut rules = Rules::new();
     rules.players = players;
     rules.threshold = threshold as u32;
     rules.base = (base_points > 0).then_some(base_points);
+    rules.belly = belly;
     let mut bot = ExpectBot::new(&rules).gated(gate);
     if let Some(deep) = deep {
         bot = bot
@@ -84,8 +87,8 @@ fn main() {
             .deeper(deeper)
             .budget(budget);
     }
-    if let Some(cards) = chances {
-        bot = bot.chances(cards);
+    if chances > 0 {
+        bot = bot.chances(chances);
     }
     let log = Rc::<RefCell<Vec<Decision>>>::default();
 
