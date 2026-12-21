@@ -275,7 +275,8 @@ fn a_base_and_a_flower_pay() {
     assert_eq!(game.scores(), [-33, -33, 99, -33]);
 }
 
-/// 大肚: 俥俥俥傌炮 is a triplet and two loose cards, never 俥俥 and 俥傌炮.
+/// 大肚: 俥俥俥傌炮 is a triplet and two loose cards, never 俥俥 and 俥傌炮,
+/// but under 大肚胡牌, where the deal is a win of 25 胡.
 #[test]
 fn a_concealed_triplet_is_not_split_to_win() {
     let belly = hand("帥帥帥帥仕仕仕仕相相相相.仕仕相相俥俥俥傌炮..");
@@ -283,9 +284,63 @@ fn a_concealed_triplet_is_not_split_to_win() {
     let more = hand(".傌傌傌炮炮炮兵兵兵兵.將將將將士士士士象象.");
     let rest = hand("..象象車車車車馬馬馬馬包包包包卒卒卒卒.將將");
     assert!(susik::partition(belly, Rules::new().concealed).is_some());
-    let round = Round::from_pile(Rules::new(), THIRD, pile([belly, filler, more, rest])).unwrap();
-    assert_eq!(round.phase(), Phase::Discard(THIRD));
-    conserved(&round);
+    for rules in variants() {
+        let round = Round::from_pile(rules, THIRD, pile([belly, filler, more, rest])).unwrap();
+        if rules.belly {
+            let result = round.result().unwrap();
+            assert_eq!((result.winner, result.hu), (Some(THIRD), 25));
+        } else {
+            assert_eq!(round.phase(), Phase::Discard(THIRD));
+        }
+        conserved(&round);
+    }
+}
+
+/// The table of [`Rules::new`], and the same under 大肚胡牌
+fn variants() -> [Rules; 2] {
+    [false, true].map(|belly| {
+        let mut rules = Rules::new();
+        rules.belly = belly;
+        rules
+    })
+}
+
+/// 大肚胡牌 splits 俥俥俥傌 to win on 炮, and 將將將士 on 象 as 將, 將 and
+/// 將士象; no claim splits either, whatever a win may do.
+#[test]
+fn sets_split_only_to_win_and_only_under_a_belly() {
+    let dealer = hand("帥帥帥帥仕仕仕仕相相相相.帥帥仕相炮兵兵..象卒");
+    let next = hand("俥傌兵兵兵.俥俥俥傌.車車馬馬包包卒.將將將士");
+    let third = hand("..將將將將士士士士象象象象.車車車車馬馬馬馬");
+    let last = hand("俥俥俥傌傌傌炮炮炮炮.傌傌傌..包包包包卒卒卒");
+    let pile = pile([dealer, next, third, last]);
+    let (cannon, elephant) = (card("黃炮"), card("白象"));
+    let quads = hand("帥帥帥帥仕仕仕仕...");
+    let belly = quads + hand(".俥俥俥傌..");
+    let court = quads + hand("...將將將士");
+    let four = quads + hand("...將將將將士");
+
+    for rules in variants() {
+        let start = Round::from_pile(rules, THIRD, pile.clone()).unwrap();
+        assert_eq!(start.phase(), Phase::Discard(THIRD));
+        let win = |hand, card| start.win(FOURTH, hand, card).map(|(hu, _)| hu);
+        // 俥俥 and 俥傌炮 beside the quads
+        assert_eq!(win(belly, cannon), rules.belly.then_some(17), "{rules:?}");
+        // 兵 pairs up, and what is left splits into 俥俥 and 俥傌炮.
+        let paired = quads + hand(".俥俥俥傌炮兵..");
+        assert_eq!(win(paired, card("黃兵")), rules.belly.then_some(17));
+        // 將, 將 and 將士象; of four, 將將將 and 將士象
+        assert_eq!(win(court, elephant), rules.belly.then_some(20), "{rules:?}");
+        assert_eq!(win(four, elephant), rules.belly.then_some(21), "{rules:?}");
+
+        // Neither 俥傌 out of 俥俥俥傌 eat the 炮 nor 將士 out of 將將將士
+        // the 象: the card goes by.
+        for card in [cannon, elephant] {
+            let mut round = start.clone();
+            round.discard(THIRD, card).unwrap();
+            assert_eq!(round.discards().first(), Some(&(THIRD, card)));
+        }
+    }
 }
 
 #[test]
@@ -333,6 +388,14 @@ mod playouts {
         }
     }
 
+    /// The same under 大肚胡牌, where a win splits sets.
+    #[test]
+    fn bots_finish_rounds_under_a_belly() {
+        let mut rules = Rules::new();
+        rules.belly = true;
+        playout(rules);
+    }
+
     /// The same with a 底 and a 點花: the settlement alone changes.
     #[test]
     fn bots_finish_rounds_with_a_base_and_a_flower() {
@@ -345,10 +408,11 @@ mod playouts {
     /// DP once its hand is short and by a graph one claim deep before
     #[test]
     fn expect_bot_finishes_rounds() {
-        let rules = Rules::new();
         std::thread::scope(|scope| {
-            for seed in 0..4 {
-                scope.spawn(move || game(rules, 4052 + seed, 4, true));
+            for rules in super::variants() {
+                for seed in 0..4 {
+                    scope.spawn(move || game(rules, 4052 + seed, 4, true));
+                }
             }
         });
     }
@@ -675,76 +739,77 @@ fn the_ceiling_bounds_every_win() {
     }
     let generals = |hand: Hand| hand.iter().filter(|c| c.rank == Rank::General).count();
 
-    let rules = Rules::new();
-    let mut rng = SmallRng::seed_from_u64(2026);
-    let check = |i: usize, round: Round| {
-        let mut checked = 0;
-        let log = Rc::new(RefCell::new(Vec::new()));
-        let bots = Seat::ALL.map(|_| {
-            let bot = HeuristicBot::new(&rules);
-            Some(Box::new(Recorder {
-                bot,
-                log: log.clone(),
-            }) as Box<dyn Strategy>)
-        });
-        let mut table = Table::new(round, bots);
-        while table.step().unwrap() != Step::Finished {}
-        let round = table.round();
-        let result = round.result().unwrap();
-        let Some(winner) = result.winner else {
-            return 0;
-        };
-        let total = result
-            .layout
-            .iter()
-            .map(|m| generals(m.cards()))
-            .sum::<usize>();
-        for point in log.borrow().iter().filter(|p| p.seat == winner) {
-            // A kong's fourth general does not count as one from outside
-            let kongs = round.exposed(winner)[point.exposed.len()..]
+    for rules in variants() {
+        let mut rng = SmallRng::seed_from_u64(2026);
+        let check = |i: usize, round: Round| {
+            let mut checked = 0;
+            let log = Rc::new(RefCell::new(Vec::new()));
+            let bots = Seat::ALL.map(|_| {
+                let bot = HeuristicBot::new(&rules);
+                Some(Box::new(Recorder {
+                    bot,
+                    log: log.clone(),
+                }) as Box<dyn Strategy>)
+            });
+            let mut table = Table::new(round, bots);
+            while table.step().unwrap() != Step::Finished {}
+            let round = table.round();
+            let result = round.result().unwrap();
+            let Some(winner) = result.winner else {
+                return 0;
+            };
+            let total = result
+                .layout
                 .iter()
-                .filter(|m| matches!(m, Meld::Quad(c) if c.rank == Rank::General))
-                .count();
-            let held = generals(point.hand)
-                + point
-                    .exposed
+                .map(|m| generals(m.cards()))
+                .sum::<usize>();
+            for point in log.borrow().iter().filter(|p| p.seat == winner) {
+                // A kong's fourth general does not count as one from outside
+                let kongs = round.exposed(winner)[point.exposed.len()..]
                     .iter()
-                    .map(|m| generals(m.cards()))
-                    .sum::<usize>();
-            let outside = total - held - kongs;
-            let bound = ceiling(&rules, &point.exposed, point.hand, point.live, outside);
-            assert!(
-                bound.is_some_and(|hu| hu >= result.hu),
-                "round {i}: {} beside {:?} with {outside} outside generals: ceiling {bound:?} < {} {:?}",
-                point.hand,
-                point.exposed,
-                result.hu,
-                result.layout
-            );
-            checked += 1;
-        }
-        checked
-    };
-    let rounds: Vec<_> = (0..100)
-        .map(|i| (i, Round::deal(rules, Seat::ALL[i % Seat::COUNT], &mut rng)))
-        .collect();
-    let checked: usize = std::thread::scope(|scope| {
-        let shards: Vec<_> = rounds
-            .chunks(13)
-            .map(|shard| {
-                let check = &check;
-                scope.spawn(move || {
-                    shard
+                    .filter(|m| matches!(m, Meld::Quad(c) if c.rank == Rank::General))
+                    .count();
+                let held = generals(point.hand)
+                    + point
+                        .exposed
                         .iter()
-                        .map(|(i, round)| check(*i, round.clone()))
-                        .sum::<usize>()
-                })
-            })
+                        .map(|m| generals(m.cards()))
+                        .sum::<usize>();
+                let outside = total - held - kongs;
+                let bound = ceiling(&rules, &point.exposed, point.hand, point.live, outside);
+                assert!(
+                    bound.is_some_and(|hu| hu >= result.hu),
+                    "round {i}: {} beside {:?} with {outside} outside generals: ceiling {bound:?} < {} {:?}",
+                    point.hand,
+                    point.exposed,
+                    result.hu,
+                    result.layout
+                );
+                checked += 1;
+            }
+            checked
+        };
+        let rounds: Vec<_> = (0..100)
+            .map(|i| (i, Round::deal(rules, Seat::ALL[i % Seat::COUNT], &mut rng)))
             .collect();
-        shards
-            .into_iter()
-            .map(|shard| shard.join().expect("a round panicked"))
-            .sum()
-    });
-    assert!(checked > 500, "{checked}");
+        let checked: usize = std::thread::scope(|scope| {
+            let shards: Vec<_> = rounds
+                .chunks(13)
+                .map(|shard| {
+                    let check = &check;
+                    scope.spawn(move || {
+                        shard
+                            .iter()
+                            .map(|(i, round)| check(*i, round.clone()))
+                            .sum::<usize>()
+                    })
+                })
+                .collect();
+            shards
+                .into_iter()
+                .map(|shard| shard.join().expect("a round panicked"))
+                .sum()
+        });
+        assert!(checked > 500, "{checked} under {rules:?}");
+    }
 }

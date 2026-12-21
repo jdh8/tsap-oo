@@ -13,8 +13,9 @@
 //!    holding a pair may pong (碰); the drawer and the next player may
 //!    eat (吃) the card into a 將士象, 車馬炮, a colour set of soldiers, or
 //!    a pair.  A pong beats an eat, and among equal claims the earlier seat
-//!    wins.  A concealed triplet is never split for a claim, and the card
-//!    just claimed cannot be discarded in the same turn.
+//!    wins.  A concealed triplet is never split for a claim, nor for a
+//!    win unless the rules let it be ([`Rules::belly`]), and the card just
+//!    claimed cannot be discarded in the same turn.
 //! 4. Unclaimed, the card joins the discard pile and the next player
 //!    draws.
 //!
@@ -37,7 +38,7 @@
 
 use crate::{Rules, Seat};
 use std::collections::VecDeque;
-use susik::{Card, Hand, Meld, Rank, Solver, locked_completions};
+use susik::{Card, Hand, Meld, Rank, locked_completions};
 use thiserror::Error;
 
 /// Whose decision the round waits for
@@ -354,8 +355,8 @@ impl Round {
             locked: None,
             result: None,
         };
-        if let Some(layout) = Solver::new(rules.concealed, None)
-            .locked()
+        if let Some(layout) = rules
+            .solver(rules.concealed, None)
             .layout(hands[dealer.index()])
             && let Ok(hu) = u32::try_from(layout.score)
             && hu >= rules.threshold
@@ -649,9 +650,9 @@ impl Round {
     pub fn win(&self, seat: Seat, hand: Hand, card: Card) -> Option<(u32, Vec<Meld>)> {
         let exposed = &self.exposed[seat.index()];
         let base: u32 = exposed.iter().map(|m| self.rules.exposed.score(m)).sum();
-        let mut solver = Solver::new(self.rules.concealed, None).locked();
+        let mut solver = self.rules.solver(self.rules.concealed, None);
         let mut best: Option<(u32, Vec<Meld>)> = None;
-        for meld in locked_completions(hand, card) {
+        for meld in self.rules.winning(hand, card) {
             let Some(layout) = solver.layout(hand - meld.cards().without(card)) else {
                 continue;
             };

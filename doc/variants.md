@@ -9,8 +9,10 @@ three players").
 
 The default is four players at 10 胡 (`Rules::new`).  The other choices are
 8 胡 (`Rules::eight`), tables of two and three (`Rules::players`), and since
-2026-11-26 a 底 and a 點花 at the settlement ("底 and 點花" below), all of
-them offered under 「設定」 (Settings) on the web page and in the desktop app.
+2026-11-26 a 底 and a 點花 at the settlement ("底 and 點花" below), and
+since 2026-12-20 a rule that lets a win split a set ("大肚胡牌" below), all
+of them offered under 「設定」 (Settings) on the web page and in the desktop
+app.
 **The rules engine is complete for these variants; the bots are not:**
 nearly all of the bots' constants, tables and measurements come from four
 players at 10 胡 and are simply used as they are elsewhere.  A table of
@@ -757,6 +759,53 @@ task's first try stopped at the first replay on a path of the script's
 script was mended and the whole task run again, and these are the second
 try's numbers.  The wasm's size was read with the 8-胡 tables in too
 (below, "the 8-胡 tables wired in for the web").
+
+## 大肚胡牌
+
+Added 2026-12-20, base `accdd51`.  `Rules::belly` lets a win (or 天胡) split
+a held set of three or four identical cards (車車車馬 wins on 炮 as 車車 and
+車馬炮); claims (吃/碰) stay locked.  Offered as a checkbox 「大肚胡牌」
+under 「設定」 on the web page and desktop app.  **The engine
+(`Rules::solver`, `Rules::winning`; claims use susik 0.1.2's
+`locked_completions`) and bots know the rule; default constants, `Outlook`
+and `Eval` tables stand as is, and nothing is measured.**
+
+| Rule | Field | What it does | Source |
+| --- | --- | --- | --- |
+| 大肚胡牌 | `Rules::belly` | Win splits sets; claims do not | 國粹天天樂 |
+
+- **The default's sources.**  In `Rules::new`, held sets never split
+  (車車車馬炮 wins only on the fourth 車).
+  `../susik/research/locked-sets.md` quotes and dates Chinese Wikipedia
+  (「手牌有暗刻（同牌同色三張）不能拆開吃、碰」), 瓶子 (2009,
+  「刻子不可拆」, grouping 車馬包包包 and 將將將士象, win on the triplet's
+  card excepted) and 我的單車生活 (2009: a 大肚 must discard 馬 and 包
+  first).  It also cites Huang's family rules ("break up or use melds in his
+  hand", claims too) and Board Game Arena clones (no lock); `Rules::belly`
+  is 國粹天天樂's win-only split (seen 2026-12-20).
+- **The forced 槓.**  The fourth card of three held still forces a 槓 (win
+  first).  In `Rules::new` that never costs a wait: a locked set joins no
+  other meld and adds 3 胡 (concealed triplet 3, exposed quad 6).  Under
+  大肚胡牌 it can: 車車車馬炮 with a lone card waiting for its pair loses its
+  wait on the fourth 車, leaving 馬炮 waiting for a 車 that is gone.
+- **Generals.**  Generals are ordinary sets: under the rule 將將將士象 wins
+  as 將, 將 and 將士象, and 將士 out of 將將將士 still cannot eat a 象.  A generals-only rule (three
+  held generals as three melds of one, freeing wins and claims without
+  大肚胡牌) was considered and dropped that day: no source has it, 瓶子 locks
+  將將將士象, 國瑜, 大蕃薯 and English Wikipedia count them one each for
+  scoring, susik's research rejected a rank-exempt lock, and susik would need
+  changing.
+- **The bots.**  `HeuristicBot` (also the hint), `ExpectBot`'s graph and DP,
+  and the 胡 ceiling read `Rules::belly` (wins split, claims lock); the
+  ceiling overlooks the claim lock, staying a looser upper bound.  Clients
+  use the unmeasured-table bot as for 點花.  Tests check a scripted deal, bot
+  rounds, graph against recurrence, and ceiling bounding every win, off and
+  on.
+- **`ab/`.**  No switch for `Rules::belly`.
+- **What is owed.**  國粹天天樂 quoted and dated, and the lock's sources
+  carried from `../susik/research/locked-sets.md` into
+  `../tsap-oo-book/research/`; any measurement under the rule; timing against
+  the one-second limit.
 
 ## What 8 胡 lacks
 

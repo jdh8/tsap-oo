@@ -8,7 +8,7 @@
 use rand::rngs::StdRng;
 use rand::{RngExt as _, SeedableRng as _};
 use serde::{Deserialize, Serialize};
-use tsap_oo::susik::{Card, Color, Hand, Meld, Rank, Solver};
+use tsap_oo::susik::{Card, Color, Hand, Meld, Rank};
 use tsap_oo::{
     Claim, Eval, Event, ExpectBot, Game, HeuristicBot, Phase, Round, Rules, Seat, Strategy, Table,
     View, discardable,
@@ -38,10 +38,13 @@ const HUMAN: Seat = Seat::ALL[0];
 /// desktop at four and three and the web at every table size (`doc/eval.md`,
 /// X).
 fn bot(rules: &Rules, search: bool) -> ExpectBot {
-    let measured = rules.threshold == 10 && rules.base.is_none() && !rules.flower;
-    let eight = rules.threshold == 8 && rules.base.is_none() && !rules.flower;
-    let based = rules.threshold == 10 && rules.base == Some(1) && !rules.flower;
-    let eight_based = rules.threshold == 8 && rules.base == Some(1) && !rules.flower;
+    // Nothing is measured under 大肚胡牌: that table plays as one with a
+    // 點花 does.
+    let plain = !(rules.flower || rules.belly);
+    let measured = rules.threshold == 10 && rules.base.is_none() && plain;
+    let eight = rules.threshold == 8 && rules.base.is_none() && plain;
+    let based = rules.threshold == 10 && rules.base == Some(1) && plain;
+    let eight_based = rules.threshold == 8 && rules.base == Some(1) && plain;
     let (gate, deep) = match (search, measured, rules.players) {
         (_, true, 4) => (0, 20),
         (true, ..) if measured || eight => (0, 17),
@@ -127,6 +130,8 @@ struct Settings {
     base: u32,
     /// 點花: 1 to turn the top of the pile at a win, 0 not to
     flower: u32,
+    /// 大肚胡牌: 1 to let a win split three or four identical cards
+    belly: u32,
 }
 
 impl Default for Settings {
@@ -137,6 +142,7 @@ impl Default for Settings {
             players: rules.players,
             base: rules.base.unwrap_or(0),
             flower: rules.flower.into(),
+            belly: rules.belly.into(),
         }
     }
 }
@@ -152,6 +158,7 @@ impl Settings {
         rules.threshold = self.threshold;
         rules.base = (self.base > 0).then_some(self.base);
         rules.flower = self.flower != 0;
+        rules.belly = self.belly != 0;
         // Stored settings are the page's to edit; a table the engine cannot
         // deal is the nearest one it can.
         rules.players = self.players.clamp(2, Seat::COUNT);
@@ -257,7 +264,7 @@ fn arrange(hand: Hand) -> Vec<CardJson> {
 
 /// The most 胡 the melds within `hand` make, the rest left loose
 fn hand_hu(rules: &Rules, hand: Hand) -> u32 {
-    let best = Solver::new(rules.concealed, Some(0)).locked().best(hand);
+    let best = rules.solver(rules.concealed, Some(0)).best(hand);
     best.and_then(|hu| hu.try_into().ok()).unwrap_or(0)
 }
 
@@ -388,6 +395,9 @@ struct Snapshot {
     /// each seat: for the page's wording too
     base: u32,
     flower: bool,
+    /// Whether a win may split a set: the page deals anew when its
+    /// settings say otherwise
+    belly: bool,
     foul: u32,
     pile: usize,
     /// The cards at the bottom of the pile that are never drawn
@@ -462,6 +472,7 @@ fn snapshot(game: &Game, round: &Round) -> Snapshot {
         threshold: game.rules().threshold,
         base: game.rules().base.unwrap_or(0),
         flower: game.rules().flower,
+        belly: game.rules().belly,
         foul: game.rules().foul(),
         pile: round.pile_len(),
         dead: game.rules().dead(),
@@ -859,17 +870,28 @@ mod tests {
         );
     }
 
+    /// 大肚胡牌 is off unless the settings turn it on.
+    #[test]
+    fn settings_pick_the_belly() {
+        assert!(!Settings::parse("{}").rules().belly);
+        let core = Core::new(7, &Settings::parse(r#"{"belly":1}"#), None);
+        assert!(core.game.rules().belly);
+        let value: serde_json::Value = serde_json::from_str(&core.snapshot()).unwrap();
+        assert_eq!(value["belly"], true);
+    }
+
     /// A table of three shows three seats and is dealt to three; a table
     /// the engine cannot deal is the nearest it can.
     /// `bot` asserts that a gate of 0 comes with a budget
     #[test]
     fn every_table_has_a_gate_or_a_budget() {
-        for i in 0..24 {
+        for i in 0..48 {
             let mut rules = Rules::new();
             rules.threshold = [8, 10][i % 2];
             rules.base = [None, Some(1)][i / 2 % 2];
             rules.flower = i / 4 % 2 == 1;
-            rules.players = 2 + i / 8;
+            rules.players = 2 + i / 8 % 3;
+            rules.belly = i / 24 == 1;
             for search in [false, true] {
                 bot(&rules, search);
             }

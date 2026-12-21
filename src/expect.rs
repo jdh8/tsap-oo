@@ -413,7 +413,7 @@ impl Graph {
             rules,
             live,
             prune,
-            layouts: [1, 16].map(|cost| Solver::new(rules.concealed, Some(cost)).locked()),
+            layouts: [1, 16].map(|cost| rules.solver(rules.concealed, Some(cost))),
             index: Memo::default(),
             shared: Memo::default(),
             depth: 0,
@@ -1187,6 +1187,8 @@ struct Kept {
     exposed: Values,
     /// Exact partitions, for the win
     win: Solver,
+    /// For [`Rules::winning`]
+    rules: Rules,
     /// The moves of each block's cards, by [`slot`]
     blocks: Vec<Option<Moves>>,
 }
@@ -1196,7 +1198,8 @@ impl Kept {
         Self {
             reach: Reach::new(rules),
             exposed: rules.exposed,
-            win: Solver::new(rules.concealed, None).locked(),
+            win: rules.solver(rules.concealed, None),
+            rules: *rules,
             blocks: vec![None; SLOTS],
         }
     }
@@ -1210,9 +1213,10 @@ impl Kept {
             let mut exact = |part| u32::try_from(self.win.best(part)?).ok();
             let cards = std::array::from_fn(|i| {
                 let card = Card::from_index(member(block, i % members(block)));
+                let wins = self.rules.winning(part, card);
                 let melds = locked_completions(part, card);
                 // As `Round::win`: the card into a meld, the rest whole
-                let win = melds
+                let win = wins
                     .iter()
                     .filter_map(|meld| {
                         let rest = exact(part - meld.cards().without(card))?;
@@ -1723,6 +1727,51 @@ mod tests {
         }
     }
 
+    /// 俥俥俥傌 beside 9 胡 wins on 炮, and 將將將士 beside 6 on 象, only
+    /// under 大肚胡牌.  With a soldier to discard, neither 俥傌 eat the 炮 nor
+    /// 將士 the 象, whatever a win may do.
+    #[test]
+    fn sets_split_as_the_rules_say() {
+        let hand = |s: &str| s.parse::<Hand>().unwrap();
+        let filler = Card::new(Color::Green, Rank::Soldier);
+        let cannon = Card::new(Color::Yellow, Rank::Cannon);
+        let elephant = Card::new(Color::White, Rank::Elephant);
+        let unpruned = Prune {
+            generals: None,
+            ..Prune::default()
+        };
+        for rules in crate::rules::variants() {
+            let graph = |hand, base, card, prune| {
+                let live: Hand = std::iter::repeat_n(filler, 3).chain([card]).collect();
+                Graph::new(&rules, live, &[(hand, base)], prune)
+            };
+            let wins = |hand, base, card| {
+                let graph = graph(hand, base, card, Prune::default());
+                let got = root(&graph, &free(), 2, Payoff::Points);
+                let won = (got - 30.0 * (1.0 - 0.75 * 0.75)).abs() < 1e-12;
+                assert!(won || got == 0.0, "{got} under {rules:?}");
+                won
+            };
+            let eats = |hand, card| graph(hand, 0, card, unpruned).edges() > 0;
+            assert_eq!(
+                wins(hand(".俥俥俥傌.."), 9, cannon),
+                rules.belly,
+                "{rules:?}"
+            );
+            // 兵 pairs up beside 俥俥 and 俥傌炮.
+            let soldier = Card::new(Color::Yellow, Rank::Soldier);
+            let paired = wins(hand(".俥俥俥傌炮兵.."), 9, soldier);
+            assert_eq!(paired, rules.belly, "{rules:?}");
+            let court = wins(hand("...將將將士"), 6, elephant);
+            assert_eq!(court, rules.belly, "{rules:?}");
+            assert!(!eats(hand("...將將將士卒"), elephant), "{rules:?}");
+            assert!(!eats(hand(".俥俥俥傌兵.."), cannon), "{rules:?}");
+            // The eats above are there to forbid.
+            assert!(eats(hand("...將將士卒"), elephant));
+            assert!(eats(hand(".俥俥傌兵.."), cannon));
+        }
+    }
+
     /// The recurrence expanded directly, claims judged by the round's own
     /// [`options`]
     struct Brute<'a> {
@@ -1768,7 +1817,9 @@ mod tests {
                         })
                         .unwrap_or(foul)
                 };
-                let win = locked_completions(hand, card)
+                let win = self
+                    .rules
+                    .winning(hand, card)
                     .iter()
                     .filter_map(|meld| {
                         let rest = self.win.best(hand - meld.cards().without(card))?;
@@ -1815,7 +1866,22 @@ mod tests {
 
     #[test]
     fn the_graph_is_the_recurrence() {
-        let mut rules = Rules::new();
+        recurrence(Rules::new(), Hand::FULL);
+    }
+
+    /// The same where a win may split a set, on hands of three blocks'
+    /// cards, which hold sets
+    #[test]
+    fn the_graph_is_the_recurrence_where_sets_split() {
+        let blocks = BLOCKS[0] | BLOCKS[1] | BLOCKS[8];
+        let thick = Hand::from_bits_retain(Hand::FULL.to_bits() & blocks);
+        for rules in crate::rules::variants() {
+            recurrence(rules, thick);
+        }
+    }
+
+    /// Hands of `deck` under `rules`: their graph against [`Brute`]
+    fn recurrence(mut rules: Rules, deck: Hand) {
         let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
         let unpruned = Prune {
             generals: None,
@@ -1826,9 +1892,9 @@ mod tests {
             // Every other hand under a 底 of 1.
             rules.base = (i % 2 == 1).then_some(1);
             let size = 1 + rng.below(6);
-            let hand = rng.hand(Hand::FULL, size);
+            let hand = rng.hand(deck, size);
             let n = 8 + rng.below(16);
-            let live = rng.hand(Hand::FULL - hand, n);
+            let live = rng.hand(deck - hand, n);
             let base = rng.below(12) as u32;
             let outlook = Outlook {
                 end: vec![0.2 * rng.unit()],
@@ -1847,7 +1913,7 @@ mod tests {
                 rules: &rules,
                 live,
                 outlook,
-                win: Solver::new(rules.concealed, None).locked(),
+                win: rules.solver(rules.concealed, None),
                 memo: HashMap::new(),
             };
             let want = brute.value(hand, base, t);

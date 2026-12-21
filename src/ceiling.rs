@@ -19,7 +19,9 @@ use susik::{Card, Hand, Meld, Rank, Values, completions};
 /// never leaves the hand, and from outside it is only eaten alone or into
 /// 將士象, never paired or ponged.  Three or four identical cards kept are a
 /// triplet, a quad, or a kong with the fourth from outside, which does not
-/// count against `generals`.
+/// count against `generals`; where a win may split them
+/// ([`Rules::belly`]) they are laid out freely too, a claim's lock
+/// overlooked, which only raises the bound.
 #[must_use]
 pub fn ceiling(
     rules: &Rules,
@@ -159,6 +161,7 @@ const TABLES: usize = 1 << 16;
 pub(crate) struct Reach {
     concealed: Values,
     exposed: Values,
+    belly: bool,
     /// The most outside generals the tables count
     generals: usize,
     /// Every table worked out, each once
@@ -178,6 +181,7 @@ impl Reach {
         Self {
             concealed: rules.concealed,
             exposed: rules.exposed,
+            belly: rules.belly,
             generals: 0,
             tables: Vec::new(),
             ids: Memo::default(),
@@ -245,6 +249,7 @@ impl Reach {
         let mut lay = Lay {
             concealed: self.concealed,
             exposed: self.exposed,
+            belly: self.belly,
             out: &mut self.grid,
         };
         lay.lay(key.0, Hand::EMPTY, key.1, 0, 0, 0);
@@ -343,6 +348,8 @@ impl Grid {
 struct Lay<'a> {
     concealed: Values,
     exposed: Values,
+    /// Whether a win may split a set
+    belly: bool,
     out: &'a mut Grid,
 }
 
@@ -376,12 +383,15 @@ impl Lay<'_> {
         let count = hand.count(card);
         if !fixed.contains(card) {
             // Decide how many copies to discard: no general, and three or
-            // four kept are a set and nothing else.
+            // four kept are a set, and nothing else if the set is locked.
             let most = if card.rank == Rank::General { 0 } else { count };
             for discarded in 0..=most {
                 let kept = count - discarded;
                 let rest = (0..discarded).fold(hand, |h, _| h.without(card));
                 let dm = dm + i32::from(discarded);
+                if kept >= 3 && self.belly {
+                    self.lay(rest, fixed.with(card), live, dm, g, hu);
+                }
                 match kept {
                     0 => self.lay(rest, fixed, live, dm, g, hu),
                     1 | 2 => self.lay(rest, fixed.with(card), live, dm, g, hu),
@@ -544,6 +554,26 @@ mod tests {
         // 車炮 eat a 馬 and 車馬 a 炮, two 車馬炮 for 9, short of ten
         let gone = live.without(Card::new(Green, Rank::Chariot));
         assert_eq!(ceiling(&rules, &exposed, hand, gone, 0), Some(9));
+    }
+
+    /// With 7 胡 shown and one card to come: 將, 車車 and 車馬 eating the 包,
+    /// or 將, 將, 將 and 將士 eating the 象, only under 大肚胡牌
+    #[test]
+    fn a_set_splits_where_a_win_may_split_it() {
+        let exposed = [
+            Field(Red),
+            Field(Yellow),
+            Field(White),
+            Court(Red),
+            Court(Yellow),
+        ];
+        for rules in crate::rules::variants() {
+            let ceil = |cards, live| ceiling(&rules, &exposed, hand(cards), hand(live), 0);
+            let belly = ceil("..將車車車馬.", "..包包包包.");
+            assert_eq!(belly, rules.belly.then_some(9), "{rules:?}");
+            let generals = ceil("..將將將士.將", "..象象象象.");
+            assert_eq!(generals, rules.belly.then_some(12), "{rules:?}");
+        }
     }
 
     #[test]

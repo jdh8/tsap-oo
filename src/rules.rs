@@ -1,7 +1,7 @@
 //! The scoring table and the thresholds of 十胡.
 
 use crate::Seat;
-use susik::Values;
+use susik::{Card, Hand, Meld, Solver, Values, completions, locked_completions};
 
 /// The rules of a game
 ///
@@ -31,6 +31,11 @@ pub struct Rules {
     /// it in the winner's layout is one 花胡, paid as one 胡 more; see
     /// [`RoundResult::flower`](crate::RoundResult::flower)
     pub flower: bool,
+    /// 大肚胡牌: a win may split three or four identical cards of the hand,
+    /// so 車車車馬 wins on 炮 as 車車 and 車馬炮.  A claim never splits them;
+    /// see [`Rules::winning`]
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub belly: bool,
 }
 
 impl Rules {
@@ -40,7 +45,8 @@ impl Rules {
     /// table), and per meld: lone general 1, pair 0,
     /// 將士象 2, 車馬炮 1, soldiers of three colours 3 and of four 5,
     /// triplet 3 concealed or 1 ponged, quad 8 concealed or 6 konged.
-    /// Each seat pays the winner's whole 胡: no 底 and no 點花.
+    /// Each seat pays the winner's whole 胡: no 底 and no 點花.  Three or
+    /// four identical cards in hand stay whole, generals too.
     #[must_use]
     pub const fn new() -> Self {
         let concealed = Values {
@@ -65,6 +71,7 @@ impl Rules {
             },
             base: None,
             flower: false,
+            belly: false,
         }
     }
 }
@@ -82,6 +89,26 @@ impl Rules {
     #[must_use]
     pub const fn dead(&self) -> usize {
         self.dead_tail + 20 * Seat::COUNT.saturating_sub(self.players)
+    }
+
+    /// A solver that lays a hand out as a win may: three or four identical
+    /// cards whole, unless [`Rules::belly`] lets a win split them
+    #[must_use]
+    pub fn solver(&self, values: Values, loose: Option<u32>) -> Solver {
+        let solver = Solver::new(values, loose);
+        if self.belly { solver } else { solver.locked() }
+    }
+
+    /// The melds `card` may complete with cards of `hand` at a win: as
+    /// [`Rules::solver`] lays out the rest.  A claim's are always
+    /// [`locked_completions`].
+    #[must_use]
+    pub fn winning(&self, hand: Hand, card: Card) -> Vec<Meld> {
+        if self.belly {
+            completions(hand, card)
+        } else {
+            locked_completions(hand, card)
+        }
     }
 
     /// 8 胡: the same table with eight to win
@@ -124,6 +151,16 @@ impl Default for Rules {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// The default table, and the same under 大肚胡牌
+#[cfg(test)]
+pub(crate) fn variants() -> [Rules; 2] {
+    [false, true].map(|belly| {
+        let mut rules = Rules::new();
+        rules.belly = belly;
+        rules
+    })
 }
 
 #[cfg(test)]

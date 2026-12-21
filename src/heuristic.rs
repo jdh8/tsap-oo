@@ -6,7 +6,7 @@ use crate::round::{Claim, ClaimOptions, Phase, discardable, options};
 use crate::rules::Rules;
 use crate::strategy::Strategy;
 use crate::view::View;
-use susik::{Card, Hand, Layout, Meld, Rank, Solver, Values, locked_completions};
+use susik::{Card, Hand, Layout, Meld, Rank, Solver, Values};
 
 /// What a loose card, or a 胡 short of the threshold, costs a hand.
 const WEIGHT: i32 = 4;
@@ -230,10 +230,10 @@ impl HeuristicBot {
     #[must_use]
     pub fn new(rules: &Rules) -> Self {
         Self {
-            solvers: COSTS.map(|cost| Solver::new(rules.concealed, Some(cost)).locked()),
+            solvers: COSTS.map(|cost| rules.solver(rules.concealed, Some(cost))),
             exposed: rules.exposed,
             threshold: rules.threshold,
-            surplus: Solver::new(surplus(rules.concealed), Some(0)).locked(),
+            surplus: rules.solver(surplus(rules.concealed), Some(0)),
             general: to_i32(rules.concealed.single),
             eaten: [
                 rules.exposed.court,
@@ -316,7 +316,8 @@ impl HeuristicBot {
         });
         let wins = std::array::from_fn(|i| {
             let card = Card::from_index(member(block, i % members(block)));
-            locked_completions(part, card)
+            let melds = self.rules.winning(part, card);
+            melds
                 .into_iter()
                 .filter_map(|meld| {
                     // At 16 a loose card, a layout without any comes first.
@@ -1099,10 +1100,13 @@ mod tests {
     /// cards its blocks say: as the solvers lay the whole hand out
     #[test]
     fn blocks_lay_a_hand_out() {
-        let rules = Rules::new();
-        let mut bot = HeuristicBot::new(&rules);
-        let mut solvers = COSTS.map(|cost| Solver::new(rules.concealed, Some(cost)).locked());
-        let mut over = Solver::new(surplus(rules.concealed), Some(0)).locked();
+        crate::rules::variants().iter().for_each(blocks_lay_out);
+    }
+
+    fn blocks_lay_out(rules: &Rules) {
+        let mut bot = HeuristicBot::new(rules);
+        let mut solvers = COSTS.map(|cost| rules.solver(rules.concealed, Some(cost)));
+        let mut over = rules.solver(surplus(rules.concealed), Some(0));
         // xorshift64, so that the test needs no `rand`
         let mut state = 0x9e37_79b9_7f4a_7c15_u64;
         let mut below = |n: usize| {
@@ -1134,7 +1138,8 @@ mod tests {
             }
             let wins = bot.wins(hand);
             for card in Card::ALL {
-                let want = locked_completions(hand, card)
+                let want = rules
+                    .winning(hand, card)
                     .into_iter()
                     .filter_map(|meld| {
                         let layout = solvers[1].layout(hand - meld.cards().without(card))?;

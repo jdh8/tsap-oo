@@ -82,6 +82,17 @@ Both are as Board Game Arena's Chinese help has them.  Among the
 bots, only `ExpectBot` accounts for 底, with tables learnt for a 底 of 1; no
 bot knows 點花 ([`doc/variants.md`](doc/variants.md), "底 and 點花").
 
+One rule about sets is a field of `Rules` too, off in `Rules::new`.
+`Rules::belly` (大肚胡牌) lets a winning layout split a locked set of three
+or four identical cards, so 車車車馬 wins on 炮 as 車車 and 車馬炮, and a
+deal that lays out only that way is a 天胡 too.  Claims (吃/碰) still never
+split a set, and the fourth card of three held still forces a 槓 (a win comes
+first).  Generals are sets like any other, so the rule covers them too:
+將將將士象 wins as 將, 將 and 將士象.  The rule matches the mobile game
+國粹天天樂.  The bots read `Rules::belly` with the default tables as they
+are, but nothing is measured under it ([`doc/variants.md`](doc/variants.md),
+"大肚胡牌").
+
 The table is `Rules::players`, two to four, four by default; the write-ups
 allow two to five.  A smaller table deals and scores the same: twenty cards
 each, one more to the dealer, the rest to the pile, and a win or a 相公

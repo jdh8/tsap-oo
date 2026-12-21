@@ -16,6 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   breaks even at 3.08 times the unseen cards, 95% CI [2.79, 3.43], not the
   1.74 of the arithmetic; above that the line lies between 1.31 and 1.92 and
   does not refute it.  Play unchanged.
+- 大肚胡牌, a rule off in `Rules::new` and a checkbox under 「設定」 in
+  `web/` and the desktop app.  Under `Rules::belly` a win may split three
+  or four identical cards of the hand, so 車車車馬 wins on 炮 as 車車 and
+  車馬炮, as 國粹天天樂 plays; a claim still never splits them, and the
+  fourth is konged as before.  `Rules::solver` and `Rules::winning` lay a
+  win out by the rule.  `HeuristicBot`, `ExpectBot` and `ceiling` read it
+  with the default table's constants and tables; nothing is measured under
+  it, and the clients give such a table the bot of one with a 點花
+  (`doc/variants.md`, "大肚胡牌").  With the rule off play is unchanged:
+  against `accdd51` no deal parts, as declared, in 20,000 of `HeuristicBot`
+  (seed base 1797834222), 2,000 of the web's `ExpectBot` (1797834234) and
+  500 of the desktop's (1797834650).
 - Measured on the desktop's upper-tier bot at three players at 8 胡 (no 底,
   no 點花) with a budget of 8,000,000 (`doc/eval.md`, R; pueue
   `desktop-budget-eight-three-run`, control `c6dac10`, 110,000 deals declared

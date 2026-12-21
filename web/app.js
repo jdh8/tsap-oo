@@ -68,7 +68,8 @@ function applySettings(e) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {} // still applies to this visit
   // Scores under different tables do not add up; the rest is the page's own.
-  const table = ['threshold', 'base', 'flower'].some((k) => settings[k] !== Number(state[k]));
+  const rules = ['threshold', 'base', 'flower', 'belly'];
+  const table = rules.some((k) => settings[k] !== Number(state[k]));
   if (table || settings.players !== state.seats.length) newGame();
   else render();
 }
