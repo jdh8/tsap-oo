@@ -190,6 +190,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   points per deal, 95% CI [+0.1264, +0.2413], 97.5% Bonferroni interval
   [+0.1182, +0.2495], a gain; wins +0.590 percentage points. Both primary
   verdicts are locked; no play change.
+- Matched-cost timing (`tog-match-time`) in `doc/tog-experiments.md` at
+  frozen SHA `7edf1ac8c4` (seed base `1000130000000`, 400 deals): `M44-20`
+  592.276 ms per deal against `E`'s 576.661, a ratio of 1.0271, matched; no
+  move over 500 ms in either; no play change.
 
 ### Changed
 

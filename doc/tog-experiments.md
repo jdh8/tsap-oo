@@ -368,6 +368,32 @@ From 2026-12-21 18:07 to 18:14, `pueue` job 61 (`tog-c2`, command `python3 -u ab
 
 The analysis fixed beforehand (`analyze` of `ab/tog.py`, from the per-deal log `c2.tsv` alone) was called, as for P1, on `c2` alone so that `match.tsv` of the failed slot 14 stayed unread. The mean paired difference was +0.1839 points per deal, with sample SD 7.6964 (0.6% below the pilot's 7.7437), SE 0.0293, 95% interval [+0.1264, +0.2413], and 97.5% Bonferroni interval [+0.1182, +0.2495]. The lower bound was above zero: the verdict for P2 was a gain, locked by this record, and with P1's both primary verdicts were locked and both were gains. In the seat, `S` won 25.03% of deals and `G` won 24.44%, a paired difference of +0.590 percentage points with descriptive 95% interval [+0.470, +0.711]. The `ab` summary lines of `c2` (its own 95% interval) were seen in the queue's listing while P1 was being read, before P1's record was committed; they carried no decision, because P1's analysis was fixed beforehand and the verdict here came from the Bonferroni interval alone.
 
+### Matched-cost arm: timing
+
+On 2026-12-21 from 18:14 to 18:24, `pueue` job 62 (`tog-match-time`, `python3 -u ab/tog.py match-time`) ran on the same Apple M4 machine from the confirmatory export of revision `7edf1ac8c4`, slot 13, seed base `1000130000000`, across 400 `HHH` deals on a single thread, preceded by 100 warm-up deals from slot 0 for each policy, as the amendment of 2026-12-19 declared. The run was read on 2026-12-21, after both primary verdicts were committed; on reading, the SHA-256 of both move logs matched their JSON summaries, and the binary hash recorded for each run matched `ready.json`.
+
+| Policy | Mean ms/deal | Peak RSS (MB) |
+| --- | ---: | ---: |
+| `E` | 576.661 | 1143.9 |
+| `M44-20` | 592.276 | 40.9 |
+
+The mean ms/deal ratio of `M44-20` over `E` was 1.0271, inside 0.9 to 1.1 (`match.json` recorded `matched` as `true`), so `M44-20` was the matched-cost arm in fact as well as by the arithmetic that fixed it (44.3 samples predicted from slot 3). The match applied to mean cost per deal only: the two policies spent that cost differently by hand size, with `M44-20` slower up to 14 concealed cards and faster from 15 onward, as shown in the table below.
+
+| Policy | Concealed cards | Moves | Mean ms | p50 ms | p95 ms | p99 ms | Max ms | >500 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `E` | 10 or fewer | 359 | 0.33 | 0.15 | 1.10 | 3.17 | 4.09 | 0 |
+| `E` | 11-14 | 913 | 10.93 | 4.14 | 45.01 | 86.18 | 170.12 | 0 |
+| `E` | 15-17 | 936 | 103.97 | 75.15 | 266.79 | 298.66 | 347.43 | 0 |
+| `E` | 18-20 | 885 | 139.27 | 134.43 | 275.50 | 344.76 | 384.61 | 0 |
+| `E` | All | 3093 | 74.58 | 35.01 | 246.35 | 304.03 | 384.61 | 0 |
+| `M44-20` | 10 or fewer | 311 | 24.48 | 22.00 | 58.12 | 73.39 | 94.21 | 0 |
+| `M44-20` | 11-14 | 904 | 45.52 | 39.08 | 104.47 | 129.20 | 164.17 | 0 |
+| `M44-20` | 15-17 | 999 | 81.89 | 73.55 | 168.98 | 192.84 | 237.30 | 0 |
+| `M44-20` | 18-20 | 930 | 114.35 | 111.21 | 202.51 | 229.84 | 325.09 | 0 |
+| `M44-20` | All | 3144 | 75.35 | 64.94 | 178.36 | 212.52 | 325.09 | 0 |
+
+Neither policy had a move over 500 ms in these 400 deals; the slowest move was 384.61 ms for `E` and 325.09 ms for `M44-20`. This run measured timing only; the strength of `E` against `M44-20` belonged to slot 14, and that run failed (next subsection).
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
