@@ -6193,8 +6193,17 @@ same without `CHANCES`, `RESHUFFLE=0`, seed base 2,103,500,000, 10,000 deals,
 18:56 to 19:35. The seat won 25.86% on both sides; difference was
 +0.000 ± 0.000 (the harness printed "inconclusive" for a zero interval; the
 declared reading was the count of deals that differed). Still owed before
-item 3's verdict: `chance-zero-desktop` (pueue 70, running since 19:35),
-`chance-zero-3p` (71) and `chance-zero-2p` (72).
+item 3's verdict, when this was read: the three zeros below.
+
+Read 2026-12-22, `chance-zero-desktop` (pueue 70): passed; 0 deals differed,
+so the desktop's four-player play was unchanged with the chance on. Ran
+`ab/run.sh 10000` with the same control and frozen copy as the web's run,
+four players,
+`EXPECT=new GATE_CARDS=0 SHALLOW=20 DEEPER=18 BUDGET=8000000 CHANCES=14`
+against the same without `CHANCES`, `RESHUFFLE=0`, seed base 2,103,510,000,
+10,000 deals, 2026-12-21 19:35 to 20:36. The task's environment was checked
+against the declaration and matched. The seat won 25.28% on both sides;
+difference was +0.000 ± 0.000.
 
 ## Known approximations
 
