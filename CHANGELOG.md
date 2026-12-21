@@ -239,6 +239,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On a phone every card in `web/` has one shape, 5:7, whatever its size; the
+  hand's strips were from 0.43 to 0.63 wide by one tall, by the screen.  The
+  piece scales with the card, and a general's two coins go small in
+  opposite corners, like a playing card's indices, clear of it.  The table gains the height: 31px on an
+  upright 390×844 screen.  The desktop keeps its strips.
 - The desktop app's icon draws its coin as large on the tile as the web
   page's favicon does, 81% of the tile's width where it was 60%.  The tile
   keeps the macOS margin.
