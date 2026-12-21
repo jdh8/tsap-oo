@@ -225,6 +225,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `S` +0.3150 [-0.2807, +0.9107], `W` +0.5667 [-0.0142, +1.1477],
   `E` +0.5553 [-0.0267, +1.1372], `M16-20` -0.5897 [-1.1236, -0.0559],
   `M44-20` +0.1050 [-0.4274, +0.6374]; descriptive; no play change.
+- Secondary `tog-s9`, frozen SHA `5d481b3478`, slot 9, seed base `1000090000000`, 4,000
+  deals, `K = 0`: `E` minus `M16-20` under `GGG` +0.3513 ± 0.3269, 95% CI
+  [-0.2894, +0.9919]; descriptive; no play change.
 
 ### Changed
 

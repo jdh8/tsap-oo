@@ -443,6 +443,12 @@ From 2026-12-21 21:37 to 22:08, `pueue` job 75 (`tog-s8`, command `python3 -u ab
 
 Only `M16-20`'s points interval excludes zero (below it); every other policy's points interval contains zero at this size. On slot 2 (the 2,000-deal development slot on which `M16-20` was chosen), `M16-20` had scored +0.5110 over `H`; on these fresh deals of slot 8 it scored -0.5897. The run seconds in the table are wall time of the paired harness (both arms, multi-threaded), not the cost axis: the plan's cost axis is the mean ms per deal on slot 3 (`H` 0.488, `G` 0.773, `S` 3.829, `V` 0.617, `E` 620.718, `W` 409.956, `M16-20` 224.206), and `M44-20`, which was not timed on slot 3, has 592.276 ms per deal on slot 13 (where `E` was 576.661).
 
+### Secondary: `E` minus `M16-20` under `GGG` (slot 9)
+
+From 2026-12-21 22:08 to 22:23, `pueue` job 76 (`tog-s9`, command `python3 -u ab/tog.py s9`) ran on the same Apple M4 machine in the same third export of revision `5d481b3478`, taking 871.9 seconds across 4,000 paired deals of slot 9, seed base `1000090000000`, scoring `E` minus `M16-20` under `GGG` bystanders (`K = 0`, `RESHUFFLE=0`). Of the 4,000 deals, 2,143 differed. The mean paired difference was +0.3513 points per deal, sample SD 20.6727, SE 0.3269, 95% interval (`z = 1.96`) [-0.2894, +0.9919]. In the seat, `E` won 24.10% and `M16-20` won 22.93%, a paired difference of +1.175 percentage points, 95% interval [-0.151, +2.501]. On 2026-12-22, when `ggg.tsv` was read with `ab/tog.py read`, its SHA-256 matched `ggg.json`, and the binary hash recorded for the run matched `ready.json` and the binary on disk.
+
+This run is secondary and descriptive, outside the Bonferroni family, and carries no verdict (the harness prints its own `Verdict:` line for every run, which carries no decision here). The 95% interval contains zero; its upper end, +0.9919, lies below P1's `HHH` point estimate (+1.0461) but above P1's lower 97.5% bound (+0.9790), so the two intervals overlap. At 4,000 deals, nothing is concluded about a dependence on the opponent pool.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
