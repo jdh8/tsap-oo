@@ -9,8 +9,10 @@ cd "$(dirname "$0")/.."
 cargo build --release --example expect_time
 cargo build --release --example expect_time --target wasm32-wasip1
 native() { target/release/examples/expect_time 300 1000 "$@"; }
+# Fedora's node 22.23.4 segfaults without the V8 flag: a garbage collection
+# inside WASI's fast `fd_write`, once the budget has grown the wasm memory.
 web() {
-	node --no-warnings research/wasi.mjs \
+	node --no-warnings --no-turbo-fast-api-calls research/wasi.mjs \
 		target/wasm32-wasip1/release/examples/expect_time.wasm 300 1000 "$@"
 }
 run() {
