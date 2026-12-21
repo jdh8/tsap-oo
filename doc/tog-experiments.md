@@ -449,6 +449,12 @@ From 2026-12-21 22:08 to 22:23, `pueue` job 76 (`tog-s9`, command `python3 -u ab
 
 This run is secondary and descriptive, outside the Bonferroni family, and carries no verdict (the harness prints its own `Verdict:` line for every run, which carries no decision here). The 95% interval contains zero; its upper end, +0.9919, lies below P1's `HHH` point estimate (+1.0461) but above P1's lower 97.5% bound (+0.9790), so the two intervals overlap. At 4,000 deals, nothing is concluded about a dependence on the opponent pool.
 
+### Secondary: `E` minus `M16-20` under mixed bystanders (slot 10)
+
+From 2026-12-21 22:23 to 23:01, `pueue` job 77 (`tog-s10`, command `python3 -u ab/tog.py s10`) ran on the same Apple M4 machine in the same third export of revision `5d481b3478`, taking 2,293.2 seconds across 4,008 paired deals (a multiple of 12, balancing the cyclic seat orders of the bystanders with the dealer rotation) of slot 10, seed base `1000100000000`, scoring `E` minus `M16-20` under mixed `H`, `G`, `E` bystanders (`OPPONENTS=HGE`, `K = 0`, `RESHUFFLE=0`). Of the 4,008 deals, 2,127 differed. The mean paired difference was +1.2043 points per deal, sample SD 20.6328, SE 0.3259, 95% interval (`z = 1.96`) [+0.5656, +1.8431]. In the seat, `E` won 25.45% and `M16-20` won 22.55%, a paired difference of +2.894 percentage points, 95% interval [+1.581, +4.207]. On 2026-12-22, when `mixed.tsv` was read with `ab/tog.py read`, its SHA-256 matched `mixed.json`, and the binary hash recorded for the run matched `ready.json` and the binary on disk.
+
+This run is secondary and descriptive, outside the Bonferroni family, and carries no verdict (the harness prints its own `Verdict:` line for every run, which carries no decision here); its 95% interval lies above zero and contains P1's estimate, and the result is descriptive and bound to this opponent pool. With this, every stage queued from the declaration (`check`, `c1`, `c2`, `match-time`, `match-score`, `s8`, `s9`, `s10`) has been run and read; what remains is the mechanism studies on slot 11, which wait for their own declaration.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
