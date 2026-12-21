@@ -184,6 +184,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   points per deal, 95% CI [+0.9874, +1.1047], 97.5% Bonferroni interval
   [+0.9790, +1.1131], a gain; wins +2.557 percentage points. Frontier only,
   `M16-20` costing 0.3612 of `E`; no play change.
+- P2 confirmatory (`tog-c2`) in `doc/tog-experiments.md` at frozen SHA
+  `7edf1ac8c4` (same tree as `15d9170`; seed base `1000070000000`, 68,968
+  paired deals, `K = 8`): `S` minus `G` under `HHH` is +0.1839 ± 0.0293
+  points per deal, 95% CI [+0.1264, +0.2413], 97.5% Bonferroni interval
+  [+0.1182, +0.2495], a gain; wins +0.590 percentage points. Both primary
+  verdicts are locked; no play change.
 
 ### Changed
 
