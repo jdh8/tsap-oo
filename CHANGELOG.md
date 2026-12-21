@@ -194,6 +194,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   frozen SHA `7edf1ac8c4` (seed base `1000130000000`, 400 deals): `M44-20`
   592.276 ms per deal against `E`'s 576.661, a ratio of 1.0271, matched; no
   move over 500 ms in either; no play change.
+- `tog-match-score` failed on a runner defect (its summary's name clashed
+  with `match.json` of `match-time`); slot 14 (seed base `1000140000000`) is
+  invalidated and `ab/tog.py` moves the stage to slot 15 as `match-score`.
+  `doc/tog-experiments.md` discloses that the invalid run's summary was seen.
+  Slots 8 to 10 are unopened; no play change.
 
 ### Changed
 

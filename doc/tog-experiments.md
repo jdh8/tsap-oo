@@ -64,8 +64,9 @@ Every new run prohibits default clock seeds and verifies half-open seed interval
 | `11` | `1000110000000` | `500` | Offline mechanism common views (`eval.rs`, `nodes.rs`) |
 | `12` | `1000120000000` | `12` | Identity checks and timing smoke tests |
 | `13` | `1000130000000` | `400` | Matched-cost arm timing (`M44-20` beside `E`, `HHH`) |
-| `14` | `1000140000000` | `4,000` | Secondary `E - M44-20` under `HHH` (`K = 0`) |
-| `15+` | `1000150000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
+| `14` | `1000140000000` | `4,000` | Invalidated 2026-12-21: secondary `E - M44-20` under `HHH` (`K = 0`), runner defect |
+| `15` | `1000150000000` | `4,000` | Secondary `E - M44-20` under `HHH` (`K = 0`), rerun of slot 14 |
+| `16+` | `1000160000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
 
 ## Timing Calibration and M Selection
 
@@ -393,6 +394,16 @@ The mean ms/deal ratio of `M44-20` over `E` was 1.0271, inside 0.9 to 1.1 (`matc
 | `M44-20` | All | 3144 | 75.35 | 64.94 | 178.36 | 212.52 | 325.09 | 0 |
 
 Neither policy had a move over 500 ms in these 400 deals; the slowest move was 384.61 ms for `E` and 325.09 ms for `M44-20`. This run measured timing only; the strength of `E` against `M44-20` belonged to slot 14, and that run failed (next subsection).
+
+### Matched-cost arm: score, slot 14 invalidated
+
+Run `tog-match-score` (`pueue` job 63, `python3 -u ab/tog.py match-score`) ran on 2026-12-21 from 18:24 to 18:44 on the same Apple M4 from the confirmatory export of revision `7edf1ac8c4`, in slot 14 (seed base `1000140000000`), for 4,000 deals of `E` minus `M44-20` under `HHH`, `K = 0`, and exited with status 1. The cause was a defect in the runner in the declared export (`check` does not exercise these stages): `match-time` had saved its cost ratio as `match.json`, and `match-score` named its run `match`, so its summary was to go to the same file; the runner opens every result file for exclusive creation and refused to overwrite (`FileExistsError`). The harness itself had finished: `match.tsv` holds 4,000 rows and `match.log` holds its printed summary. Under the plan's rule for a run that fails through a defect in code or protocol, slot 14 is invalidated and its data are not a result, complete though the log is; the ledger now lists it so. `s8`, `s9`, and `s10` (`pueue` 64 to 66) each depended on the stage before and did not start; no deal of slots 8, 9, or 10 was played, and those slots are unopened and keep their numbers.
+
+On 2026-12-21, the agent reading the queue (Claude) breached the rule that "nobody reads a partial log." While listing the result files of the matched arm to read the timing run, it printed `match.log` along with the timing logs, and so saw the harness's summary of the invalidated run: `E` minus `M44-20` at -0.205 ± 0.320 points per deal, 95% interval [-0.832, +0.421], 2,026 of 4,000 deals differing, wins 25.02% against 24.88%. `match.tsv` was not opened or analysed. This happened after both primary verdicts were committed. The figure is recorded here so that the record is complete; it is not a result of this study and is not to be reported as one.
+
+The comparison is secondary and descriptive, with no verdict and outside the Bonferroni family. The rerun's deals are fixed by the seeds of a fresh slot, its size (4,000) and its analysis were fixed before any of this, and nothing in the policies or the harness is changed by the fix.
+
+In this commit, the stage's run is named `match-score` and moved to slot 15 (seed base `1000150000000`, 4,000 deals), the runner's ledger drops slot 14 so that it refuses it, and extensions now start at slot 16. The rerun and the three secondaries need a new export, since the fix must be exported. Since `15d9170`, `main` has gained changes under `src/` (a rule variant, 大肚胡牌, and the hint's chance to win), so an export of `main` would build the secondaries' harness from other sources than the primaries'. Nothing is queued until the maintainer chooses the export.
 
 ## Ordered Execution Checklist
 

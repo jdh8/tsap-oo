@@ -47,7 +47,8 @@ SLOTS = {
     10: 4008,
     12: 12,
     13: 400,
-    14: 4000,
+    # 14 is burnt: its run was named "match", and match-time had saved match.json.
+    15: 4000,
 }
 
 
@@ -247,7 +248,7 @@ def matched(stage):
         ratio = costs["M44-20"] / costs["E"]
         save("match.json", {"ratio": ratio, "matched": 0.9 <= ratio <= 1.1})
     else:
-        versus("match", 14, 4000, "M44-20")
+        versus("match-score", 15, 4000, "M44-20")
 
 
 def secondary(stage):
