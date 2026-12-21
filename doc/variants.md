@@ -820,10 +820,9 @@ and `Eval` tables stand as is, and nothing is measured.**
   is inside its limit here passes.  One over it here is timed again on the
   M4, which decides; one over it there gets a budget or a lower gate, timed
   again, before the next release.
-- **What is owed.**  國粹天天樂 quoted and dated, and the lock's sources
-  carried from `../susik/research/locked-sets.md` into
-  `../tsap-oo-book/research/`; any measurement under the rule; timing against
-  the one-second limit.
+- **What is owed.**  The timing above; any measurement of play under the
+  rule.  The sources are in `../tsap-oo-book/research/locked-triplets.md`:
+  國粹天天樂's rule is one player's observation, with no written rule found.
 
 ## What 8 胡 lacks
 
