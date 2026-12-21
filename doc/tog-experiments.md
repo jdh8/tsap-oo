@@ -455,6 +455,62 @@ From 2026-12-21 22:23 to 23:01, `pueue` job 77 (`tog-s10`, command `python3 -u a
 
 This run is secondary and descriptive, outside the Bonferroni family, and carries no verdict (the harness prints its own `Verdict:` line for every run, which carries no decision here); its 95% interval lies above zero and contains P1's estimate, and the result is descriptive and bound to this opponent pool. With this, every stage queued from the declaration (`check`, `c1`, `c2`, `match-time`, `match-score`, `s8`, `s9`, `s10`) has been run and read; what remains is the mechanism studies on slot 11, which wait for their own declaration.
 
+### Mechanism studies: declaration
+
+This declaration is dated 2026-12-22, before slot 11 is played, with P1 (`71abe5b`) and P2 (`2ff3e96`) locked and committed per the 2026-12-19 amendments; losing deals may be inspected. These descriptive studies carry no verdict and sit outside the Bonferroni family; as planned, regret measures reference-model agreement, while only paired games establish playing strength.
+
+Export `c453a1b6c2` (`c453a1b6c2a1b45c0f6df1647c70a184c40d53e5`, unsigned, off `main`, local tag `tog-export-4`, child of `5d481b3478`/`tog-export-3`) goes to `~/ab/tsap-oo-tog-c453a1b6c2/`. Only `ab/tog.py` (SHA-256 `e1058f1432716b364a6bbaeb83ea2f6fc284ef73c630348ea222c5dab2cea2ff`) and `examples/eval.rs` (`81e77f472cae56d0a6d1efe77b2288d8429db19087a976adf9e1a5ff10a3ccb8`) differ from the third export; `src/`, `ab/src/`, the three `Cargo.lock` files and `src/eval-16.bin` remain the primaries', and a signed commit is owed as before. Views are seat 1's claim and discard decisions in slot 11's 500 rounds (`[1000110000000, 1000110000500)`, dealer `i mod 4`), playing gate-14 `ExpectBot` (`examples/eval.rs`) against `HHH`, cards counted by the gate.
+
+Stages queue serially via `pueue` on the same Apple M4 (each on prior success) as `python3 -u ab/tog.py STAGE`; analysis is `python3 -u ab/tog.py m-read`.
+
+| Stage | Command / role | M4 time |
+| --- | --- | --- |
+| `check` | Rerun harness checks. | |
+| `m-check` | Build example, lock hash in `m-ready.json` (later stages refuse others), run probes on 12 slot 12 rounds; four replaying digests and `floor` picks/shapes must agree. | |
+| `m-label` | `eval label 2000 1795800000` | ~2.4 h (8,466 s, batch 3) |
+| `m-train` | `eval train labels eval 20 1 4 16` | <2 min |
+| `m-leaf` | `eval loss 500 1000110000000` (all cores) | ~40 min (2,266 s, 3 tables, batch 3) |
+| `m-audit` | `eval audit 50 1000110000000 500` (1 thread) | ~15 min (4.1 GB resident peak; 16 GB) |
+| `m-dag` | `eval dag 500 1000110000000` (1 thread) | ~2 min |
+| `m-floor-time` | `eval floor 500 1000110000000`, `THREADS=1 EXACT=0` | ~11 min |
+| `m-floor` | `eval floor 500 1000110000000` (all cores) | ~20 min |
+
+Probes log one row per decision:
+
+- `m-leaf` (11-20 cards) references the full-depth graph with default ceiling pruning and `Discards::Loose` from 18 cards under `Outlook::new` (h times 1.5, default), logging regret, pick mismatch, and exact-graph-held leaf count, summed error and summed squared error against exact curves for `HeuristicBot`'s first choice and each table at depths 0, 1, 2 (`m-train` gives byte sizes).
+- `m-audit` compares reference against `Discards::All` on the first 50 deal-ordered decisions at >=18 cards (all if fewer): node counts, max answer-value difference, best-answer change and `Loose`'s regret under `All`.
+- `m-dag` (<=14 cards, full depth) compares a shared all-roots graph against per-root graphs with identical pruning (nodes, edges, build/sweep time, max root difference) and `Prune.generals` `None` against `Some(1)` (same metrics, per-root differences, best-answer shift, pruned regret under unpruned values); shared/separate root differences over `1e-9` are investigated before reading a speed-up.
+- `m-floor-time` (latency) and `m-floor` (regret, 11-20 cards) compare shipped `E` (`BUDGET=8000000`) against `BUDGET=0` on pick, time, nodes, deepest claim layer and leaves; `m-floor` adds reference regret for both and `HeuristicBot`'s first choice.
+
+Analysis is fixed in `mechanisms` (`ab/tog.py`), tried on 6 off-ledger uncounted rounds (seed base 1) where the four replaying probes matched digests in `main` and the export. Card bands are 11-14, 15-17, 18-20, 11-20 (`m-dag`: <=10, 11-14, <=14). Intervals sum decisions per deal (empty deals count zero), using deal-sum ratios with linearized standard errors for rates and per-decision means; leaf RMSE and bias are pooled without intervals. Picks "at a cost" exceed `1e-9` regret. Latency (mean, p50, p95, p99, max, count over 500 ms) comes from `m-floor-time` only. Under the amendments of 2026-12-19, an external stop with nothing read restarts slot 11 from an empty log; a code or protocol defect burns slot 11 for slot 16.
+
+Departures from the plan's "Mechanism Studies" section:
+
+1. All probes are modes of `examples/eval.rs` (`examples/nodes.rs` unchanged); instead of one-time capture, each replays deterministically and prints a seat 1 decision digest (unseen cards, draws left, card count, answer roots), checked by `m-read` across the four runs.
+2. D=1, 4, 16 tables are retrained in the export (not from 2026-11-19) to match labels, held-out split (rounds leaving 9 mod 10) and 20 epochs without slot 11 selection, from the 2,000 historical off-ledger rounds `[1795800000, 1795802000)` behind `src/eval-16.bin` (`doc/eval.md`, batch 3), disjoint from all slots. Retrained D=16 is compared byte for byte with `src/eval-16.bin` and reported; if different, `src/eval-16.bin` (`E`'s table) joins `m-leaf` as a fourth table.
+3. `m-leaf` and `m-audit` use that h times 1.5 outlook; `m-dag` and floor use `ExpectBot::new`'s unscaled measured h at `Rules::new` (as shipped), with floor regret also under h times 1.5.
+4. In `m-dag`, both sides call `Graph::new` (starting tables per call), so separate graphs pay startup per root while node/edge counts stay unaffected; build order alternates by decision.
+5. In floor, both bots answer at gate-14 views (not their own lines), persisting per round and alternating order by decision; shapes are rebuilt with the bot's pruning (3 claims deep at <=18 cards, 2 beyond, with/without budget), not read from the bot, and `m-floor` times are unused.
+6. Deferred optional studies (untied symmetries, K sweep, other rule variants) are omitted.
+
+```toml
+declaration_date = "2026-12-22"
+git_revision = "c453a1b6c2a1b45c0f6df1647c70a184c40d53e5"
+parent_export = "5d481b3478090d1a2474944c6c86fa01f145626d"
+configs_sha256 = "e1058f1432716b364a6bbaeb83ea2f6fc284ef73c630348ea222c5dab2cea2ff" # ab/tog.py
+probe_sha256 = "81e77f472cae56d0a6d1efe77b2288d8429db19087a976adf9e1a5ff10a3ccb8" # examples/eval.rs
+views_seed_interval = "[1000110000000, 1000110000500)"
+smoke_seed_interval = "[1000120000000, 1000120000012)"
+labels_seed_interval = "[1795800000, 1795802000)"
+label_rounds = 2000
+train_epochs = 20
+train_dims = [1, 4, 16]
+audit_decisions = 50
+queue_order = ["check", "m-check", "m-label", "m-train", "m-leaf", "m-audit", "m-dag", "m-floor-time", "m-floor"]
+analysis_command = "python3 -u ab/tog.py m-read"
+invalidated_j_slots = [14]
+```
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

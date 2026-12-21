@@ -231,6 +231,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Secondary `tog-s10`, frozen SHA `5d481b3478`, slot 10, seed base `1000100000000`, 4,008
   deals, `K = 0`: `E` minus `M16-20` under mixed `H`, `G`, `E` bystanders
   +1.2043 ± 0.3259, 95% CI [+0.5656, +1.8431]; descriptive; no play change.
+- `examples/eval.rs` gains `audit`, `dag`, `floor`, a per-decision `loss`
+  log (`LOG`), `THREADS` and a view digest; `ab/tog.py` gains `m-check`,
+  `m-label`, `m-train`, `m-leaf`, `m-audit`, `m-dag`, `m-floor-time`,
+  `m-floor`, `m-read` and ledger slot 11; `doc/tog-experiments.md` declares
+  the slot 11 mechanism studies (2026-12-22) before any round is played.
 
 ### Changed
 
