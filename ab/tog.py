@@ -16,6 +16,7 @@ from statistics import fmean, stdev
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = ROOT / "ab/target/release/tsap-oo-ab"
+EVAL = ROOT / "target/release/examples/eval"
 OUT = ROOT.parent / "results"
 G = {"EXPECT": "new", "GATE_CARDS": 10}
 FIXED = {
@@ -45,6 +46,7 @@ SLOTS = {
     8: 4000,
     9: 4000,
     10: 4008,
+    11: 500,
     12: 12,
     13: 400,
     # 14 is burnt: its run was named "match", and match-time had saved match.json.
@@ -287,6 +289,249 @@ def analyze(name):
     return result
 
 
+def seeds(slot, n):
+    if not 0 < n <= SLOTS.get(slot, 0):
+        raise ValueError((slot, n))
+    return 10**12 + slot * 10**7
+
+
+def probe(name, args, log=True, **env):
+    """One mode of examples/eval.rs, its rows a decision in NAME.tsv."""
+    env = {k: str(v) for k, v in env.items()}
+    if log:
+        env["LOG"] = str(OUT / (name + ".tsv"))
+    cmd = ["/usr/bin/time", "-l" if sys.platform == "darwin" else "-v", str(EVAL), *map(str, args)]
+    print(name, cmd, env, flush=True)
+    save(name + ".run.json", {"command": cmd, "env": env, "binary": digest(EVAL)})
+    with (OUT / (name + ".log")).open("x") as out:
+        start = time.monotonic()
+        subprocess.run(cmd, env=env, check=True, stdout=out, stderr=subprocess.STDOUT)
+        elapsed = time.monotonic() - start
+    lines = (OUT / (name + ".log")).read_text().splitlines()
+    views = [line.split()[1] for line in lines if line.startswith("views ")]
+    result = {"seconds": elapsed, "views": views[0] if views else None}
+    if log:
+        result["sha256"] = digest(OUT / (name + ".tsv"))
+    save(name + ".json", result)
+    print(name, result, flush=True)
+    return result
+
+
+def table(name):
+    with (OUT / (name + ".tsv")).open() as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+SHAPE = ["seed", "kind", "cards", "depth", "budget_pick", "floor_pick"] + [
+    f"{bot}_{x}" for bot in ("budget", "floor") for x in ("nodes", "depth", "leaves")
+]
+
+
+def same_picks(a, b):
+    """Whether two runs of `floor` saw the same decisions answered the same way."""
+    return [[r[k] for k in SHAPE] for r in table(a)] == [[r[k] for k in SHAPE] for r in table(b)]
+
+
+# The rounds src/eval-16.bin was learnt on (doc/eval.md, batch 3).
+LABELS = 1795800000
+
+
+def mechanism(stage):
+    base, n = seeds(11, 500), 500
+    labels, shipped = OUT / "labels.bin", ROOT / "src/eval-16.bin"
+    if stage == "m-check":
+        subprocess.run(["cargo", "build", "--locked", "--release", "--example", "eval"], check=True)
+        save("m-ready.json", digest(EVAL))
+        smoke = seeds(12, 12)
+        runs = [
+            probe("m-smoke-leaf", ["loss", 12, smoke, "src/eval-16.bin"]),
+            probe("m-smoke-dag", ["dag", 12, smoke], THREADS=1),
+            probe("m-smoke-floor-time", ["floor", 12, smoke], THREADS=1, EXACT=0),
+            probe("m-smoke-floor", ["floor", 12, smoke]),
+        ]
+        probe("m-smoke-audit", ["audit", 2, smoke, 12])
+        if len({r["views"] for r in runs}) != 1 or not same_picks(
+            "m-smoke-floor-time", "m-smoke-floor"
+        ):
+            raise RuntimeError("the probes read different views")
+    elif load("m-ready.json") != digest(EVAL):
+        raise ValueError("Binary changed")
+    elif stage == "m-label":
+        probe("m-label", ["label", 2000, LABELS, labels], log=False)
+        save("m-labels.json", digest(labels))
+    elif stage == "m-train":
+        if load("m-labels.json") != digest(labels):
+            raise ValueError("Labels changed")
+        probe("m-train", ["train", labels, OUT / "eval", 20, 1, 4, 16], log=False)
+        tables = {
+            str(d): {"sha256": digest(path), "bytes": path.stat().st_size}
+            for d in (1, 4, 16)
+            for path in [OUT / f"eval-{d}.bin"]
+        }
+        tables["shipped"] = {"sha256": digest(shipped), "bytes": shipped.stat().st_size}
+        tables["same"] = tables["16"]["sha256"] == tables["shipped"]["sha256"]
+        save("m-tables.json", tables)
+    elif stage == "m-leaf":
+        tables = load("m-tables.json")
+        paths = [f"../results/eval-{d}.bin" for d in (1, 4, 16)]
+        if any(digest(ROOT / p) != tables[d]["sha256"] for p, d in zip(paths, "1 4 16".split())):
+            raise ValueError("Tables changed")
+        # The table E reads is reported too where the retrained one is another.
+        probe("m-leaf", ["loss", n, base, *paths, *([] if tables["same"] else ["src/eval-16.bin"])])
+    elif stage == "m-audit":
+        probe("m-audit", ["audit", 50, base, n], THREADS=1)
+    elif stage == "m-dag":
+        probe("m-dag", ["dag", n, base], THREADS=1)
+    elif stage == "m-floor-time":
+        probe("m-floor-time", ["floor", n, base], THREADS=1, EXACT=0)
+    else:
+        probe("m-floor", ["floor", n, base])
+
+
+def mean_se(xs):
+    return [fmean(xs), stdev(xs) / math.sqrt(len(xs))]
+
+
+def ratio(num, den):
+    """A ratio of two sums over deals; its SE is linearized over the deals."""
+    if not sum(den):
+        return None
+    r = sum(num) / sum(den)
+    return [r, stdev([a - r * b for a, b in zip(num, den)]) / math.sqrt(len(den)) / fmean(den)]
+
+
+def mechanisms(base=10**12 + 11 * 10**7, n=500):
+    """The analysis of the mechanism probes, from the per-decision logs alone.
+
+    Every interval is over deals: a deal's decisions are summed first, and a
+    deal with no decision in a band counts zero.
+    """
+
+    def deals(rows, value=lambda r: 1.0):
+        sums = [0.0] * n
+        for r in rows:
+            sums[int(r["seed"]) - base] += value(r)
+        return sums
+
+    def band(rows, lo, hi):
+        return [r for r in rows if lo <= int(r["cards"]) <= hi]
+
+    def num(key):
+        return lambda r: float(r[key])
+
+    def cost(key):
+        return lambda r: float(float(r[key]) > 1e-9)
+
+    out = {}
+    runs = ("m-leaf", "m-dag", "m-floor-time", "m-floor")
+    views = {name: load(name + ".json")["views"] for name in runs}
+    out["views"] = dict(
+        views,
+        same=len(set(views.values())) == 1,
+        same_picks=same_picks("m-floor-time", "m-floor"),
+    )
+
+    rows = table("m-leaf")
+    out["leaf"] = leaf = {}
+    for lo, hi in [(11, 14), (15, 17), (18, 20), (11, 20)]:
+        at = band(rows, lo, hi)
+        greedy = deals([r for r in at if r["table"] == "H"], num("regret"))
+        for key in sorted({(r["table"], r["k"]) for r in at}):
+            mine = [r for r in at if (r["table"], r["k"]) == key]
+            count, regret = deals(mine), deals(mine, num("regret"))
+            values = sum(float(r["values"]) for r in mine)
+            leaf[f"{lo}-{hi} {key[0]} k={key[1]}"] = {
+                "decisions": len(mine),
+                "regret_per_deal": mean_se(regret),
+                "regret_per_decision": ratio(regret, count),
+                "greedy_less_this_per_deal": mean_se([a - b for a, b in zip(greedy, regret)]),
+                "differs": ratio(deals(mine, num("differs")), count),
+                "differs_at_a_cost": ratio(deals(mine, cost("regret")), count),
+                "leaf_values": values,
+                "leaf_rmse": values and math.sqrt(sum(float(r["square"]) for r in mine) / values),
+                "leaf_bias": values and sum(float(r["error"]) for r in mine) / values,
+            }
+    out["tables"] = load("m-tables.json")
+
+    rows = table("m-audit")
+    out["audit"] = {
+        "decisions": len(rows),
+        "shifts": sum(int(r["shift"]) for r in rows),
+        "regret_mean": fmean(float(r["regret"]) for r in rows),
+        "regret_max": max(float(r["regret"]) for r in rows),
+        "gap_mean": fmean(float(r["gap"]) for r in rows),
+        "gap_max": max(float(r["gap"]) for r in rows),
+        "all_over_loose_nodes": sum(int(r["all_nodes"]) for r in rows)
+        / sum(int(r["loose_nodes"]) for r in rows),
+        "greedy_regret_loose": fmean(float(r["greedy_regret_loose"]) for r in rows),
+        "greedy_regret_all": fmean(float(r["greedy_regret_all"]) for r in rows),
+    }
+
+    rows = table("m-dag")
+    out["dag"] = dag = {}
+    for lo, hi in [(0, 10), (11, 14), (0, 14)]:
+        at = band(rows, lo, hi)
+        roots = sum(int(r["roots"]) for r in at)
+        cell = dag[f"{lo}-{hi}"] = {
+            "decisions": len(at),
+            "roots": roots,
+            "apart_gaps_over_1e-9": sum(float(r["apart_gap"]) > 1e-9 for r in at),
+            "apart_gap_max": max(float(r["apart_gap"]) for r in at),
+            "whole_gap_max": max(float(r["whole_gap"]) for r in at),
+            "whole_error_mean": sum(float(r["whole_error"]) for r in at) / roots,
+            "whole_error_rms": math.sqrt(sum(float(r["whole_square"]) for r in at) / roots),
+            "whole_shifts": sum(int(r["whole_shift"]) for r in at),
+            "whole_shifts_at_a_cost": sum(float(r["whole_regret"]) > 1e-9 for r in at),
+            "whole_regret_per_decision": ratio(deals(at, num("whole_regret")), deals(at)),
+            "whole_regret_max": max(float(r["whole_regret"]) for r in at),
+        }
+        for other in ("apart", "whole"):
+            for x in ("nodes", "edges", "build", "sweep"):
+                cell[f"{other}_over_shared_{x}"] = ratio(
+                    deals(at, num(f"{other}_{x}")), deals(at, num(f"shared_{x}"))
+                )
+            cell[f"{other}_over_shared_time"] = ratio(
+                deals(at, lambda r: float(r[f"{other}_build"]) + float(r[f"{other}_sweep"])),
+                deals(at, lambda r: float(r["shared_build"]) + float(r["shared_sweep"])),
+            )
+
+    rows, timed = table("m-floor"), table("m-floor-time")
+    out["floor"] = floor = {}
+    for lo, hi in [(11, 14), (15, 17), (18, 20), (11, 20)]:
+        at, clock = band(rows, lo, hi), band(timed, lo, hi)
+        count = deals(at)
+        cell = floor[f"{lo}-{hi}"] = {
+            "decisions": len(at),
+            "picks_differ": ratio(
+                deals(at, lambda r: float(r["budget_pick"] != r["floor_pick"])), count
+            ),
+            "budget_over_floor_ns": ratio(
+                deals(clock, num("budget_ns")), deals(clock, num("floor_ns"))
+            ),
+        }
+        for bot in ("budget", "floor"):
+            ms = sorted(int(r[bot + "_ns"]) / 1e6 for r in clock)
+            cell[bot] = dict(
+                {f"p{p}_ms": ms[math.ceil(len(ms) * p / 100) - 1] for p in (50, 95, 99)},
+                mean_ms=fmean(ms),
+                max_ms=ms[-1],
+                over500=sum(t > 500 for t in ms),
+                depth=ratio(deals(at, num(bot + "_depth")), count),
+                nodes=ratio(deals(at, num(bot + "_nodes")), count),
+                read_to_the_end=ratio(deals(at, lambda r: float(r[bot + "_leaves"] == "0")), count),
+            )
+        for scale in ("", "_scaled"):
+            for bot in ("greedy", "budget", "floor"):
+                key = f"{bot}_regret{scale}"
+                cell[key + "_per_deal"] = mean_se(deals(at, num(key)))
+                cell[key + "_per_decision"] = ratio(deals(at, num(key)), count)
+            pair = [deals(at, num(f"{bot}_regret{scale}")) for bot in ("floor", "budget")]
+            cell[f"floor_less_budget_regret{scale}_per_deal"] = mean_se(
+                [a - b for a, b in zip(*pair)]
+            )
+    return out
+
+
 def calibrate():
     for name, cfg in (FIXED | GRID).items():
         run("cal-" + name, 1, 400, cfg, timed=True)
@@ -365,6 +610,10 @@ if __name__ == "__main__":
         matched(stage)
     elif stage in ("s8", "s9", "s10"):
         secondary(stage)
+    elif stage.startswith("m-") and stage != "m-read":
+        mechanism(stage)
+    elif stage == "m-read":
+        print(json.dumps(mechanisms(), indent=2), flush=True)
     elif stage == "read":
         for path in sorted(OUT.glob("*.tsv")):
             if "delta" in path.open().readline():

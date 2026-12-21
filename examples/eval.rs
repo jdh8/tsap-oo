@@ -17,11 +17,32 @@
 //!   the best by the exact values, beside `HeuristicBot`'s first choice, and
 //!   the leaves' error against their exact curves.
 //!
+//! The mechanism probes of `doc/tog-experiments.md` read the same decisions,
+//! each writing a row a decision to the file `LOG` names:
+//!
+//! - `loss` with `LOG`: what each table's choice gives up at each depth,
+//!   whether it is the exact graph's, and its leaves' error.
+//! - `audit` builds, for the first decisions at 18 cards or more, the graph
+//!   that tries every discard beside the `Loose` one the labels use.
+//! - `dag` builds, at 14 cards or fewer, one graph from every root beside a
+//!   graph from each, and the graph that no ceiling prunes.
+//! - `floor` asks the desktop's bot and the same bot without its budget:
+//!   what each picks, how long it takes and how deep its graph goes, and
+//!   unless `EXACT=0` what the pick gives up by the exact graph.
+//!
 //! ```sh
 //! cargo run --release --example eval -- label [rounds] [seed base] [labels]
 //! cargo run --release --example eval -- train [labels] [prefix] [epochs] [dims...]
 //! cargo run --release --example eval -- loss [rounds] [seed base] [tables...]
+//! cargo run --release --example eval -- audit [decisions] [seed base] [rounds at most]
+//! cargo run --release --example eval -- dag [rounds] [seed base]
+//! cargo run --release --example eval -- floor [rounds] [seed base]
 //! ```
+//!
+//! Every mode but `train` and `audit` prints a digest of every decision of
+//! seat 1 it played through: two runs with one digest read the same views.
+//! `THREADS` (default every core) is how many rounds run at once; a probe
+//! that times runs with 1.
 //!
 //! `PLAYERS` (default 4) is the table's size, `THRESHOLD` (default 10) the
 //! 胡 to win, `BASE` the 底 the values are paid with (none unless set), and
@@ -32,7 +53,9 @@ use rand::rngs::SmallRng;
 use rand::{RngExt as _, SeedableRng as _};
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::io::{BufReader, BufWriter, Write as _};
+use std::ops::RangeInclusive;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
@@ -53,17 +76,25 @@ const PER_DEPTH: usize = 64;
 /// The roots of each answer, `HeuristicBot`'s order first
 type Groups = Vec<Vec<(Hand, u32)>>;
 
+/// One answer to a decision
+#[derive(Clone, Copy, PartialEq)]
+enum Answer {
+    Claim(Claim),
+    Discard(Card),
+}
+
 /// What one decision needs: the live cards, the draws left, its card count
-/// and its answers
+/// and its answers, each with its roots
 struct Spot {
     live: Hand,
     draws: usize,
     cards: usize,
+    answers: Vec<Answer>,
     groups: Groups,
 }
 
 impl Spot {
-    fn new(view: &View<'_>, cards: usize, groups: Groups) -> Self {
+    fn new(view: &View<'_>, cards: usize, answers: Vec<Answer>, groups: Groups) -> Self {
         let shown = Seat::ALL
             .into_iter()
             .flat_map(|seat| view.exposed(seat))
@@ -74,6 +105,7 @@ impl Spot {
             live: shown.fold(Hand::FULL - view.hand(), Hand::without),
             draws: view.pile_len().saturating_sub(view.rules().dead()),
             cards,
+            answers,
             groups,
         }
     }
@@ -118,7 +150,7 @@ struct Hook<F> {
     each: F,
 }
 
-impl<F: FnMut(&View<'_>, Spot)> Strategy for Hook<F> {
+impl<F: FnMut(&View<'_>, Option<&ClaimOptions>, Spot)> Strategy for Hook<F> {
     fn claim(&mut self, view: &View<'_>, options: &ClaimOptions) -> Claim {
         let mut claims: Vec<Claim> = self
             .greedy
@@ -155,20 +187,28 @@ impl<F: FnMut(&View<'_>, Spot)> Strategy for Hook<F> {
                     .collect()
             })
             .collect();
-        (self.each)(view, Spot::new(view, hand.len(), groups));
+        let answers = claims.into_iter().map(Answer::Claim).collect();
+        (self.each)(
+            view,
+            Some(options),
+            Spot::new(view, hand.len(), answers, groups),
+        );
         self.bot.claim(view, options)
     }
 
     fn discard(&mut self, view: &View<'_>) -> Card {
         let hand = view.hand();
         let base = base(view);
-        let groups = self
-            .greedy
-            .discards(view)
-            .into_iter()
-            .map(|(card, _)| vec![(hand.without(card), base)])
+        let cards = self.greedy.discards(view);
+        let groups = cards
+            .iter()
+            .map(|&(card, _)| vec![(hand.without(card), base)])
             .collect();
-        (self.each)(view, Spot::new(view, hand.len() - 1, groups));
+        let answers = cards
+            .into_iter()
+            .map(|(card, _)| Answer::Discard(card))
+            .collect();
+        (self.each)(view, None, Spot::new(view, hand.len() - 1, answers, groups));
         self.bot.discard(view)
     }
 }
@@ -183,13 +223,17 @@ fn base(view: &View<'_>) -> u32 {
 }
 
 /// Play round `seed` and collect what `each` makes of seat 1's decisions at
-/// 11 to 20 cards
-fn play<T: 'static>(seed: u64, mut each: impl FnMut(&Rules, Spot) -> T + 'static) -> Vec<T> {
+/// `cards` cards, beside a digest of its every decision
+fn play<T: 'static>(
+    seed: u64,
+    cards: RangeInclusive<usize>,
+    mut each: impl FnMut(&View<'_>, Option<&ClaimOptions>, Spot) -> T + 'static,
+) -> (u64, Vec<T>) {
     let rules = rules();
     let mut rng = SmallRng::seed_from_u64(seed);
     let dealer = Seat::ALL[(seed % rules.players as u64) as usize];
     let round = Round::deal(rules, dealer, &mut rng);
-    let log = Rc::<RefCell<Vec<T>>>::default();
+    let log = Rc::<RefCell<(DefaultHasher, Vec<T>)>>::default();
     let sink = Rc::clone(&log);
     let mut seats =
         Seat::ALL.map(|_| Some(Box::new(HeuristicBot::new(&rules)) as Box<dyn Strategy>));
@@ -198,21 +242,56 @@ fn play<T: 'static>(seed: u64, mut each: impl FnMut(&Rules, Spot) -> T + 'static
             .with_outlook(outlook(&rules))
             .gated(GATE),
         greedy: HeuristicBot::new(&rules),
-        each: move |view: &View<'_>, spot: Spot| {
-            if (11..=20).contains(&spot.cards) {
-                sink.borrow_mut().push(each(view.rules(), spot));
+        each: move |view: &View<'_>, options: Option<&ClaimOptions>, spot: Spot| {
+            let mut log = sink.borrow_mut();
+            (spot.live, spot.draws, spot.cards, &spot.groups).hash(&mut log.0);
+            if cards.contains(&spot.cards) {
+                let made = each(view, options, spot);
+                log.1.push(made);
             }
         },
     }));
     let mut table = Table::new(round, seats);
     assert_eq!(table.run(), Ok(Step::Finished));
     drop(table);
-    log.take()
+    let (digest, made) = log.take();
+    (digest.finish(), made)
 }
 
-/// `f` on rounds `base..base + rounds` over every core, in round order
+/// What the rounds made, their digests printed as one
+fn views<T>(played: Vec<(u64, Vec<T>)>) -> Vec<Vec<T>> {
+    let mut digest = DefaultHasher::new();
+    played.iter().for_each(|round| round.0.hash(&mut digest));
+    println!("views {:016x}", digest.finish());
+    played.into_iter().map(|round| round.1).collect()
+}
+
+/// A row a decision of rounds `base..`, under `header`, to the file `LOG`
+/// names
+fn write_log(header: &str, base: u64, played: &[Vec<String>]) {
+    let path = std::env::var("LOG").expect("LOG names the log");
+    let mut log = BufWriter::new(std::fs::File::create_new(path).expect("a new log"));
+    writeln!(log, "seed\t{header}").expect("written");
+    for (seed, rows) in (base..).zip(played) {
+        for row in rows {
+            writeln!(log, "{seed}\t{row}").expect("written");
+        }
+    }
+    log.flush().expect("flushed");
+}
+
+/// The first of the best of `values`
+fn first_best(values: &[f64]) -> usize {
+    (0..values.len()).fold(0, |a, b| if values[b] > values[a] { b } else { a })
+}
+
+/// `f` on rounds `base..base + rounds` over `THREADS` threads (default
+/// every core), in round order
 fn spread<T: Send>(rounds: u64, base: u64, f: impl Fn(u64) -> T + Sync) -> Vec<T> {
-    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()) as u64;
+    let threads = std::env::var("THREADS").map_or_else(
+        |_| std::thread::available_parallelism().map_or(1, |n| n.get()) as u64,
+        |s| s.parse().expect("THREADS is a number"),
+    );
     let f = &f;
     let mut out: Vec<(u64, T)> = std::thread::scope(|scope| {
         let handles: Vec<_> = (0..threads)
@@ -314,12 +393,12 @@ impl Label {
 
 fn label(rounds: u64, base: u64, path: &str) {
     let start = Instant::now();
-    let labels: Vec<Vec<Vec<Label>>> = spread(rounds, base, |seed| {
+    let labels: Vec<Vec<Vec<Label>>> = views(spread(rounds, base, |seed| {
         let outlook = outlook(&rules());
         let mut rng = SmallRng::seed_from_u64(!seed);
         let round = (seed - base) as u32;
-        play(seed, move |rules, spot| {
-            let graph = spot.exact(rules);
+        play(seed, 11..=20, move |view, _, spot| {
+            let graph = spot.exact(view.rules());
             let mut nodes: Vec<usize> = graph.roots().iter().copied().filter(|&n| n > 0).collect();
             nodes.sort_unstable();
             nodes.dedup();
@@ -354,7 +433,7 @@ fn label(rounds: u64, base: u64, path: &str) {
                 })
                 .collect()
         })
-    });
+    }));
     let mut out = BufWriter::new(std::fs::File::create(path).expect("the labels file"));
     let (mut count, mut values, mut graphs) = (0, 0, 0);
     for label in labels.iter().flatten().flatten() {
@@ -653,6 +732,10 @@ struct Loss {
     regret: f64,
     /// By table and depth, what the shallow graph's choice gives up
     shallow: Vec<[f64; DEPTHS]>,
+    /// Whether the choice is another than the exact graph's, first
+    /// `HeuristicBot`'s
+    differs: bool,
+    differ: Vec<[bool; DEPTHS]>,
     fits: Vec<[Fit; DEPTHS]>,
     leaves: usize,
     nanos: u128,
@@ -666,10 +749,11 @@ fn loss(rounds: u64, base: u64, paths: &[String]) {
             .collect(),
     );
     let start = Instant::now();
-    let played: Vec<Vec<Loss>> = spread(rounds, base, |seed| {
+    let played: Vec<Vec<Loss>> = views(spread(rounds, base, |seed| {
         let outlook = outlook(&rules());
         let tables = Arc::clone(&tables);
-        play(seed, move |rules, spot| {
+        play(seed, 11..=20, move |view, _, spot| {
+            let rules = view.rules();
             let whole = spot.exact(rules);
             let index: HashMap<_, _> = (1..whole.len()).map(|n| (whole.state(n), n)).collect();
             let roots = spot.roots();
@@ -707,11 +791,14 @@ fn loss(rounds: u64, base: u64, paths: &[String]) {
                 .map(|n| exact.get(&n).copied().unwrap_or(0.0))
                 .collect();
             let truth = spot.by_group(whole.roots(), &root_values);
-            let top = truth.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            let right = first_best(&truth);
+            let top = truth[right];
             let mut out = Loss {
                 cards: spot.cards,
                 regret: top - truth[0],
                 shallow: vec![[0.0; DEPTHS]; tables.len()],
+                differs: right != 0,
+                differ: vec![[false; DEPTHS]; tables.len()],
                 fits: vec![Default::default(); tables.len()],
                 leaves: 0,
                 nanos: 0,
@@ -734,9 +821,9 @@ fn loss(rounds: u64, base: u64, paths: &[String]) {
                     out.leaves += leaves.len();
                     let values = graph.values_with(&outlook, spot.draws, Payoff::Points, &curves);
                     let picked = spot.by_group(graph.roots(), &values);
-                    let chosen =
-                        (0..picked.len()).fold(0, |a, b| if picked[b] > picked[a] { b } else { a });
+                    let chosen = first_best(&picked);
                     out.shallow[e][k] = top - truth[chosen];
+                    out.differ[e][k] = chosen != right;
                     let fit = &mut out.fits[e][k];
                     for (&(i, _), truth) in known.iter().zip(truths) {
                         let cards = graph.state(leaves[i]).0.len();
@@ -748,7 +835,41 @@ fn loss(rounds: u64, base: u64, paths: &[String]) {
             }
             out
         })
-    });
+    }));
+    if std::env::var_os("LOG").is_some() {
+        let rows: Vec<Vec<String>> = played
+            .iter()
+            .map(|round| {
+                let mut rows = Vec::new();
+                for (i, x) in round.iter().enumerate() {
+                    let (cards, differs) = (x.cards, u8::from(x.differs));
+                    rows.push(format!(
+                        "{i}\t{cards}\tH\t\t{}\t{differs}\t0\t0\t0",
+                        x.regret
+                    ));
+                    for (e, path) in paths.iter().enumerate() {
+                        for k in 0..DEPTHS {
+                            let fit = &x.fits[e][k];
+                            rows.push(format!(
+                                "{i}\t{cards}\t{path}\t{k}\t{}\t{}\t{}\t{}\t{}",
+                                x.shallow[e][k],
+                                u8::from(x.differ[e][k]),
+                                fit.n,
+                                fit.y - fit.x,
+                                fit.yy - 2.0 * fit.xy + fit.xx
+                            ));
+                        }
+                    }
+                }
+                rows
+            })
+            .collect();
+        write_log(
+            "decision\tcards\ttable\tk\tregret\tdiffers\tvalues\terror\tsquare",
+            base,
+            &rows,
+        );
+    }
     let all: Vec<&Loss> = played.iter().flatten().collect();
     let (leaves, nanos): (usize, u128) = (
         all.iter().map(|x| x.leaves).sum(),
@@ -883,6 +1004,222 @@ fn loss(rounds: u64, base: u64, paths: &[String]) {
     }
 }
 
+/// A graph's nodes and edges, the nanoseconds to build it and to sweep it,
+/// and its roots' values
+fn measure(
+    rules: &Rules,
+    spot: &Spot,
+    roots: &[(Hand, u32)],
+    prune: Prune,
+    outlook: &Outlook,
+) -> ([u128; 4], Vec<f64>) {
+    let start = Instant::now();
+    let graph = Graph::new(rules, spot.live, roots, prune);
+    let built = start.elapsed().as_nanos();
+    let values = graph.values(outlook, spot.draws, Payoff::Points);
+    let swept = start.elapsed().as_nanos() - built;
+    let size = [graph.len() as u128 - 1, graph.edges() as u128, built, swept];
+    (size, graph.roots().iter().map(|&n| values[n]).collect())
+}
+
+fn dag(rounds: u64, base: u64) {
+    let played = views(spread(rounds, base, |seed| {
+        let outlook = ExpectBot::new(&rules()).outlook_mut().clone();
+        let mut turn = 0;
+        play(seed, 0..=14, move |view, _, spot| {
+            let rules = view.rules();
+            let roots = spot.roots();
+            let apart = || {
+                let mut sum = [0; 4];
+                let mut values = Vec::new();
+                for root in &roots {
+                    let (size, value) = measure(rules, &spot, &[*root], Prune::default(), &outlook);
+                    sum.iter_mut().zip(size).for_each(|(a, b)| *a += b);
+                    values.extend(value);
+                }
+                (sum, values)
+            };
+            let shared = || measure(rules, &spot, &roots, Prune::default(), &outlook);
+            // Whichever is built second finds the cache warm: they take turns
+            turn += 1;
+            let ((one, pruned), (each, alone)) = if turn % 2 == 0 {
+                (shared(), apart())
+            } else {
+                let apart = apart();
+                (shared(), apart)
+            };
+            let none = Prune {
+                generals: None,
+                ..Prune::default()
+            };
+            let (whole, full) = measure(rules, &spot, &roots, none, &outlook);
+            let gap = |xs: &[f64]| {
+                pruned
+                    .iter()
+                    .zip(xs)
+                    .map(|(a, b)| (a - b).abs())
+                    .fold(0.0, f64::max)
+            };
+            let ids: Vec<usize> = (0..roots.len()).collect();
+            let truth = spot.by_group(&ids, &full);
+            let pick = first_best(&spot.by_group(&ids, &pruned));
+            let right = first_best(&truth);
+            let (sum, square) = pruned
+                .iter()
+                .zip(&full)
+                .map(|(a, b)| a - b)
+                .fold((0.0, 0.0), |x, d| (x.0 + d, x.1 + d * d));
+            let sizes = [one, each, whole]
+                .as_flattened()
+                .iter()
+                .fold(String::new(), |s, x| s + &format!("\t{x}"));
+            format!(
+                "{}\t{}\t{}{sizes}\t{}\t{}\t{sum}\t{square}\t{}\t{}",
+                spot.cards,
+                spot.groups.len(),
+                roots.len(),
+                gap(&alone),
+                gap(&full),
+                u8::from(pick != right),
+                truth[right] - truth[pick]
+            )
+        })
+    }));
+    write_log(
+        "cards\tanswers\troots\tshared_nodes\tshared_edges\tshared_build\tshared_sweep\tapart_nodes\tapart_edges\tapart_build\tapart_sweep\twhole_nodes\twhole_edges\twhole_build\twhole_sweep\tapart_gap\twhole_gap\twhole_error\twhole_square\twhole_shift\twhole_regret",
+        base,
+        &played,
+    );
+}
+
+/// The desktop's budget (`web/src/lib.rs`) and none
+const BUDGETS: [usize; 2] = [8_000_000, 0];
+
+fn floor(rounds: u64, base: u64) {
+    let exact = !std::env::var("EXACT").is_ok_and(|s| s == "0");
+    let played = views(spread(rounds, base, |seed| {
+        let rules = rules();
+        let mut bots = BUDGETS.map(|budget| {
+            ExpectBot::new(&rules)
+                .gated(0)
+                .shallow(Eval::of(&rules), 20)
+                .deeper(18)
+                .budget(budget)
+        });
+        let own = bots[0].outlook_mut().clone();
+        let mut scaled = own.clone();
+        scaled.end.iter_mut().for_each(|h| *h *= END_SCALE);
+        let mut turn = 0;
+        play(seed, 11..=20, move |view, options, spot| {
+            // Whichever answers second finds the cache warm: they take turns
+            turn += 1;
+            let (mut picks, mut nanos) = ([0; 2], [0; 2]);
+            for i in if turn % 2 == 0 { [0, 1] } else { [1, 0] } {
+                let start = Instant::now();
+                let answer = match options {
+                    Some(options) => Answer::Claim(bots[i].claims(view, options)[0].0),
+                    None => Answer::Discard(bots[i].discards(view)[0].0),
+                };
+                nanos[i] = start.elapsed().as_nanos();
+                picks[i] = spot
+                    .answers
+                    .iter()
+                    .position(|&a| a == answer)
+                    .expect("an answer of the decision");
+            }
+            // The graphs the bots built, as `ExpectBot::depth` has them
+            let roots = spot.roots();
+            let depth = if spot.cards <= 18 { 3 } else { 2 };
+            let shapes = BUDGETS.map(|budget| {
+                let prune = Prune {
+                    depth: Some(depth),
+                    budget,
+                    ..Prune::default()
+                };
+                let graph = Graph::new(view.rules(), spot.live, &roots, prune);
+                let deepest = (1..graph.len()).map(|n| graph.depth(n)).max().unwrap_or(0);
+                format!("\t{}\t{deepest}\t{}", graph.len() - 1, graph.leaves().len())
+            });
+            let mut row = format!(
+                "{}\t{}\t{depth}\t{}\t{}\t{}\t{}{}{}",
+                if options.is_some() {
+                    "claim"
+                } else {
+                    "discard"
+                },
+                spot.cards,
+                picks[0],
+                picks[1],
+                nanos[0],
+                nanos[1],
+                shapes[0],
+                shapes[1]
+            );
+            if exact {
+                let whole = spot.exact(view.rules());
+                for outlook in [&own, &scaled] {
+                    let values = whole.values(outlook, spot.draws, Payoff::Points);
+                    let truth = spot.by_group(whole.roots(), &values);
+                    let top = truth[first_best(&truth)];
+                    for pick in [0, picks[0], picks[1]] {
+                        row += &format!("\t{}", top - truth[pick]);
+                    }
+                }
+            }
+            row
+        })
+    }));
+    let mut header = "kind\tcards\tdepth\tbudget_pick\tfloor_pick\tbudget_ns\tfloor_ns\tbudget_nodes\tbudget_depth\tbudget_leaves\tfloor_nodes\tfloor_depth\tfloor_leaves".to_owned();
+    if exact {
+        header += "\tgreedy_regret\tbudget_regret\tfloor_regret\tgreedy_regret_scaled\tbudget_regret_scaled\tfloor_regret_scaled";
+    }
+    write_log(&header, base, &played);
+}
+
+fn audit(count: usize, base: u64, rounds: u64) {
+    let mut played = Vec::new();
+    let mut left = count;
+    for seed in base..base + rounds {
+        let outlook = outlook(&rules());
+        let (_, mut rows) = play(seed, 18..=20, move |view, _, spot| {
+            let all = Graph::new(view.rules(), spot.live, &spot.roots(), Prune::default());
+            let loose = spot.exact(view.rules());
+            let [truth, pruned] = [&all, &loose].map(|graph| {
+                let values = graph.values(&outlook, spot.draws, Payoff::Points);
+                spot.by_group(graph.roots(), &values)
+            });
+            let (right, pick) = (first_best(&truth), first_best(&pruned));
+            let gap = truth
+                .iter()
+                .zip(&pruned)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0, f64::max);
+            format!(
+                "{}\t{}\t{}\t{}\t{gap}\t{}\t{}\t{}\t{}",
+                spot.cards,
+                spot.groups.len(),
+                loose.len() - 1,
+                all.len() - 1,
+                u8::from(pick != right),
+                truth[right] - truth[pick],
+                pruned[pick] - pruned[0],
+                truth[right] - truth[0]
+            )
+        });
+        rows.truncate(left);
+        left -= rows.len();
+        played.push(rows);
+        if left == 0 {
+            break;
+        }
+    }
+    write_log(
+        "cards\tanswers\tloose_nodes\tall_nodes\tgap\tshift\tregret\tgreedy_regret_loose\tgreedy_regret_all",
+        base,
+        &played,
+    );
+}
+
 /// Mean and standard error of `xs`
 fn mean_se(xs: &[f64]) -> (f64, f64) {
     let n = xs.len() as f64;
@@ -910,6 +1247,9 @@ fn main() {
             );
         }
         Some("loss") => loss(num(1, 100), num(2, 0), &args[3..]),
-        _ => eprintln!("usage: eval label|train|loss ..."),
+        Some("audit") => audit(num(1, 50) as usize, num(2, 0), num(3, 100)),
+        Some("dag") => dag(num(1, 100), num(2, 0)),
+        Some("floor") => floor(num(1, 100), num(2, 0)),
+        _ => eprintln!("usage: eval label|train|loss|audit|dag|floor ..."),
     }
 }
