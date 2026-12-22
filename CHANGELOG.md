@@ -248,6 +248,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mechanism training `tog-m-train`, frozen SHA `c453a1b6c2`, 45.5 s, 20 epochs:
   209,120 held-out nodes, `D = 16` held-out RMSE 0.840 (`bd72c8a6…`) differed
   from `src/eval-16.bin` (`fc852975…`), which joined `m-leaf` (departure 2).
+- Mechanism leaf quality `tog-m-leaf`, frozen SHA `c453a1b6c2`, slot 11, 3,599
+  decisions (11-20 cards), 914.7 s: at `k = 2`, regret per decision 0.0131
+  (retrained `D = 16`), 0.0171 (`src/eval-16.bin`), 0.0242 (`D = 4`), 0.0702
+  (`D = 1`) vs `HeuristicBot` 0.1097; descriptive.
 
 ### Changed
 

@@ -549,6 +549,44 @@ On 2026-12-22 from 05:58:46 to 05:59:32 (45.5 seconds), `pueue` job 3 (`tog-m-tr
 
 Retrained `D = 16` was not byte-identical to `src/eval-16.bin`: both are 359,412 bytes, with SHA-256 `bd72c8a6…` against `fc852975…`. Batch 3 had trained the shipped table on 206,004 validation nodes to validation RMSE 0.78 (training 0.52); here 209,120 nodes were held out and held-out RMSE was 0.840 (training 0.529), indicating that the labels themselves differed from batch 3's despite coming from the same rounds. The source of the difference was not investigated. As declared (departure 2), `src/eval-16.bin` (`E`'s table) therefore joined `m-leaf` as a fourth table. Table byte footprints (the plan's "table byte footprint") were 22,632 bytes for `D = 1`, 89,988 bytes for `D = 4`, and 359,412 bytes for `D = 16`.
 
+### Mechanism studies: learned leaf quality
+
+On 2026-12-22 from 05:59:32 to 06:14:47 (914.7 seconds, against the declaration's estimate of about 40 minutes for three tables), `pueue` job 4 (`tog-m-leaf`, command `python3 -u ab/tog.py m-leaf` under `nice -n19`, running `eval loss 500 1000110000000` with four tables on all cores), queued after job 3, ran with peak resident memory 5.9 GB. Slot 11 consists of 500 rounds, seeds `[1000110000000, 1000110000500)`, with dealer `i mod 4`; the evaluated views are seat 1's claim and discard decisions playing gate-14 `ExpectBot` against `HHH`. Throughout the slot-11 studies, intervals are 95% (`z = 1.96`) over deals (each deal's decisions summed, with a deal having no decision in a band counted as zero), and "at a cost" means regret above `1e-9` points. This probe evaluated 3,599 decisions at 11-20 cards (1,106 at 11-14, 1,266 at 15-17, and 1,227 at 18-20) against the reference (full-depth graph, default ceiling pruning, `Discards::Loose` from 18 cards, and `Outlook::new` `h × 1.5`). Table A reports results over all of 11-20 cards by leaf table and search depth `k` (claims): regret per decision, rate of picks differing from the reference, rate at a cost, and leaf RMSE and bias against exact curves (pooled, without intervals). Table B reports regret per decision by card band.
+
+| Leaf | k | Regret per decision, 95% interval | Picks differ | Differ at a cost | Leaf RMSE | Leaf bias |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `HeuristicBot` | - | 0.1097 [0.0948, 0.1246] | 21.7% | 20.1% |  |  |
+| D = 1 | 0 | 0.1583 [0.1288, 0.1878] | 27.5% | 25.1% | 1.698 | +0.021 |
+| D = 1 | 1 | 0.1066 [0.0843, 0.1289] | 21.5% | 19.2% | 1.522 | -0.054 |
+| D = 1 | 2 | 0.0702 [0.0588, 0.0815] | 17.8% | 15.6% | 1.464 | -0.057 |
+| D = 4 | 0 | 0.1524 [0.1182, 0.1866] | 24.7% | 22.4% | 1.134 | -0.002 |
+| D = 4 | 1 | 0.0489 [0.0344, 0.0634] | 17.4% | 14.5% | 0.960 | +0.004 |
+| D = 4 | 2 | 0.0242 [0.0183, 0.0300] | 12.9% | 10.2% | 0.891 | +0.001 |
+| D = 16 (retrained) | 0 | 0.1327 [0.0911, 0.1742] | 20.4% | 17.9% | 0.886 | -0.047 |
+| D = 16 (retrained) | 1 | 0.0379 [0.0182, 0.0577] | 13.4% | 10.0% | 0.693 | -0.020 |
+| D = 16 (retrained) | 2 | 0.0131 [0.0090, 0.0172] | 9.1% | 5.9% | 0.599 | -0.014 |
+| `src/eval-16.bin` | 0 | 0.1168 [0.0881, 0.1455] | 20.0% | 17.6% | 1.245 | +0.403 |
+| `src/eval-16.bin` | 1 | 0.0415 [0.0295, 0.0536] | 14.8% | 11.3% | 1.101 | +0.415 |
+| `src/eval-16.bin` | 2 | 0.0171 [0.0127, 0.0214] | 10.1% | 7.1% | 1.082 | +0.451 |
+
+| Leaf | k | 11-14 | 15-17 | 18-20 |
+| --- | ---: | --- | --- | --- |
+| `HeuristicBot` | - | 0.1245 [0.0928, 0.1562] | 0.1018 [0.0779, 0.1257] | 0.1044 [0.0827, 0.1261] |
+| D = 1 | 0 | 0.2108 [0.1489, 0.2728] | 0.1646 [0.1186, 0.2107] | 0.1044 [0.0716, 0.1372] |
+| D = 1 | 1 | 0.1259 [0.0841, 0.1678] | 0.0939 [0.0678, 0.1199] | 0.1023 [0.0653, 0.1394] |
+| D = 1 | 2 | 0.0441 [0.0289, 0.0593] | 0.0677 [0.0497, 0.0858] | 0.0962 [0.0749, 0.1175] |
+| D = 4 | 0 | 0.2121 [0.1443, 0.2799] | 0.1495 [0.0886, 0.2105] | 0.1016 [0.0673, 0.1359] |
+| D = 4 | 1 | 0.0729 [0.0348, 0.1111] | 0.0371 [0.0238, 0.0504] | 0.0395 [0.0285, 0.0505] |
+| D = 4 | 2 | 0.0131 [0.0053, 0.0210] | 0.0148 [0.0094, 0.0202] | 0.0438 [0.0307, 0.0570] |
+| D = 16 (retrained) | 0 | 0.1740 [0.1115, 0.2364] | 0.1466 [0.0794, 0.2138] | 0.0811 [0.0454, 0.1168] |
+| D = 16 (retrained) | 1 | 0.0226 [0.0139, 0.0314] | 0.0492 [0.0179, 0.0805] | 0.0401 [0.0124, 0.0679] |
+| D = 16 (retrained) | 2 | 0.0083 [0.0012, 0.0155] | 0.0089 [0.0044, 0.0133] | 0.0217 [0.0130, 0.0305] |
+| `src/eval-16.bin` | 0 | 0.1683 [0.1128, 0.2239] | 0.1095 [0.0575, 0.1614] | 0.0778 [0.0444, 0.1113] |
+| `src/eval-16.bin` | 1 | 0.0329 [0.0215, 0.0443] | 0.0418 [0.0265, 0.0572] | 0.0490 [0.0210, 0.0770] |
+| `src/eval-16.bin` | 2 | 0.0100 [0.0050, 0.0150] | 0.0135 [0.0079, 0.0190] | 0.0271 [0.0171, 0.0371] |
+
+Search depth reduced regret for every table. At `k = 2`, retrained `D = 16` had the least regret over 11-20 cards (0.0131 points per decision), followed by `src/eval-16.bin` (0.0171), `D = 4` (0.0242), and `D = 1` (0.0702), against `HeuristicBot`'s first choice at 0.1097. At `k = 0`, no table's interval excluded `HeuristicBot`'s per-deal regret except `D = 1` and `D = 4`, which had more: per deal, `HeuristicBot` minus `D = 1` was -0.3500 [-0.5662, -0.1337], minus `D = 4` was -0.3076 [-0.5460, -0.0692], minus retrained `D = 16` was -0.1656 [-0.4729, +0.1417], and minus `src/eval-16.bin` was -0.0510 [-0.2627, +0.1606]. At `k = 2`, every table had less regret than `HeuristicBot`: per deal, `HeuristicBot` minus retrained `D = 16` was +0.6953 [+0.5860, +0.8046], and minus `src/eval-16.bin` was +0.6667 [+0.5606, +0.7728]. Leaf RMSE fell with `D` (about 1.46-1.70 for `D = 1`, 0.89-1.13 for `D = 4`, and 0.60-0.89 for retrained `D = 16`). The retrained tables had bias within ±0.06 points, whereas `src/eval-16.bin` read +0.40 to +0.45 points high against these `h × 1.5` curves, with RMSE 1.08-1.25; its labels and the outlook it was trained under were those of batch 3, not of this retrain. These results are descriptive: regret measures agreement with the reference model, not playing strength.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
