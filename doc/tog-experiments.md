@@ -527,6 +527,12 @@ The harness binary hash comparison is reported either way: the harness binary's 
 
 Dated note: on 2026-12-22, at the maintainer's word, the tags `tog-export-3`, `tog-export-3-signed`, `tog-export-4`, and `tog-export-4-signed` were pushed to the public repository; where this record calls them local tags, that described them when written. No commit on `main` has their trees, so the tags are kept.
 
+### Mechanism probes: build and smoke
+
+On 2026-12-22 from 05:03:30 to 05:05:11 (101 seconds), `pueue` job 1 (`tog-m-check`, command `python3 -u ab/tog.py m-check` under `nice -n19`), queued after job 0 in the fourth export (`~/ab/tsap-oo-tog-c453a1b6c2/`, revision `c453a1b6c2`), ran and passed. The stage built `examples/eval.rs` (`cargo build --locked --release --example eval`), locked the probe binary SHA-256 in `m-ready.json` (`12fc3315c563118ac7a05c669fc9806099b041a178b4b4c1d21569b0fa3be7b1`, 3,986,864 bytes; later stages refuse any other binary), and ran the five smoke probes on the 12 rounds of slot 12 (seed base `1000120000000`): `loss` with `src/eval-16.bin` (34.0 s), `dag` with one thread (2.0 s), `floor` with one thread and `EXACT=0` (13.3 s), `floor` on all cores (42.0 s), and `audit` of 2 decisions (5.7 s). The four replaying probes printed the same decision digest, `2a48fe058a603352`, and the two `floor` runs saw the same decisions answered the same way (picks, nodes, depths, and leaves), as the stage requires.
+
+The mechanism stages that follow all ran sequentially on 2026-12-22 in the same export under `nice -n19` and were read on 2026-12-22 with the beforehand-fixed `python3 -u ab/tog.py m-read`. By declaration, the mechanism studies are descriptive, carry no verdict, and lie outside the Bonferroni family; regret measures agreement with the reference model, and only paired games establish playing strength.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

@@ -239,6 +239,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Harness check `tog-check-4`, frozen SHA `c453a1b6c2`, slot 12, 28 s: identity
   checks, tests, and smoke timings passed (`E` 345.6 ms, `W` 233.8 ms); 20 logs
   and manifest hashes verified; 112-byte binary diff disclosed; tags pushed.
+- Mechanism smoke `tog-m-check`, frozen SHA `c453a1b6c2`, slot 12, 101 s: built
+  `examples/eval.rs` (`m-ready.json`, 3,986,864 bytes); all 5 smoke probes
+  passed with shared digest `2a48fe058a603352` and matching `floor` outputs.
 
 ### Changed
 
