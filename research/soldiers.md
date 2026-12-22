@@ -98,7 +98,7 @@ bot knows 點花, and no bot's play changes from this run.
 ## Limits
 
 - One table: four players, 10 胡, a 底 of 1, 點花.  The default settlement
-  was not measured.
+  is read below, with the same bots.
 - The opponents are `ExpectBot`s, and the spots are those they reach.
 - A straight line on the log of the ratio is a summary, not a model.
 - h = 13+ pools everything from 13 up.
@@ -125,3 +125,46 @@ cargo run --release --features peek --example soldiers -- 600000 1797840000 32 0
   ℓ ≈ 3.7, so 1.15 at h = 9 falling to 1.11 at 13.  A win at 12 胡 pays
   only 1.2 times one at 10 here, not 3 times.  Expected: the odd throw is
   better from a ratio of 1.5 at every h.
+
+## Read: the default settlement
+
+Under the default settlement (no 底, no 點花), a win pays its whole 胡 and a 相公 pays every seat 10. Pueue task `soldiers-plain` ran 10 h 46 min, frozen from the commit "Declare the soldiers rerun at the default settlement": 600,000 rounds, seed 1797840000, 32 reshuffles a spot, same bots as before. It produced 8,507 spots, of which 6,269 are plain spots from 6,248 rounds.
+
+Declared expectation: the odd throw is better from ratio 1.5 at every h, with arithmetic break-even falling from 1.15 at h = 9 to 1.11 at 13. From ratio 2 the odd throw is better at every h. From 1.5 to 2 it is better at h = 9, 10, and 12; at 11 and 13+ that bin is insufficient data. From 1.0 to 1.5 every h is insufficient data. The expectation holds from 2, and from 1.5 at three h of five. Bins below 1.0 hold 5 spots in all and are left out.
+
+| h | ratio | spots | bot odd | diff | SE | 95% CI |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| 9 | 1.0 to 1.5 | 120 | 2% | +0.871 | 1.408 | -1.889 to +3.632 |
+| 9 | 1.5 to 2.0 | 643 | 47% | +3.201 | 0.578 | +2.068 to +4.335 |
+| 9 | 2.0 to 3.0 | 1,342 | 96% | +6.074 | 0.395 | +5.300 to +6.849 |
+| 9 | 3.0 and up | 691 | 100% | +9.259 | 0.522 | +8.235 to +10.283 |
+| 10 | 1.0 to 1.5 | 89 | 2% | +2.564 | 1.742 | -0.851 to +5.978 |
+| 10 | 1.5 to 2.0 | 341 | 59% | +4.594 | 0.886 | +2.858 to +6.331 |
+| 10 | 2.0 to 3.0 | 962 | 98% | +7.331 | 0.492 | +6.366 to +8.296 |
+| 10 | 3.0 and up | 551 | 100% | +10.602 | 0.626 | +9.375 to +11.830 |
+| 11 | 1.0 to 1.5 | 30 | 3% | +0.678 | 2.530 | -4.280 to +5.636 |
+| 11 | 1.5 to 2.0 | 102 | 57% | +3.703 | 2.011 | -0.239 to +7.646 |
+| 11 | 2.0 to 3.0 | 325 | 97% | +5.717 | 0.910 | +3.933 to +7.501 |
+| 11 | 3.0 and up | 185 | 100% | +11.138 | 1.024 | +9.130 to +13.146 |
+| 12 | 1.0 to 1.5 | 20 | 0% | +4.431 | 4.919 | -5.209 to +14.072 |
+| 12 | 1.5 to 2.0 | 106 | 47% | +5.420 | 1.734 | +2.021 to +8.819 |
+| 12 | 2.0 to 3.0 | 257 | 97% | +6.768 | 1.141 | +4.532 to +9.004 |
+| 12 | 3.0 and up | 138 | 100% | +10.333 | 1.454 | +7.484 to +13.182 |
+| 13+ | 1.0 to 1.5 | 30 | 0% | +0.959 | 4.003 | -6.887 to +8.806 |
+| 13+ | 1.5 to 2.0 | 92 | 48% | +2.425 | 1.833 | -1.168 to +6.017 |
+| 13+ | 2.0 to 3.0 | 167 | 96% | +8.222 | 1.548 | +5.189 to +11.255 |
+| 13+ | 3.0 and up | 73 | 100% | +11.639 | 1.994 | +7.731 to +15.547 |
+
+The diffs are several times those under the 底: a 相公 costs 10 a seat here, so not winning costs far more than the 2 胡 the pair throw adds. Break-even below (worked out after the run and not in `soldiers.py`) is where the least-squares line of diff on log ratio crosses 0, bootstrapped by round with 4,000 resamples.
+
+| h | spots | slope | break-even | 95% CI | arithmetic |
+| :--- | ---: | ---: | ---: | :--- | ---: |
+| 9 | 2,798 | +5.94 | 0.89 | 0.66 to 1.09 | 1.15 |
+| 10 | 1,944 | +6.38 | 0.78 | 0.52 to 1.02 | 1.14 |
+| 11 | 643 | +7.10 | 0.98 | 0.47 to 1.37 | 1.13 |
+| 12 | 521 | +4.51 | — | — | 1.12 |
+| 13+ | 363 | +8.64 | 1.01 | 0.30 to 1.46 | 1.11 |
+
+At h = 12 the line crosses at 0.50, below the least ratio seen (1.12), so it is not reported, as declared. Break-even sits near 1: the arithmetic is too cautious at h = 9 and 10, where the CI lies below it; at 11 and 13+ it is not refuted.
+
+Undeclared split: the bot threw the odd soldier at 5,262 plain spots (diff +7.509 ± 0.213) and one of the pair at 1,007 (diff +2.536 ± 0.518). Where it threw the pair, the odd throw was better on average. Not declared, so this is a lead, not a verdict; no bot's play changes from this run. Under a 底 the answer was about three times the cards at exactly 10 胡; under the default settlement it is about even, and the odd throw is safe to prefer from twice the cards.

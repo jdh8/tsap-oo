@@ -31,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   breaks even at 3.08 times the unseen cards, 95% CI [2.79, 3.43], not the
   1.74 of the arithmetic; above that the line lies between 1.31 and 1.92 and
   does not refute it.  Play unchanged.
+  Rerun at the default settlement (no 底, no 點花; 600,000 rounds, seed
+  1797840000, 6,269 plain spots, frozen from "Declare the soldiers rerun at
+  the default settlement", pueue `soldiers-plain`): from twice the cards the
+  odd throw is better at every h, from 1.5 at h = 9, 10 and 12, and 1.0 to
+  1.5 is insufficient data everywhere.  Break-even is near 1, 0.89 [0.66,
+  1.09] at h = 9 and 0.78 [0.52, 1.02] at 10, below the declared 1.15 and
+  1.14.  Play unchanged.
 - 大肚胡牌, a rule off in `Rules::new` and a checkbox under 「設定」 in
   `web/` and the desktop app.  Under `Rules::belly` a win may split three
   or four identical cards of the hand, so 車車車馬 wins on 炮 as 車車 and
