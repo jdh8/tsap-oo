@@ -236,6 +236,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `m-label`, `m-train`, `m-leaf`, `m-audit`, `m-dag`, `m-floor-time`,
   `m-floor`, `m-read` and ledger slot 11; `doc/tog-experiments.md` declares
   the slot 11 mechanism studies (2026-12-22) before any round is played.
+- Harness check `tog-check-4`, frozen SHA `c453a1b6c2`, slot 12, 28 s: identity
+  checks, tests, and smoke timings passed (`E` 345.6 ms, `W` 233.8 ms); 20 logs
+  and manifest hashes verified; 112-byte binary diff disclosed; tags pushed.
 
 ### Changed
 
