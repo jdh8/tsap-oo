@@ -766,6 +766,59 @@ The new export's tag stays local and is not pushed, because the submission is do
 
 If a run fails, the rule of 2026-12-19 holds: a defect burns the slot, the next free slot is taken from 24 up, and nobody reads a partial log.
 
+### Follow-up family: pre-run declaration
+
+Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.
+
+```toml
+declaration_date = "2026-12-23"
+export_revision = "e9e633e9a752e50923c248088299b0db6a41b691"
+rustc_version = "rustc 1.100.1 (20ddd0171 2026-11-25)"
+hardware_os_threads = "Apple M4, macOS-27.0.1-arm64-arm-64bit, 10 logical CPUs"
+cargo_lock_sha256 = "5cc09adb72b390d252578085b5c95f8fc11276bdcd8f6780e3d1b7224e060a69"
+ab_cargo_lock_sha256 = "b87a842669680cdb722331a1d4a21cc6ed265285e623825d94b7a5f97b78f310"
+weights_sha256 = "fc85297503f9e9804d6c4f9cc866e7681e741c548ca5ed99c12d1e477fcaf465" # src/eval-16.bin
+configs_sha256 = "8afe00508c4dd9241b3a808e143c8a71567f36219e374f436823697cca4d6ca4" # ab/tog.py
+harness_sha256 = "26f8aeb36de575cfafae8ba0a63c8a55406c3c8b008090c7daf1faea15f31551"
+family = "F1 to F4, Bonferroni of four, z = 2.4977, verdict by the 98.75% interval alone"
+f1_contrast = "E minus M44-20, HHH, K = 0"
+f1_pilot_slot = 16
+f1_pilot_sd = 20.3518913001
+f1_pilot_seconds = 503.9
+f1_planned_n = 558864
+f1_projected_hours = 39.114
+f1_seed_interval = "[1000200000000, 1000200558864)"
+f1_command = "python3 -u ab/tog.py f1"
+f2_contrast = "E minus H, HHH, K = 8"
+f2_pilot_slot = 17
+f2_pilot_sd = 7.7390624380
+f2_pilot_seconds = 1184.9
+f2_planned_n = 80812
+f2_projected_hours = 13.299
+f2_seed_interval = "[1000210000000, 1000210080812)"
+f2_command = "python3 -u ab/tog.py f2"
+f3_contrast = "E minus S, HHH, K = 8"
+f3_pilot_slot = 18
+f3_pilot_sd = 6.3094918402
+f3_pilot_seconds = 975.4
+f3_planned_n = 53716
+f3_projected_hours = 7.277
+f3_seed_interval = "[1000220000000, 1000220053716)"
+f3_command = "python3 -u ab/tog.py f3"
+f4_contrast = "E' minus E, HHH, K = 8"
+f4_pilot_slot = 19
+f4_pilot_sd = 2.7513089447
+f4_pilot_seconds = 1433.4
+f4_planned_n = 10216
+f4_projected_hours = 2.034
+f4_seed_interval = "[1000230000000, 1000230010216)"
+f4_command = "python3 -u ab/tog.py f4"
+f4_table_sha256 = "7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f" # results/even-16.bin, 359412 bytes
+f4_labels_sha256 = "270890913fb6f887a1128ae665ae7648347d07bf5795c7dbb8f7906dc7e8a308" # results/labels-even.bin
+projected_hours_total = 61.724
+invalidated_j_slots = [14]
+```
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
