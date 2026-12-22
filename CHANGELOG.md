@@ -252,6 +252,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   decisions (11-20 cards), 914.7 s: at `k = 2`, regret per decision 0.0131
   (retrained `D = 16`), 0.0171 (`src/eval-16.bin`), 0.0242 (`D = 4`), 0.0702
   (`D = 1`) vs `HeuristicBot` 0.1097; descriptive.
+- Mechanism audit `tog-m-audit`, frozen SHA `c453a1b6c2`, slot 11, first 50
+  decisions at ≥18 cards, 254.4 s (peak 5.0 GB): `All` built 2.246 times the
+  nodes of `Loose`; 1 of 50 picks changed (regret mean 7.1e-17); descriptive.
 
 ### Changed
 
