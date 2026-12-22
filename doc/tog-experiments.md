@@ -591,6 +591,26 @@ Search depth reduced regret for every table. At `k = 2`, retrained `D = 16` had 
 
 On 2026-12-22 from 06:14:47 to 06:19:02 (254.4 seconds), `pueue` job 5 (`tog-m-audit`, command `python3 -u ab/tog.py m-audit` under `nice -n19`, running `eval audit 50 1000110000000 500` on one thread), queued after job 4, ran with peak resident memory 5.0 GB (against the declared estimate of 4.1 GB; the machine has 16 GB). The first 50 decisions of slot 11 at 18 cards or more in deal order were answered by the reference under `Discards::Loose` and under `Discards::All`. Summed over the 50 decisions, `Discards::All` built 2.246 times the nodes of `Discards::Loose`. The largest difference in any answer's value was 2.1244 points, and the mean of the per-decision maxima was 0.1617 points. The best answer changed in 1 of 50 decisions, and `Discards::Loose`'s pick lost nothing under `Discards::All` (regret mean `7.1e-17`, maximum `3.6e-15` points—that is, rounding, as the change was between answers tied under `Discards::All`). `HeuristicBot`'s first choice had mean regret 0.1341 under `Discards::Loose` and 0.1096 under `Discards::All`. As declared, no intervals were computed for these 50 decisions.
 
+### Mechanism studies: DAG sharing and pruning
+
+On 2026-12-22 from 06:19:02 to 06:20:29 (86.9 seconds), `pueue` job 6 (`tog-m-dag`, command `python3 -u ab/tog.py m-dag` under `nice -n19`, running `eval dag 500 1000110000000` on one thread), queued after job 5, evaluated the 1,516 slot-11 decisions at 14 cards or fewer (410 at 10 or fewer, 1,106 at 11-14), totaling 13,368 answer roots. First, the shared all-roots graph was compared against per-root separate graphs under identical pruning: no root differed by more than `1e-9` points (maximum difference 0 in every band), so the speed-ups were read as stated. Second, `Prune.generals` set to `None` (unpruned) was compared against the default `Some(1)` (pruned), using the shared graph in both. Reported ratios are of deal sums with linearized SEs (shown ± SE). Separate graphs paid `Graph::new`'s startup per root (departure 4); build order of shared and separate graphs alternated by decision, whereas the unpruned graph was always built third.
+
+| Cards | Decisions | Roots | Separate / shared: nodes | edges | time (build + sweep) | Unpruned / pruned: nodes | edges | time |
+| --- | ---: | ---: | --- | --- | --- | --- | --- | --- |
+| ≤10 | 410 | 2,504 | 3.455 ± 0.077 | 3.089 ± 0.069 | 3.433 ± 0.079 | 1.345 ± 0.056 | 1.307 ± 0.056 | 1.028 ± 0.037 |
+| 11-14 | 1,106 | 10,864 | 4.306 ± 0.065 | 3.894 ± 0.063 | 4.069 ± 0.064 | 1.464 ± 0.045 | 1.449 ± 0.053 | 1.246 ± 0.041 |
+| ≤14 | 1,516 | 13,368 | 4.288 ± 0.064 | 3.885 ± 0.062 | 4.059 ± 0.063 | 1.461 ± 0.045 | 1.448 ± 0.053 | 1.243 ± 0.040 |
+
+At ≤14 cards, separate graphs took 4.164 ± 0.068 times the shared graph's build time and 3.969 ± 0.061 times its sweep time; the unpruned graph took 1.038 ± 0.032 times the build time and 1.419 ± 0.049 times the sweep time.
+
+| Cards | Root value difference: max | mean | RMS | Best answer shifts | at a cost | Pruned regret per decision, 95% interval | max |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| ≤10 | 3.4658 | -0.0499 | 0.2391 | 9 | 6 | 0.0004 [-0.0001, 0.0009] | 0.1094 |
+| 11-14 | 2.5974 | -0.0274 | 0.1398 | 23 | 15 | 0.0024 [-0.0000, 0.0049] | 0.8927 |
+| ≤14 | 3.4658 | -0.0316 | 0.1631 | 32 | 21 | 0.0019 [-0.0000, 0.0037] | 0.8927 |
+
+Root value difference is pruned minus unpruned, per root (mean -0.0316: pruning read roots slightly low). The best answer shifted in 32 of 1,516 decisions, 21 at a cost (regret above `1e-9` points); the pruned pick's regret under unpruned values averaged 0.0019 points per decision, 95% interval [-0.0000, +0.0037], with a largest single regret of 0.8927 points.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

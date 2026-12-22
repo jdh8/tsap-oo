@@ -255,6 +255,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mechanism audit `tog-m-audit`, frozen SHA `c453a1b6c2`, slot 11, first 50
   decisions at ≥18 cards, 254.4 s (peak 5.0 GB): `All` built 2.246 times the
   nodes of `Loose`; 1 of 50 picks changed (regret mean 7.1e-17); descriptive.
+- Mechanism DAG `tog-m-dag`, frozen SHA `c453a1b6c2`, slot 11, 1,516 decisions
+  (≤14 cards, 13,368 roots), 86.9 s: zero shared/separate diff; separate took
+  4.164 ± 0.068 build and 3.969 ± 0.061 sweep; pruned regret 0.0019 per
+  decision, 95% CI [-0.0000, +0.0037]; descriptive.
 
 ### Changed
 
