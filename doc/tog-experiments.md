@@ -533,6 +533,10 @@ On 2026-12-22 from 05:03:30 to 05:05:11 (101 seconds), `pueue` job 1 (`tog-m-che
 
 The mechanism stages that follow all ran sequentially on 2026-12-22 in the same export under `nice -n19` and were read on 2026-12-22 with the beforehand-fixed `python3 -u ab/tog.py m-read`. By declaration, the mechanism studies are descriptive, carry no verdict, and lie outside the Bonferroni family; regret measures agreement with the reference model, and only paired games establish playing strength.
 
+### Mechanism studies: labels
+
+On 2026-12-22 from 05:05:11 to 05:58:46 (3,214.7 seconds, against the declaration's estimate of about 2.4 hours from batch 3's 8,466 s), `pueue` job 2 (`tog-m-label`, command `python3 -u ab/tog.py m-label` under `nice -n19`, running `eval label 2000 1795800000`), queued after job 1, ran to completion with peak resident memory 5.9 GB. It labeled the 2,000 historical off-ledger rounds `[1795800000, 1795802000)` behind `src/eval-16.bin` (`doc/eval.md`, batch 3), disjoint from every slot, producing 14,368 graphs, 1,964,404 nodes, and 68,656,414 values. The output `labels.bin` is 333,557,776 bytes; its SHA-256, saved in `m-labels.json`, matched the file on reading and was checked by `m-train` before training.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

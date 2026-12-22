@@ -242,6 +242,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mechanism smoke `tog-m-check`, frozen SHA `c453a1b6c2`, slot 12, 101 s: built
   `examples/eval.rs` (`m-ready.json`, 3,986,864 bytes); all 5 smoke probes
   passed with shared digest `2a48fe058a603352` and matching `floor` outputs.
+- Mechanism labels `tog-m-label`, frozen SHA `c453a1b6c2`, 2,000 batch-3 rounds
+  [1795800000, 1795802000), 3,214.7 s (peak 5.9 GB): 14,368 graphs, 1,964,404
+  nodes, 68,656,414 values; `labels.bin` (333,557,776 bytes) verified.
 
 ### Changed
 
