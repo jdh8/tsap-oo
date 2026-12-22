@@ -70,6 +70,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   As declared on 2026-12-21, giving this table a budget or a lower gate
   and timing it again before the next release is still owed and is the
   maintainer's decision; nothing about play changed in this commit.
+  Decided 2026-12-23: the maintainer accepted the one desktop table over the
+  500 ms limit under 大肚胡牌 (three players, 8 胡, 底 1; slowest move
+  510.18 ms on the M4, 10.18 ms over) as it stands, with gate 15 and no
+  budget, because the limit is soft and 10 ms past it is not something a
+  player notices. The 2026-12-21 declaration and the time-limit rule stand
+  unchanged; a player's report of a stall there would reopen the table,
+  nothing more is owed on timing under the rule, and play is unchanged.
 - Measured on the desktop's upper-tier bot at three players at 8 胡 (no 底,
   no 點花) with a budget of 8,000,000 (`doc/eval.md`, R; pueue
   `desktop-budget-eight-three-run`, control `c6dac10`, 110,000 deals declared

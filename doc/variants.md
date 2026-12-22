@@ -888,9 +888,22 @@ and `Eval` tables stand as is, and nothing is measured.**
   M4 gets a budget or a lower gate, timed again, before the next release.
   That is still owed for this one table and is the maintainer's decision;
   nothing about play changed in this commit.
-- **What is owed.**  A budget or a lower gate at three players, 8 胡, 底 1
-  under the rule, timed again on the M4; any measurement of play under the
-  rule.  The sources are in `../tsap-oo-book/research/locked-triplets.md`:
+- **Decided 2026-12-23.** The one desktop table over the 500 ms limit under
+  大肚胡牌 (three players, 8 胡, 底 1; slowest move 510.18 ms on the M4,
+  10.18 ms over) is accepted as it stands, with gate 15 and no budget: the
+  limit is soft, the maintainer's guess at what a player waits through, and
+  10 ms past it is not something a player notices. Acceptance is of the table,
+  not the figure: 510.18 ms is the maximum of one 300-round run at seed base
+  1000 and is not timed again at another seed; a player's report of a stall
+  there would reopen it. Not taken: giving the table the gate of 0 and budget
+  of 8,000,000 it ships without the rule; that is unmeasured under the rule.
+  The 2026-12-21 declaration (a table over the limit on the M4 gets a budget
+  or a lower gate, timed again, before the next release) stands as written and
+  the time-limit rule itself is unchanged; this is the maintainer's call on
+  one table, as with the 8,000,000 budget's known overruns at 10 胡 on
+  2026-12-15. Nothing more is owed on timing under the rule; play unchanged.
+- **What is owed.**  Any measurement of play under the rule.  The sources
+  are in `../tsap-oo-book/research/locked-triplets.md`:
   國粹天天樂's rule is one player's observation, with no written rule found.
 
 ## What 8 胡 lacks
