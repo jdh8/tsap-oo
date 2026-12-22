@@ -51,6 +51,37 @@ SLOTS = {
     13: 400,
     # 14 is burnt: its run was named "match", and match-time had saved match.json.
     15: 4000,
+    # The follow-up family of 2026-12-23: its pilots, then its four contrasts.
+    16: 2000,
+    17: 2000,
+    18: 2000,
+    19: 2000,
+    20: 10**7,
+    21: 10**7,
+    22: 10**7,
+    23: 10**7,
+}
+# The follow-up family: four contrasts under one Bonferroni rate of 0.05.
+Z4 = 2.4977
+EVEN = OUT / "even-16.bin"
+E_CONTROL = {
+    "BASELINE_EXPECT": "new",
+    "BASELINE_GATE": 0,
+    "BASELINE_SHALLOW": 20,
+    "BASELINE_DEEPER": 18,
+    "BASELINE_BUDGET": 8000000,
+}
+S_CONTROL = {"BASELINE_EXPECT": "new", "BASELINE_GATE": 10, "BASELINE_SHALLOW": 0, "BASELINE_BUDGET": 0}
+# Each contrast: its pilot's slot, its own slot, the candidate and its control.
+FOLLOW = {
+    # F1, E minus M44-20: the matched cost.
+    "f1": (16, 20, dict(FIXED["E"], BASELINE_GATE=20, BASELINE_SAMPLES=44, RESHUFFLE=0)),
+    # F2, E minus H.
+    "f2": (17, 21, dict(FIXED["E"], RESHUFFLE=8)),
+    # F3, E minus S: what the budget and its floor add to one claim of search.
+    "f3": (18, 22, dict(FIXED["E"], **S_CONTROL, RESHUFFLE=8)),
+    # F4, E reading the table retrained under its own outlook, minus E.
+    "f4": (19, 23, dict(FIXED["E"], EVAL=EVEN, **E_CONTROL, RESHUFFLE=8)),
 }
 
 
@@ -228,6 +259,48 @@ def pilot(p):
     print("Proposed N", n, "projected hours", result["seconds"] * n / 2000 / 3600)
 
 
+def follow(stage):
+    labels = OUT / "labels-even.bin"
+    if stage == "f-check":
+        # The controls of F3 and F4 are S and E, and a table read from a file is the one built in.
+        for name, cfg in [
+            ("same-S", dict(FIXED["S"], **S_CONTROL, RESHUFFLE=8)),
+            ("same-E", dict(FIXED["E"], **E_CONTROL, RESHUFFLE=8)),
+            ("same-file", dict(FIXED["E"], EVAL=ROOT / "src/eval-16.bin", **E_CONTROL, RESHUFFLE=8)),
+        ]:
+            result = run(name, 12, 12, cfg)
+            if result["sd"] or result["mean"]:
+                raise RuntimeError(name + " identity check failed")
+    elif stage in ("f-label", "f-train"):
+        if load("m-ready.json") != digest(EVAL):
+            raise ValueError("Binary changed")
+        if stage == "f-label":
+            # The labels of m-label, under the outlook E plays by: h as measured.
+            probe("f-label", ["label", 2000, LABELS, labels], log=False, EXPECT=1)
+            save("f-labels.json", digest(labels))
+        else:
+            if load("f-labels.json") != digest(labels):
+                raise ValueError("Labels changed")
+            probe("f-train", ["train", labels, OUT / "even", 20, 16], log=False)
+            save("f-table.json", {"sha256": digest(EVEN), "bytes": EVEN.stat().st_size})
+    else:
+        name = stage.removeprefix("p")
+        pilot_slot, slot, cfg = FOLLOW[name]
+        if name == "f4" and load("f-table.json")["sha256"] != digest(EVEN):
+            raise ValueError("Table changed")
+        if stage.startswith("p"):
+            result = run(stage, pilot_slot, 2000, cfg)
+            if result["sd"] == 0:
+                raise ValueError("Review zero variance")
+            n = max(10000, 4 * math.ceil(((Z4 + 0.8416) * 1.1 * result["sd"] / 0.10) ** 2 / 4))
+            hours = result["seconds"] * n / 2000 / 3600
+            save(stage + "-size.json", {"n": n, "hours": hours})
+            print("Proposed N", n, "projected hours", hours)
+        else:
+            # The size is the pilot's, by the rule: nothing else sets it.
+            run(name, slot, load("p" + name + "-size.json")["n"], cfg)
+
+
 def versus(name, slot, n, m, **more):
     """E minus the Monte Carlo arm `m`, K = 0."""
     arm = dict(FIXED["E"], BASELINE_GATE=M[m]["GATE_CARDS"], BASELINE_SAMPLES=M[m]["SAMPLES"])
@@ -281,10 +354,12 @@ def analyze(name):
             "se": se,
             "ci95": [mean - 1.96 * se, mean + 1.96 * se],
             "ci975": [mean - 2.2414 * se, mean + 2.2414 * se],
+            "ci9875": [mean - Z4 * se, mean + Z4 * se],
         }
-    if name in ("c1", "c2"):
-        # Only the two primaries have a verdict, and only by this interval.
-        low, high = result["points"]["ci975"]
+    if name in ("c1", "c2") or name in FOLLOW:
+        # Only the two primaries and the follow-up four have a verdict, each
+        # by its own family's interval alone.
+        low, high = result["points"]["ci9875" if name in FOLLOW else "ci975"]
         result["verdict"] = "gain" if low > 0 else "harm" if high < 0 else "inconclusive"
     return result
 
@@ -606,6 +681,8 @@ if __name__ == "__main__":
         pilot(stage)
     elif stage in ("c1", "c2"):
         confirm(stage)
+    elif stage in ("f-check", "f-label", "f-train", *FOLLOW, *("p" + f for f in FOLLOW)):
+        follow(stage)
     elif stage in ("match-time", "match-score"):
         matched(stage)
     elif stage in ("s8", "s9", "s10"):

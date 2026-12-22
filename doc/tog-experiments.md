@@ -66,7 +66,15 @@ Every new run prohibits default clock seeds and verifies half-open seed interval
 | `13` | `1000130000000` | `400` | Matched-cost arm timing (`M44-20` beside `E`, `HHH`) |
 | `14` | `1000140000000` | `4,000` | Invalidated 2026-12-21: secondary `E - M44-20` under `HHH` (`K = 0`), runner defect |
 | `15` | `1000150000000` | `4,000` | Secondary `E - M44-20` under `HHH` (`K = 0`), rerun of slot 14 |
-| `16+` | `1000160000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
+| `16` | `1000160000000` | `2,000` | Follow-up `F1` pilot (`E - M44-20`, `HHH`, `K = 0`) |
+| `17` | `1000170000000` | `2,000` | Follow-up `F2` pilot (`E - H`, `HHH`, `K = 8`) |
+| `18` | `1000180000000` | `2,000` | Follow-up `F3` pilot (`E - S`, `HHH`, `K = 8`) |
+| `19` | `1000190000000` | `2,000` | Follow-up `F4` pilot (`E' - E`, `HHH`, `K = 8`) |
+| `20` | `1000200000000` | `10,000,000` | Follow-up `F1` confirmatory (`E - M44-20`, `HHH`, `K = 0`) |
+| `21` | `1000210000000` | `10,000,000` | Follow-up `F2` confirmatory (`E - H`, `HHH`, `K = 8`) |
+| `22` | `1000220000000` | `10,000,000` | Follow-up `F3` confirmatory (`E - S`, `HHH`, `K = 8`) |
+| `23` | `1000230000000` | `10,000,000` | Follow-up `F4` confirmatory (`E' - E`, `HHH`, `K = 8`) |
+| `24+` | `1000240000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
 
 ## Timing Calibration and M Selection
 
@@ -681,6 +689,82 @@ To determine why the fourth export's retrained table did not match the shipped `
 The `src/eval-16.bin` shipped today (359,412 bytes, SHA-256 `fc852975…`) is that rebuilt table minus 17 floats: commit `09eb4c4` removed the unlearnt `t = 46` row (one 16-wide vector, words 89,808 to 89,823, and one scalar, word 89,869). A check on 2026-12-23 confirmed that deleting those 17 four-byte words from the rebuilt table reproduces the shipped file exactly, with every remaining float identical. Because both `6ebab9b` and `15d9170` label under `h` scaled by 1.5 with the same `h` table, the outlook used for labelling is not the cause of the fourth export's mismatch.
 
 The rerun establishes that labelling and training are deterministic and reproducible at their own revision on this machine. The fourth export's different label set and retrained D = 16 table (SHA-256 `bd72c8a6…`, training RMSE 0.529) come from code changes between `6ebab9b` and the exports' source (the tree of `15d9170`): 294 commits, 26 of which touch `src/eval.rs`, `examples/eval.rs`, `src/expect.rs`, or `src/bot.rs`, including changes to how hands are played and valued (`ba82a01` dead hands, `5406805` the 胡 ceiling when discarding early, `3423521` weighting public cards by rank rate, and `9d70d73` weighting the grade by the pile left). Which of those changes moves the labels, and which accounts for the shipped table reading +0.40 to +0.45 points high against the reference curves, was not attributed; a bisect could do it and has not been run. Nothing in the measured runs is changed by this finding, and the investigation outputs (`verdict.txt`, `label.log`, `train.log`, `labels.sha256`, `tables.sha256`, `binary.sha256`) are kept in `~/ab/tog-investigate/relabel/`.
+
+## Amendments of 2026-12-23: a follow-up family
+
+### Status and motive
+
+This follow-up family was decided by the maintainer on 2026-12-23, after every stage declared before (both primaries P1 and P2, all secondaries, and all mechanism studies) was run and read, and after an internal review of the manuscript draft by Claude and Gemini on 2026-12-23.
+
+The four contrasts are post hoc in origin: which questions to ask was chosen with the earlier results in view. They are confirmatory in execution: fresh seed slots, sample sizes fixed by a rule stated here before any of their deals is played, an analysis fixed beforehand, no interim looks, and no extension.
+
+They do not reopen P1 or P2. Those verdicts stay locked, in their own family of two. The manuscript must present the follow-up family as a second family, declared after the first was read, and say so.
+
+The four contrasts answer four points from the review:
+
+- F1: P1 compared `E` with `M16-20` at 0.361 of its cost, and the matched-cost arm `M44-20` was not separated from `E` in 4,000 deals (slot 15: +0.051, 95% interval [-0.556, +0.658]).
+- F2: `M16-20` scored below `H` on slot 8 (-0.590 [-1.124, -0.056]) and `E` over `H` was not separated there (+0.555 [-0.027, +1.137]), so no powered contrast shows `E` beats the heuristic.
+- F3: No game-score contrast shows that `E`'s budget and floor (620.7 ms per deal, 1.2 GB) add strength to `S` (3.8 ms per deal), only model regret.
+- F4: The shipped leaf table was trained on labels under `h x 1.5` while `E`'s graph uses h as measured, and a table consistent with the graph was never tried in play.
+
+### The four contrasts
+
+All four contrasts use the same match setup as the primaries: four players, 10 hu, `HHH` bystanders, candidate in seat 1, and dealer `i mod 4`. Policies `E`, `S`, `H`, and `M44-20` are exactly as in the earlier stages; nothing is retuned.
+
+- F1: `E` minus `M44-20`, `K = 0` (plain pairing; Monte Carlo arm). Pilot slot 16, confirmatory slot 20.
+- F2: `E` minus `H`, `K = 8`. Pilot slot 17, confirmatory slot 21.
+- F3: `E` minus `S`, `K = 8`. Pilot slot 18, confirmatory slot 22.
+- F4: `E'` minus `E`, `K = 8`, where `E'` is `E` reading a retrained `D = 16` table in place of `src/eval-16.bin`, everything else equal. Pilot slot 19, confirmatory slot 23.
+
+### The retrained table of F4
+
+The table for `E'` is labelled by the same probe as `m-label` (`examples/eval.rs`, mode `label`): the same 2,000 label rounds, seed base 1795800000 (historical, outside the ledger, the one `m-label` used), but with `EXPECT=1`, that is h as measured, the outlook `E` plays by, where `m-label` used the default `h x 1.5`.
+
+It is then trained by the same `train` mode: `D = 16`, 20 epochs, one run. No other size is trained, no second run is made, and there is no selection on any paired deal.
+
+Stage `f-label` writes `labels-even.bin` and stage `f-train` writes `even-16.bin`. Their hashes are saved; `pf4` and `f4` refuse a table whose hash differs.
+
+F4 is two-sided like the others: the retrained table may be better or worse in play. The clients are not changed by this study whatever F4 shows; a change to the shipped table would be its own change under the project's rules.
+
+### Family and analysis
+
+The four contrasts form one Bonferroni family of four at a two-sided familywise error rate of 0.05. Each contrast gets a 98.75% interval, `z = 2.4977`. The verdict per contrast is gain if the interval lies above zero, harm if it lies below zero, and inconclusive otherwise. An inconclusive contrast is reported as insufficient data, never as "no difference".
+
+`analyze` in `ab/tog.py` is extended before any deal: for names `f1` to `f4`, it adds the 98.75% interval (key `ci9875`) and takes the verdict from it alone. For `c1` and `c2`, nothing changes. The 95% interval is still printed as descriptive. Win-rate differences are descriptive.
+
+Each of F1 to F4 is read only after its run is complete. The pilots are read for their SD and running time only, and make no strength inference.
+
+### Sizing rule
+
+Sizing uses the earlier rule with the new z. A 2,000-deal pilot on its own slot gives the sample SD, and
+
+`N = max(10,000, 4 * ceil(((2.4977 + 0.8416) * 1.1 * SD / 0.10)^2 / 4))`
+
+which gives 80% power at 0.10 points per deal with the SD inflated by 10%. The 0.10 target is the same measurement-resolution choice as before, not a domain threshold.
+
+The runner computes N from the pilot and saves it to `pfK-size.json`. The confirmatory stage reads N from that file and nothing else sets it. The filled declaration, with each SD, N, and projected hours, is entered in this record after the pilots are read and before any confirmatory deal.
+
+For orientation only (not the sizing), slot 15's SD for `E` minus `M44-20` was 19.58, which the rule would turn into about 517,000 deals for F1.
+
+No cap by compute is set: all four run to their sized N, one after another, on the Apple M4. If the projected total is beyond what the maintainer accepts, the maintainer decides before any confirmatory deal is played which contrasts are dropped. A dropped contrast still counts in the family of four, and z stays 2.4977.
+
+### Runner and export
+
+`ab/tog.py` gains ledger rows 16 to 23, stage `f-check`, stages `f-label` and `f-train`, pilots `pf1` to `pf4`, and confirmatory stages `f1` to `f4`.
+
+`f-check` runs three identity checks on the 12 deals of slot 12 with `K = 8`, each of which must give zero on every deal:
+
+- `same-S`: `S` against the control configuration of F3.
+- `same-E`: `E` against the control configuration of F4.
+- `same-file`: `E` reading `src/eval-16.bin` from a file against `E` with the built-in table. This shows that the file path F4 uses for its table changes nothing by itself.
+
+All stages run from one fresh `git archive` export: the tree of the fourth export (`c453a1b6c2`) with `ab/tog.py` alone replaced by the one committed with this section. `main`'s `src/` has moved since (rule variants), so `main` itself is not exported. Everything the harness binary is built from is therefore the earlier exports'. `check` and `m-check` are rerun in the new export first.
+
+Jobs are queued through `pueue`, one job at a time, each after the one before: `check`, `m-check`, `f-check`, `pf1`, `pf2`, `pf3`, `f-label`, `f-train`, `pf4`. The confirmatory stages are queued only after the filled declaration is committed.
+
+The new export's tag stays local and is not pushed, because the submission is double-anonymous.
+
+If a run fails, the rule of 2026-12-19 holds: a defect burns the slot, the next free slot is taken from 24 up, and nobody reads a partial log.
 
 ## Ordered Execution Checklist
 
