@@ -56,6 +56,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   players and at three at 10 胡; at three at 8 胡 and at two players it
   takes 570.65 to 887.10 ms here against 500, with the rule and without
   alike, so those six are timed again on the M4.
+  On the M4 (pueue `belly-time-m4`, read 2026-12-23, frozen from commit
+  "Keep node alive through the 大肚胡牌 timing"), five of the six desktop
+  tables that Ryzen 7 8700F (`belly-time-2`) put over 500 ms pass natively
+  (368.05 to 444.81 ms, Ryzen/M4 1.51 to 1.57), putting eleven of the
+  twelve desktop tables inside 500 ms with 大肚胡牌 on. One table is over:
+  three players, 8 胡, 底 1, at 510.18 ms (10.18 ms over; Ryzen 887.10 ms,
+  ratio 1.74), with a 15-card slowest move at the gate's edge and a p99 of
+  141.09 ms over all decisions. Off the rule the M4 timed that same table
+  at 526.76 ms at budget 0 (`doc/eval.md`, `budget-base-desktop-3-8`) and
+  since 2026-12-18 it ships gate 0 with budget 8,000,000 (slowest
+  452.18 ms), whereas under the rule clients play gate 15 with no budget.
+  As declared on 2026-12-21, giving this table a budget or a lower gate
+  and timing it again before the next release is still owed and is the
+  maintainer's decision; nothing about play changed in this commit.
 - Measured on the desktop's upper-tier bot at three players at 8 胡 (no 底,
   no 點花) with a budget of 8,000,000 (`doc/eval.md`, R; pueue
   `desktop-budget-eight-three-run`, control `c6dac10`, 110,000 deals declared

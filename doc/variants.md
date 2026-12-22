@@ -858,8 +858,39 @@ and `Eval` tables stand as is, and nothing is measured.**
   |       2 | 10 |  1 | 570.65 | 569.27 | to the M4    |
   |       2 |  8 |  0 | 682.82 | 670.09 | to the M4    |
   |       2 |  8 |  1 | 670.97 | 673.49 | to the M4    |
-- **What is owed.**  The M4's timing of the six desktop tables; any
-  measurement of play under the rule.  The sources are in `../tsap-oo-book/research/locked-triplets.md`:
+- **Timing on the M4, read 2026-12-23.** Pueue task `belly-time-m4` ran
+  natively on the Apple M4 (the reference machine), frozen from commit
+  "Keep node alive through the 大肚胡牌 timing". It ran
+  `expect_time 300 1000 15 17 0 0 <players> <胡> <底> 0 1` (300 rounds,
+  seed base 1000, gate 15, no budget, 大肚胡牌 on) at the six desktop
+  tables that the Ryzen 7 8700F run `belly-time-2` put over the 500 ms
+  desktop limit. Slowest move in ms with the rule on, M4 vs. Ryzen and
+  Ryzen/M4 ratio:
+
+  | players |  胡 |  底 |     M4 |  Ryzen | ratio | verdict          |
+  | ------: | --: | --: | -----: | -----: | ----: | ---------------- |
+  |       3 |   8 |   0 | 387.25 | 607.59 |  1.57 | pass             |
+  |       3 |   8 |   1 | 510.18 | 887.10 |  1.74 | over (+10.18 ms) |
+  |       2 |  10 |   0 | 371.66 | 571.40 |  1.54 | pass             |
+  |       2 |  10 |   1 | 368.05 | 570.65 |  1.55 | pass             |
+  |       2 |   8 |   0 | 444.54 | 682.82 |  1.54 | pass             |
+  |       2 |   8 |   1 | 444.81 | 670.97 |  1.51 | pass             |
+
+  Five of the six pass on the M4; with the six that passed on the Ryzen,
+  eleven of the twelve desktop tables are inside 500 ms under the rule.
+  One is over: three players, 8 胡, 底 1, at 510.18 ms (10.18 ms over).
+  Its slowest move is a 15-card decision (the gate's edge); its p99 over
+  all decisions is 141.09 ms. Without the rule the M4 timed that same
+  table at 526.76 ms at budget 0 (`doc/eval.md`, `budget-base-desktop-3-8`),
+  and since 2026-12-18 it ships a gate of 0 with a budget of 8,000,000 off
+  the rule, slowest 452.18 ms; under the rule the clients play gate 15
+  with no budget. As declared on 2026-12-21, a table over the limit on the
+  M4 gets a budget or a lower gate, timed again, before the next release.
+  That is still owed for this one table and is the maintainer's decision;
+  nothing about play changed in this commit.
+- **What is owed.**  A budget or a lower gate at three players, 8 胡, 底 1
+  under the rule, timed again on the M4; any measurement of play under the
+  rule.  The sources are in `../tsap-oo-book/research/locked-triplets.md`:
   國粹天天樂's rule is one player's observation, with no written rule found.
 
 ## What 8 胡 lacks
