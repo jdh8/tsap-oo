@@ -266,6 +266,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1,191.3 s: digest `fd42046b860efb42` and `same_picks` matched; regret fell
   0.0122 to 0.0050 per decision (floor minus `E` 0.0521/deal [+0.0251, +0.0791]
   unscaled, 0.0356 [+0.0164, +0.0548] under `h × 1.5`); descriptive.
+- Rebuild check `tog-rebuild`, 2026-12-22 (5 fresh builds): confirmed checkout
+  path sets harness binary hash and size (third and fourth exports match at the
+  same path); noted `-Ctarget-cpu=native`; no play change.
 
 ### Changed
 

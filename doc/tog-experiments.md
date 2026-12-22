@@ -652,6 +652,22 @@ On 2026-12-22 from 06:29:47 to 06:49:39 (1,191.3 seconds), `pueue` job 8 (`tog-m
 
 Regret was measured against the reference under the unscaled outlook as shipped and under `h × 1.5`. Over 11-20 cards, the budget reduced regret from 0.0122 to 0.0050 points per decision under the unscaled outlook (against `HeuristicBot`'s 0.1415, unscaled); per deal, floor minus `E` was 0.0521 points [+0.0251, +0.0791] unscaled and 0.0356 [+0.0164, +0.0548] under `h × 1.5`. The two arms' picks differed in 5.4% of decisions, and `E` took 4.13 times the floor's time. These findings are descriptive and measure agreement with the reference model rather than playing strength. With this stage, every stage declared for slot 11 has been run and read; what remains is the submission package.
 
+### Harness binary sizes explained
+
+As disclosed above, the fourth export's harness binary (`0bd46bb76f…`, 6,934,608 bytes) differed from the third's (`38198c3771…`, 6,934,496 bytes) in hash and, unlike earlier exports, in size, though only `ab/tog.py` and `examples/eval.rs` differed between the two sources and the cause had not been found. Because the harness build (`ab/tog.py check`) copies `src/`, `examples/` and `tests/` into the control crate under `ab/target/base`, `examples/eval.rs` is among the build's inputs even though no example is compiled. At the maintainer's request, on 2026-12-22 from 15:44:39 to 15:44:58 (19 seconds), after every slot-11 stage had been read, `pueue` job 0 of a new queue (`tog-rebuild`, `~/ab/tog-investigate/rebuild.sh`) ran on the same Apple M4 machine. Each of five builds extracted an export's `source.tar` into a fresh directory under `~/ab/tog-investigate/rebuild/` and ran exactly the check stage's build steps (the control copy, then `cargo build --locked --release --no-default-features --manifest-path ab/Cargo.toml`), compiling all 16 crates from scratch; no compiler cache was configured. The exports themselves were not touched.
+
+| Build | Source | Directory | Harness binary SHA-256 | Bytes |
+| --- | --- | --- | --- | ---: |
+| 1 | fourth export | `rebuild/tsap-oo-tog-c453a1b6c2/source` | `78860a9d3322…` | 6,934,496 |
+| 2 | fourth export, again | same | `78860a9d3322…` | 6,934,496 |
+| 3 | third export | same | `78860a9d3322…` | 6,934,496 |
+| 4 | fourth export with the third's `examples/eval.rs` | same | `78860a9d3322…` | 6,934,496 |
+| 5 | fourth export | `rebuild/tsap-oo-tog-5d481b3478/source` | `3c18a4736bd8…` | 6,934,640 |
+
+The five builds establish that the build is reproducible at a fixed path (1 = 2); that the two exports' sources give byte-identical harness binaries at the same path (1 = 3 = 4), so neither `ab/tog.py` nor `examples/eval.rs` reaches the binary; and that the same source at a directory of equal length under another name gives another hash and another size (5). The absolute path of the checkout therefore determines both the harness binary's hash and its size, which confirms the explanation offered for the earlier exports (the path enters the build, and with it symbol names and layout) and explains the fourth export's size as well. Neither export's own hash reappears, because the rebuilds ran at other parent directories; builds 1 to 4 match the third export's 6,934,496 bytes in size only, not in hash. The difference is not a defect, and nothing in the measured runs is changed by it.
+
+For reproducibility, the maintainer's global Cargo configuration sets `-Ctarget-cpu=native`, so the binaries are specific to the build machine's CPU as well as to their path; anyone rebuilding should expect other hashes and compare behaviour (the harness's identity checks and digests), not binary bytes.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
