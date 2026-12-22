@@ -262,6 +262,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mechanism floor latency `tog-m-floor-time`, frozen SHA `c453a1b6c2`, slot 11,
   3,599 decisions (11-20 cards), 557.8 s, `EXACT=0`: no move exceeded 500 ms
   (slowest `E` 495.4 ms, floor 491.5 ms at 18-20 cards); descriptive.
+- Mechanism floor depth/regret `tog-m-floor`, frozen SHA `c453a1b6c2`, slot 11,
+  1,191.3 s: digest `fd42046b860efb42` and `same_picks` matched; regret fell
+  0.0122 to 0.0050 per decision (floor minus `E` 0.0521/deal [+0.0251, +0.0791]
+  unscaled, 0.0356 [+0.0164, +0.0548] under `h × 1.5`); descriptive.
 
 ### Changed
 

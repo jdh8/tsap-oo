@@ -628,6 +628,30 @@ On 2026-12-22 from 06:20:29 to 06:29:47 (557.8 seconds), `pueue` job 7 (`tog-m-f
 
 No move of either arm exceeded 500 ms (slowest: `E` 495.4 ms, floor 491.5 ms, both at 18-20 cards). These are probe timings at gate-14 views on one thread, not the timing driver's moves.
 
+### Mechanism studies: budget floor, depth and regret
+
+On 2026-12-22 from 06:29:47 to 06:49:39 (1,191.3 seconds), `pueue` job 8 (`tog-m-floor`, command `python3 -u ab/tog.py m-floor` under `nice -n19`, running the same `eval floor 500 1000110000000` probe on all cores with the exact reference enabled), queued after job 7, ran with peak resident memory 5.4 GB; its timings were unused. Both `floor` runs saw the same decisions answered the same way (`same_picks`), and all four replaying probes (`m-leaf`, `m-dag`, `m-floor-time`, `m-floor`) printed the same decision digest `fd42046b860efb42` (`views.same`), confirming that every probe read the same views. Depth is the deepest claim layer reached; "read to the end" is the share of decisions whose search left no leaf for the table.
+
+| Cards | Decisions | Picks differ | Depth `E` | Depth floor | Nodes `E` | Nodes floor | Read to the end `E` | floor |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 11-14 | 1,106 | 3.6% | 8.75 | 2.92 | 6,524 | 3,415 | 100.0% | 2.6% |
+| 15-17 | 1,266 | 6.7% | 9.90 | 2.94 | 53,366 | 23,821 | 78.4% | 2.1% |
+| 18-20 | 1,227 | 5.6% | 4.37 | 2.22 | 94,238 | 27,495 | 13.4% | 2.0% |
+| 11-20 | 3,599 | 5.4% | 7.66 | 2.69 | 52,906 | 18,803 | 62.9% | 2.2% |
+
+| Cards | Outlook | `HeuristicBot` per decision | `E` per decision | Floor per decision | Floor minus `E`, per deal, 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| 11-14 | unscaled (as shipped) | 0.1547 [0.1163, 0.1931] | 0.0000 [0.0000, 0.0000] | 0.0004 [0.0000, 0.0007] | 0.0009 [0.0001, 0.0016] |
+| 11-14 | h × 1.5 | 0.1245 [0.0928, 0.1562] | 0.0003 [-0.0002, 0.0009] | 0.0006 [-0.0000, 0.0012] | 0.0005 [-0.0001, 0.0012] |
+| 15-17 | unscaled (as shipped) | 0.1295 [0.1012, 0.1579] | 0.0002 [-0.0000, 0.0004] | 0.0047 [0.0009, 0.0084] | 0.0113 [0.0018, 0.0209] |
+| 15-17 | h × 1.5 | 0.1018 [0.0779, 0.1257] | 0.0006 [-0.0001, 0.0013] | 0.0033 [0.0007, 0.0060] | 0.0069 [0.0004, 0.0134] |
+| 18-20 | unscaled (as shipped) | 0.1421 [0.1141, 0.1700] | 0.0145 [0.0079, 0.0210] | 0.0307 [0.0193, 0.0422] | 0.0399 [0.0149, 0.0650] |
+| 18-20 | h × 1.5 | 0.1044 [0.0827, 0.1261] | 0.0090 [0.0047, 0.0133] | 0.0204 [0.0124, 0.0284] | 0.0281 [0.0102, 0.0461] |
+| 11-20 | unscaled (as shipped) | 0.1415 [0.1232, 0.1598] | 0.0050 [0.0027, 0.0073] | 0.0122 [0.0081, 0.0164] | 0.0521 [0.0251, 0.0791] |
+| 11-20 | h × 1.5 | 0.1097 [0.0948, 0.1246] | 0.0034 [0.0019, 0.0049] | 0.0083 [0.0054, 0.0112] | 0.0356 [0.0164, 0.0548] |
+
+Regret was measured against the reference under the unscaled outlook as shipped and under `h × 1.5`. Over 11-20 cards, the budget reduced regret from 0.0122 to 0.0050 points per decision under the unscaled outlook (against `HeuristicBot`'s 0.1415, unscaled); per deal, floor minus `E` was 0.0521 points [+0.0251, +0.0791] unscaled and 0.0356 [+0.0164, +0.0548] under `h × 1.5`. The two arms' picks differed in 5.4% of decisions, and `E` took 4.13 times the floor's time. These findings are descriptive and measure agreement with the reference model rather than playing strength. With this stage, every stage declared for slot 11 has been run and read; what remains is the submission package.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
