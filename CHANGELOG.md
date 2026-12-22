@@ -282,6 +282,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rebuild check `tog-rebuild`, 2026-12-22 (5 fresh builds): confirmed checkout
   path sets harness binary hash and size (third and fourth exports match at the
   same path); noted `-Ctarget-cpu=native`; no play change.
+- `doc/tog-experiments.md`: add "Retrained table mismatch explained" from
+  pueue job `tog-relabel` at `6ebab9b` (seed base 1795800000): relabelling
+  matched batch 3 (14,397 graphs, 1,951,898 nodes, 66,895,056 values) and
+  produced a byte-identical `src/eval-16.bin` (`47b2ac4a…`; shipped
+  `fc852975…` omits 17 unlearnt `t = 46` floats via `09eb4c4`), confirming
+  determinism and tracing the fourth export's difference to code changes.
 
 ### Changed
 

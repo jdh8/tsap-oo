@@ -668,6 +668,20 @@ The five builds establish that the build is reproducible at a fixed path (1 = 2)
 
 For reproducibility, the maintainer's global Cargo configuration sets `-Ctarget-cpu=native`, so the binaries are specific to the build machine's CPU as well as to their path; anyone rebuilding should expect other hashes and compare behaviour (the harness's identity checks and digests), not binary bytes.
 
+### Retrained table mismatch explained
+
+To determine why the fourth export's retrained table did not match the shipped `src/eval-16.bin`, pueue job 1 of the investigation queue (`tog-relabel`, `~/ab/tog-investigate/relabel.sh` under `nice -n19`) ran on 2026-12-22 from 15:44:58 to 18:13:11 on the same Apple M4 machine in a git worktree checked out at `6ebab9b` (`~/ab/tog-relabel-6ebab9b`), the revision that trained batch 3 (`doc/eval.md`). It built `examples/eval` in release mode with `--locked` (binary SHA-256 `c629d662…`), ran batch 3's exact commands (`eval label 2000 1795800000` followed by `eval train labels eval 20 1 4 16`), and compared the resulting D = 16 table against `6ebab9b`'s `src/eval-16.bin` with `cmp`. Labelling took 8,847 s (batch 3: 8,466 s) at 5.6 GB peak resident memory and produced 14,397 graphs, 1,951,898 nodes, and 66,895,056 values, matching batch 3's counts exactly (`labels.bin`: 326,137,164 bytes, SHA-256 `4c578f1b…`). Training fitted 59,867,306 values over 1,745,894 training nodes with 206,004 held out; after 20 epochs at D = 16, training RMSE was 0.522 and held-out RMSE was 0.783 (batch 3 reported 0.52 and 0.78), and `cmp` confirmed that the rebuilt table was byte-identical to `6ebab9b`'s `src/eval-16.bin` (both 359,480 bytes, SHA-256 `47b2ac4a…`).
+
+| Run | Graphs | Nodes | Values | Held-out nodes | Held-out RMSE (D = 16) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Batch 3 (`6ebab9b`, `doc/eval.md`) | 14,397 | 1,951,898 | 66,895,056 | 206,004 | 0.78 |
+| Rerun at `6ebab9b` (`tog-relabel`) | 14,397 | 1,951,898 | 66,895,056 | 206,004 | 0.783 |
+| Fourth export (`c453a1b6c2`) | 14,368 | 1,964,404 | 68,656,414 | 209,120 | 0.840 |
+
+The `src/eval-16.bin` shipped today (359,412 bytes, SHA-256 `fc852975…`) is that rebuilt table minus 17 floats: commit `09eb4c4` removed the unlearnt `t = 46` row (one 16-wide vector, words 89,808 to 89,823, and one scalar, word 89,869). A check on 2026-12-23 confirmed that deleting those 17 four-byte words from the rebuilt table reproduces the shipped file exactly, with every remaining float identical. Because both `6ebab9b` and `15d9170` label under `h` scaled by 1.5 with the same `h` table, the outlook used for labelling is not the cause of the fourth export's mismatch.
+
+The rerun establishes that labelling and training are deterministic and reproducible at their own revision on this machine. The fourth export's different label set and retrained D = 16 table (SHA-256 `bd72c8a6…`, training RMSE 0.529) come from code changes between `6ebab9b` and the exports' source (the tree of `15d9170`): 294 commits, 26 of which touch `src/eval.rs`, `examples/eval.rs`, `src/expect.rs`, or `src/bot.rs`, including changes to how hands are played and valued (`ba82a01` dead hands, `5406805` the 胡 ceiling when discarding early, `3423521` weighting public cards by rank rate, and `9d70d73` weighting the grade by the pile left). Which of those changes moves the labels, and which accounts for the shipped table reading +0.40 to +0.45 points high against the reference curves, was not attributed; a bisect could do it and has not been run. Nothing in the measured runs is changed by this finding, and the investigation outputs (`verdict.txt`, `label.log`, `train.log`, `labels.sha256`, `tables.sha256`, `binary.sha256`) are kept in `~/ab/tog-investigate/relabel/`.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
