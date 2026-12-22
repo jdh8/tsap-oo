@@ -245,6 +245,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mechanism labels `tog-m-label`, frozen SHA `c453a1b6c2`, 2,000 batch-3 rounds
   [1795800000, 1795802000), 3,214.7 s (peak 5.9 GB): 14,368 graphs, 1,964,404
   nodes, 68,656,414 values; `labels.bin` (333,557,776 bytes) verified.
+- Mechanism training `tog-m-train`, frozen SHA `c453a1b6c2`, 45.5 s, 20 epochs:
+  209,120 held-out nodes, `D = 16` held-out RMSE 0.840 (`bd72c8a6…`) differed
+  from `src/eval-16.bin` (`fc852975…`), which joined `m-leaf` (departure 2).
 
 ### Changed
 

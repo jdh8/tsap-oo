@@ -537,6 +537,18 @@ The mechanism stages that follow all ran sequentially on 2026-12-22 in the same 
 
 On 2026-12-22 from 05:05:11 to 05:58:46 (3,214.7 seconds, against the declaration's estimate of about 2.4 hours from batch 3's 8,466 s), `pueue` job 2 (`tog-m-label`, command `python3 -u ab/tog.py m-label` under `nice -n19`, running `eval label 2000 1795800000`), queued after job 1, ran to completion with peak resident memory 5.9 GB. It labeled the 2,000 historical off-ledger rounds `[1795800000, 1795802000)` behind `src/eval-16.bin` (`doc/eval.md`, batch 3), disjoint from every slot, producing 14,368 graphs, 1,964,404 nodes, and 68,656,414 values. The output `labels.bin` is 333,557,776 bytes; its SHA-256, saved in `m-labels.json`, matched the file on reading and was checked by `m-train` before training.
 
+### Mechanism studies: retrained tables
+
+On 2026-12-22 from 05:58:46 to 05:59:32 (45.5 seconds), `pueue` job 3 (`tog-m-train`, command `python3 -u ab/tog.py m-train` under `nice -n19`, running `eval train labels eval 20 1 4 16`), queued after job 2, trained the retrained tables. The held-out split comprised rounds whose index leaves 9 mod 10, yielding 1,755,284 training nodes, 209,120 held-out nodes, and 61,423,563 values fitted; the held-out RMSE of the mean by public cards to come was 2.888. After 20 epochs, with no selection on slot 11:
+
+| D | Bytes | Training RMSE | Held-out RMSE |
+| ---: | ---: | ---: | ---: |
+| 1 | 22,632 | 1.913 | 1.957 |
+| 4 | 89,988 | 0.991 | 1.143 |
+| 16 | 359,412 | 0.529 | 0.840 |
+
+Retrained `D = 16` was not byte-identical to `src/eval-16.bin`: both are 359,412 bytes, with SHA-256 `bd72c8a6…` against `fc852975…`. Batch 3 had trained the shipped table on 206,004 validation nodes to validation RMSE 0.78 (training 0.52); here 209,120 nodes were held out and held-out RMSE was 0.840 (training 0.529), indicating that the labels themselves differed from batch 3's despite coming from the same rounds. The source of the difference was not investigated. As declared (departure 2), `src/eval-16.bin` (`E`'s table) therefore joined `m-leaf` as a fourth table. Table byte footprints (the plan's "table byte footprint") were 22,632 bytes for `D = 1`, 89,988 bytes for `D = 4`, and 359,412 bytes for `D = 16`.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
