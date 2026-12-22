@@ -611,6 +611,23 @@ At ≤14 cards, separate graphs took 4.164 ± 0.068 times the shared graph's bui
 
 Root value difference is pruned minus unpruned, per root (mean -0.0316: pruning read roots slightly low). The best answer shifted in 32 of 1,516 decisions, 21 at a cost (regret above `1e-9` points); the pruned pick's regret under unpruned values averaged 0.0019 points per decision, 95% interval [-0.0000, +0.0037], with a largest single regret of 0.8927 points.
 
+### Mechanism studies: budget floor, latency
+
+On 2026-12-22 from 06:20:29 to 06:29:47 (557.8 seconds), `pueue` job 7 (`tog-m-floor-time`, command `python3 -u ab/tog.py m-floor-time` under `nice -n19`, running `eval floor 500 1000110000000` on one thread with `EXACT=0`), queued after job 6, compared shipped `E` (`BUDGET=8000000`) against an otherwise identical floor with `BUDGET=0`. Both arms answered the same 3,599 gate-14 views at 11-20 cards on slot 11 (departure 5), with evaluation order alternating by decision, under `ExpectBot::new`'s unscaled measured `h` as shipped. Latency measurements come from this run only.
+
+| Cards | Arm | Mean ms | p50 | p95 | p99 | Max | Over 500 ms | Time `E` / floor |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 11-14 | `E` | 10.2 | 4.1 | 38.3 | 75.9 | 172.5 | 0 | 2.662 ± 0.066 |
+| 11-14 | `BUDGET=0` | 3.8 | 2.0 | 13.4 | 24.3 | 55.3 | 0 |  |
+| 15-17 | `E` | 103.6 | 76.9 | 257.4 | 313.2 | 387.1 | 0 | 3.489 ± 0.106 |
+| 15-17 | `BUDGET=0` | 29.7 | 18.5 | 97.4 | 170.3 | 321.6 | 0 |  |
+| 18-20 | `E` | 140.6 | 132.4 | 275.0 | 342.5 | 495.4 | 0 | 5.022 ± 0.258 |
+| 18-20 | `BUDGET=0` | 28.0 | 17.5 | 81.8 | 173.3 | 491.5 | 0 |  |
+| 11-20 | `E` | 87.5 | 63.0 | 249.9 | 319.0 | 495.4 | 0 | 4.135 ± 0.129 |
+| 11-20 | `BUDGET=0` | 21.2 | 11.3 | 77.8 | 151.2 | 491.5 | 0 |  |
+
+No move of either arm exceeded 500 ms (slowest: `E` 495.4 ms, floor 491.5 ms, both at 18-20 cards). These are probe timings at gate-14 views on one thread, not the timing driver's moves.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

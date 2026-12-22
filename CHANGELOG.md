@@ -259,6 +259,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (≤14 cards, 13,368 roots), 86.9 s: zero shared/separate diff; separate took
   4.164 ± 0.068 build and 3.969 ± 0.061 sweep; pruned regret 0.0019 per
   decision, 95% CI [-0.0000, +0.0037]; descriptive.
+- Mechanism floor latency `tog-m-floor-time`, frozen SHA `c453a1b6c2`, slot 11,
+  3,599 decisions (11-20 cards), 557.8 s, `EXACT=0`: no move exceeded 500 ms
+  (slowest `E` 495.4 ms, floor 491.5 ms at 18-20 cards); descriptive.
 
 ### Changed
 
