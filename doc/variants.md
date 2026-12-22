@@ -820,8 +820,46 @@ and `Eval` tables stand as is, and nothing is measured.**
   is inside its limit here passes.  One over it here is timed again on the
   M4, which decides; one over it there gets a budget or a lower gate, timed
   again, before the next release.
-- **What is owed.**  The timing above; any measurement of play under the
-  rule.  The sources are in `../tsap-oo-book/research/locked-triplets.md`:
+- **Timing, read 2026-12-22.** `pueue` task `belly-time-2` on Ryzen 7 8700F
+  (25 min, `research/belly-time.sh`, frozen from commit "Keep node alive
+  through the 大肚胡牌 timing", 300 rounds at seed base 1000); web ran under
+  `node --no-turbo-fast-api-calls` (node 22 segfault otherwise). Calibration
+  (Ryzen/M4 slowest move, `doc/eval.md` `budget-base-*-4-10`): native
+  328.52/217.91 = 1.51 at budget 0, 605.16/413.18 = 1.46 at 8,000,000; web
+  534.52/352.31 = 1.52 at 5,000,000, 44.41/19.59 = 2.27 at budget 0 (tens
+  of ms, noisy) — ~1.5x slower here, close to Geekbench 0.7.
+
+  Web passes every table; slowest move 54.77 ms (3 players, 8 胡, 底 1;
+  limit 455). Desktop (limit 500 ms; slowest move in ms, rule on/off below)
+  passes six tables; six go to the M4. The rule barely moves the slowest
+  move (~2% on over-limit tables, up to ~6% on passing ones, either way),
+  and all six fail without it. Without the rule, the M4 already timed the
+  底 1 cases at budget 0 (`doc/eval.md`, `budget-base-desktop-*`): 3 players
+  8 胡 526.76 ms (already past 500; since 2026-12-18 that table ships a
+  gate of 0 with a budget of 8,000,000 off the rule, slowest 452.18 ms,
+  but under the rule the clients play gate 15 with no budget), 2 players
+  10 胡 371.33, 2 players 8 胡 443.64. The limit itself is soft: the
+  maintainer's guess at what a player waits through, not a hard budget.
+  As declared, the M4 re-times those six with the rule, which
+  decides; any over 500 ms gets a budget or lower gate, timed again before
+  the next release.
+
+  | players | 胡 | 底 |     on |    off | verdict here |
+  |--------:|---:|---:|-------:|-------:|--------------|
+  |       4 | 10 |  0 | 332.72 | 313.66 | pass         |
+  |       4 | 10 |  1 | 325.74 | 329.78 | pass         |
+  |       4 |  8 |  0 | 406.96 | 411.69 | pass         |
+  |       4 |  8 |  1 | 429.15 | 441.69 | pass         |
+  |       3 | 10 |  0 | 454.53 | 462.84 | pass         |
+  |       3 | 10 |  1 | 472.51 | 471.02 | pass         |
+  |       3 |  8 |  0 | 607.59 | 595.14 | to the M4    |
+  |       3 |  8 |  1 | 887.10 | 876.56 | to the M4    |
+  |       2 | 10 |  0 | 571.40 | 575.03 | to the M4    |
+  |       2 | 10 |  1 | 570.65 | 569.27 | to the M4    |
+  |       2 |  8 |  0 | 682.82 | 670.09 | to the M4    |
+  |       2 |  8 |  1 | 670.97 | 673.49 | to the M4    |
+- **What is owed.**  The M4's timing of the six desktop tables; any
+  measurement of play under the rule.  The sources are in `../tsap-oo-book/research/locked-triplets.md`:
   國粹天天樂's rule is one player's observation, with no written rule found.
 
 ## What 8 胡 lacks

@@ -50,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   against `accdd51` no deal parts, as declared, in 20,000 of `HeuristicBot`
   (seed base 1797834222), 2,000 of the web's `ExpectBot` (1797834234) and
   500 of the desktop's (1797834650).
+  Its slowest move, pueue `belly-time-2` on a Ryzen 7 8700F (about 1.5
+  times the M4's times; 300 rounds, seed base 1000): the web passes at all
+  twelve tables, 54.77 ms at most against 455.  The desktop passes at four
+  players and at three at 10 胡; at three at 8 胡 and at two players it
+  takes 570.65 to 887.10 ms here against 500, with the rule and without
+  alike, so those six are timed again on the M4.
 - Measured on the desktop's upper-tier bot at three players at 8 胡 (no 底,
   no 點花) with a budget of 8,000,000 (`doc/eval.md`, R; pueue
   `desktop-budget-eight-three-run`, control `c6dac10`, 110,000 deals declared
