@@ -313,6 +313,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lines) and `tog-check-5` (29 s, passed); jobs 9-13 queued behind `tog-pf4`
   before `tog-f-declare` committed `6fb547d` (61.724 h projected) before `f2`
   started. All hashes verified on reading; `tog-export-5-signed` still owed.
+- Probe check `tog-m-check` in fifth export, 102 s, passed: `examples/eval.rs`
+  binary (3,986,864 bytes, matched fourth export) locked in `m-ready.json`;
+  five slot-12 smoke probes passed, digest `2a48fe058a603352`, both `floor`
+  runs agreed.
 
 ### Changed
 
