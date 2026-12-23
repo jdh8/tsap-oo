@@ -810,6 +810,10 @@ Job 7 (`tog-f-train`, stage `f-train`, running `eval train labels-even.bin even 
 
 The output table `even-16.bin` (359,412 bytes, matching the size of `src/eval-16.bin`) had SHA-256 `7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f`, which was saved in `f-table.json` and matched the file on reading; `pf4` and `f4` refuse any other table. These RMSEs were computed on labels under `h` as measured and are not comparable with `m-train`'s (0.529 and 0.840 at `D = 16`), whose labels were generated under `h x 1.5` and whose baseline was 2.888 against 3.646 here. No selection was performed on any paired deal.
 
+### F4 pilot (slot 19)
+
+Job 8 (`tog-pf4`) ran in the fifth export from 05:03:18 to 05:27:12 on slot 19 (seed base `1000190000000`), evaluating `E'` (reading `results/even-16.bin` through `EVAL`) minus `E` under `HHH` at `K = 8` over 2,000 deals from `pf4.tsv`, with 1,711 zeros. The sample SD was 2.7513089447 points per deal, or 3.026440 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 2.274, 2.830, 2.978, and 2.874; across dealers 0 to 3, they were 2.547, 3.614, 2.322, and 2.317; leave-one-block-out SDs ranged between 2.672 and 2.894. The runner saved `N = 10,216` in `pf4-size.json` (the formula's own value; the 10,000 floor did not bind), with a running time of 1,433.4 s projecting 2.034 hours. Slot 23 was unopened at the time, and no strength inference was drawn from this pilot. All four pilots are now read; job 9 entered the declaration below from the same summaries, and the four sizes there are those of the `pfK-size.json` files (558,864, 80,812, 53,716, and 10,216 deals; 61.724 projected hours together).
+
 ### Follow-up family: pre-run declaration
 
 Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.

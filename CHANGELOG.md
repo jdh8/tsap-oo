@@ -336,6 +336,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - F4 table `tog-f-train` (`D = 16`, 20 epochs, one run), 25.9 s: 1,753,709
   train / 209,103 held-out nodes, 61,393,172 values; RMSE 0.663 train, 1.003
   held-out (baseline 3.646); `even-16.bin` (359,412 bytes) verified.
+- F4 pilot `tog-pf4` (slot 19, `E'` minus `E` under `HHH`, `K = 8`, 2,000
+  deals, 1,711 zeros), 1,433.4 s: sample SD 2.7513089447 (3.026440 inflated);
+  `pf4-size.json` sets N = 10,216 (2.034 h; all four pilots total 61.724 h).
 
 ### Changed
 
