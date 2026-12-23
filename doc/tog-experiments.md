@@ -782,6 +782,10 @@ Job 1 (`tog-m-check`, stage `m-check`) ran in the fifth export from 03:20:59 to 
 
 Job 2 (`tog-f-check`, stage `f-check`) ran in the fifth export from 03:22:41 to 03:22:48 (7 seconds) and passed. As declared, three identity checks ran on the 12 deals of slot 12 at `K = 8`: `same-S` (`S` against F3's control configuration), `same-E` (`E` against F4's control configuration), and `same-file` (`E` reading `src/eval-16.bin` from a file through `EVAL` against `E` with the built-in table). Every paired difference and every sample SD was zero, establishing that the file path F4 uses for its table changes nothing by itself.
 
+### F1 pilot (slot 16)
+
+Job 3 (`tog-pf1`) ran in the fifth export from 03:22:48 to 03:31:13 on slot 16 (seed base `1000160000000`), evaluating `E` minus `M44-20` under `HHH` at `K = 0` over 2,000 paired deals from `pf1.tsv`, including 1,003 zeros. The sample SD was 20.3518913001 points per deal, or 22.387080 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 20.169, 20.939, 19.632, and 20.641; across dealers 0 to 3, they were 20.460, 22.248, 19.025, and 19.539; dropping any one block yielded an SD between 20.156 and 20.590. Applying the declared sizing rule (`z = 2.4977`), the runner recorded `N = 558,864` in `pf1-size.json`; running time excluding build was 503.9 s, projecting 39.114 hours. Slot 20 was unopened at the time, and no strength inference was drawn from this pilot.
+
 ### Follow-up family: pre-run declaration
 
 Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.

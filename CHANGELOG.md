@@ -320,6 +320,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Follow-up identity checks `tog-f-check` in fifth export, 7 s, passed:
   `same-S`, `same-E`, and `same-file` over 12 slot-12 deals (`K = 8`) gave all
   zero paired differences and sample SDs.
+- F1 pilot `tog-pf1` (slot 16, `E` minus `M44-20` under `HHH`, `K = 0`, 2,000
+  deals, 1,003 zeros), 503.9 s: sample SD 20.3518913001 (22.387080 inflated);
+  `pf1-size.json` sets N = 558,864 (39.114 h projected).
 
 ### Changed
 
