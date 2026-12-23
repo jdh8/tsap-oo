@@ -329,6 +329,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - F3 pilot `tog-pf3` (slot 18, `E` minus `S` under `HHH`, `K = 8`, 2,000 deals,
   885 zeros), 975.4 s: sample SD 6.3094918402 (6.940441 inflated);
   `pf3-size.json` sets N = 53,716 (7.277 h projected).
+- F4 labels `tog-f-label` (`EXPECT=1`), fifth export `e9e633e9a7`, 2,000 rounds
+  [1795800000, 1795802000), 3,337.8 s (RSS 6.4 GB, peak 8.7 GB): 14,349 graphs,
+  1,962,812 nodes, 68,625,013 values; digest `164d90c2c8bea30e`;
+  `labels-even.bin` (333,384,412 bytes) verified.
 
 ### Changed
 
