@@ -323,6 +323,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - F1 pilot `tog-pf1` (slot 16, `E` minus `M44-20` under `HHH`, `K = 0`, 2,000
   deals, 1,003 zeros), 503.9 s: sample SD 20.3518913001 (22.387080 inflated);
   `pf1-size.json` sets N = 558,864 (39.114 h projected).
+- F2 pilot `tog-pf2` (slot 17, `E` minus `H` under `HHH`, `K = 8`, 2,000 deals,
+  533 zeros), 1,184.9 s: sample SD 7.7390624380 (8.512969 inflated);
+  `pf2-size.json` sets N = 80,812 (13.299 h projected).
 
 ### Changed
 

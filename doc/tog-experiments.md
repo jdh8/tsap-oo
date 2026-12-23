@@ -786,6 +786,10 @@ Job 2 (`tog-f-check`, stage `f-check`) ran in the fifth export from 03:22:41 to 
 
 Job 3 (`tog-pf1`) ran in the fifth export from 03:22:48 to 03:31:13 on slot 16 (seed base `1000160000000`), evaluating `E` minus `M44-20` under `HHH` at `K = 0` over 2,000 paired deals from `pf1.tsv`, including 1,003 zeros. The sample SD was 20.3518913001 points per deal, or 22.387080 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 20.169, 20.939, 19.632, and 20.641; across dealers 0 to 3, they were 20.460, 22.248, 19.025, and 19.539; dropping any one block yielded an SD between 20.156 and 20.590. Applying the declared sizing rule (`z = 2.4977`), the runner recorded `N = 558,864` in `pf1-size.json`; running time excluding build was 503.9 s, projecting 39.114 hours. Slot 20 was unopened at the time, and no strength inference was drawn from this pilot.
 
+### F2 pilot (slot 17)
+
+Job 4 (`tog-pf2`) ran in the fifth export from 03:31:13 to 03:50:58 on slot 17 (seed base `1000170000000`), evaluating `E` minus `H` under `HHH` at `K = 8` over 2,000 deals from `pf2.tsv`, with 533 zeros (a deal that never parts counts 0). The sample SD was 7.7390624380 points per deal, or 8.512969 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 7.522, 7.627, 7.754, and 8.004; across dealers 0 to 3, they were 7.811, 8.743, 7.267, and 7.031; leave-one-block-out SDs ranged between 7.638 and 7.813. The runner saved `N = 80,812` in `pf2-size.json`, with a running time of 1,184.9 s projecting 13.299 hours. Slot 21 was unopened at the time, and no strength inference was drawn from this pilot.
+
 ### Follow-up family: pre-run declaration
 
 Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.
