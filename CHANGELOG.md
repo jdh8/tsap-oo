@@ -309,6 +309,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   produced a byte-identical `src/eval-16.bin` (`47b2ac4a…`; shipped
   `fc852975…` omits 17 unlearnt `t = 46` floats via `09eb4c4`), confirming
   determinism and tracing the fourth export's difference to code changes.
+- Fifth export `tog-export-5` (`e9e633e9a7`, only `ab/tog.py` changed by 83
+  lines) and `tog-check-5` (29 s, passed); jobs 9-13 queued behind `tog-pf4`
+  before `tog-f-declare` committed `6fb547d` (61.724 h projected) before `f2`
+  started. All hashes verified on reading; `tog-export-5-signed` still owed.
 
 ### Changed
 
