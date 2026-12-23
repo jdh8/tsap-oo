@@ -798,6 +798,18 @@ Job 5 (`tog-pf3`) ran in the fifth export from 03:50:58 to 04:07:13 on slot 18 (
 
 Job 6 (`tog-f-label`, stage `f-label`, running `eval label 2000 1795800000` with `EXPECT=1`) ran in the fifth export from 04:07:13 to 05:02:52 (3,337.8 seconds), reaching a maximum resident set size of 6.4 GB (6,379,978,752 bytes) and a peak memory footprint of 8.7 GB. It labeled the same 2,000 off-ledger rounds `[1795800000, 1795802000)` as `m-label`, but with `h` as measured (the outlook `E` plays by), producing 14,349 graphs, 1,962,812 nodes, and 68,625,013 values (compared with `m-label`'s 14,368 graphs, 1,964,404 nodes, and 68,656,414 values under `h x 1.5`), with decision digest `164d90c2c8bea30e`. The output file `labels-even.bin` (333,384,412 bytes) had SHA-256 `270890913fb6f887a1128ae665ae7648347d07bf5795c7dbb8f7906dc7e8a308`, which was recorded in `f-labels.json`, matched the file on reading, and was verified by `f-train` before training.
 
+### F4: the retrained table
+
+Job 7 (`tog-f-train`, stage `f-train`, running `eval train labels-even.bin even 20 16`) ran in the fifth export from 05:02:52 to 05:03:18 (25.9 seconds): one size and one run, as declared. Training used 1,753,709 training nodes, 209,103 held-out nodes, and 61,393,172 values to fit, against a held-out baseline RMSE of 3.646 for the mean by public cards to come. After 20 epochs at `D = 16`, training RMSE was 0.663 and held-out RMSE was 1.003. Held-out error by depth was as follows:
+
+| Depth | Values | RMSE | Bias |
+| --- | ---: | ---: | ---: |
+| 0 | 691,387 | 0.947 | -0.047 |
+| 1 | 3,263,529 | 1.013 | -0.040 |
+| 2 | 3,276,925 | 1.003 | -0.020 |
+
+The output table `even-16.bin` (359,412 bytes, matching the size of `src/eval-16.bin`) had SHA-256 `7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f`, which was saved in `f-table.json` and matched the file on reading; `pf4` and `f4` refuse any other table. These RMSEs were computed on labels under `h` as measured and are not comparable with `m-train`'s (0.529 and 0.840 at `D = 16`), whose labels were generated under `h x 1.5` and whose baseline was 2.888 against 3.646 here. No selection was performed on any paired deal.
+
 ### Follow-up family: pre-run declaration
 
 Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.
