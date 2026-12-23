@@ -778,6 +778,10 @@ The records below were read on 2026-12-23 while job 10 (`tog-f2`) was running; n
 
 Job 1 (`tog-m-check`, stage `m-check`) ran in the fifth export from 03:20:59 to 03:22:41 (102 seconds) and passed. It built `examples/eval.rs` and locked the probe binary's SHA-256 in `m-ready.json` as `12fc3315c563118ac7a05c669fc9806099b041a178b4b4c1d21569b0fa3be7b1` (3,986,864 bytes), matching both the hash and size from the fourth export. Five smoke probes ran on the 12 rounds of slot 12 (seed base `1000120000000`): `loss` with `src/eval-16.bin` (34.0 s), `dag` on one thread (2.0 s), `floor` on one thread with `EXACT=0` (13.3 s), `floor` on all cores (41.8 s), and `audit` of 2 decisions (5.8 s). The four replaying probes printed decision digest `2a48fe058a603352`, identical to the fourth export, and the two `floor` runs agreed as required by the stage. This stage was rerun in the fifth export solely because `f-label` and `f-train` refuse any other probe binary.
 
+### Follow-up family: identity checks
+
+Job 2 (`tog-f-check`, stage `f-check`) ran in the fifth export from 03:22:41 to 03:22:48 (7 seconds) and passed. As declared, three identity checks ran on the 12 deals of slot 12 at `K = 8`: `same-S` (`S` against F3's control configuration), `same-E` (`E` against F4's control configuration), and `same-file` (`E` reading `src/eval-16.bin` from a file through `EVAL` against `E` with the built-in table). Every paired difference and every sample SD was zero, establishing that the file path F4 uses for its table changes nothing by itself.
+
 ### Follow-up family: pre-run declaration
 
 Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.

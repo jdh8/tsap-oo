@@ -317,6 +317,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   binary (3,986,864 bytes, matched fourth export) locked in `m-ready.json`;
   five slot-12 smoke probes passed, digest `2a48fe058a603352`, both `floor`
   runs agreed.
+- Follow-up identity checks `tog-f-check` in fifth export, 7 s, passed:
+  `same-S`, `same-E`, and `same-file` over 12 slot-12 deals (`K = 8`) gave all
+  zero paired differences and sample SDs.
 
 ### Changed
 
