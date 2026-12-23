@@ -790,6 +790,10 @@ Job 3 (`tog-pf1`) ran in the fifth export from 03:22:48 to 03:31:13 on slot 16 (
 
 Job 4 (`tog-pf2`) ran in the fifth export from 03:31:13 to 03:50:58 on slot 17 (seed base `1000170000000`), evaluating `E` minus `H` under `HHH` at `K = 8` over 2,000 deals from `pf2.tsv`, with 533 zeros (a deal that never parts counts 0). The sample SD was 7.7390624380 points per deal, or 8.512969 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 7.522, 7.627, 7.754, and 8.004; across dealers 0 to 3, they were 7.811, 8.743, 7.267, and 7.031; leave-one-block-out SDs ranged between 7.638 and 7.813. The runner saved `N = 80,812` in `pf2-size.json`, with a running time of 1,184.9 s projecting 13.299 hours. Slot 21 was unopened at the time, and no strength inference was drawn from this pilot.
 
+### F3 pilot (slot 18)
+
+Job 5 (`tog-pf3`) ran in the fifth export from 03:50:58 to 04:07:13 on slot 18 (seed base `1000180000000`), evaluating `E` minus `S` under `HHH` at `K = 8` over 2,000 deals from `pf3.tsv`, with 885 zeros. The sample SD was 6.3094918402 points per deal, or 6.940441 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 6.703, 6.012, 5.710, and 6.762; across dealers 0 to 3, they were 5.890, 6.784, 6.807, and 5.683; leave-one-block-out SDs ranged between 6.153 and 6.498. The runner saved `N = 53,716` in `pf3-size.json`, with a running time of 975.4 s projecting 7.277 hours. Slot 22 was unopened at the time, and no strength inference was drawn from this pilot.
+
 ### Follow-up family: pre-run declaration
 
 Filled in on 2026-12-23 by `declare.py` of the fifth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 20 to 23 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `f2`, `f3`, `f4`, `f1`.
