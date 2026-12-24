@@ -344,6 +344,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the fifth export `e9e633e9a7`: +0.5016 points a deal, SE 0.0269, 98.75%
   Bonferroni interval [+0.4344, +0.5689] (95% [+0.4489, +0.5544]); verdict
   gain.  Seat wins 25.68% against 24.32%.
+- F3 confirmatory `tog-f3` (slot 22) was stopped by a power loss on
+  2026-12-23 about 22:06 and restarted on 2026-12-24 12:28 on the same slot
+  from an empty log, as the amendments of 2026-12-19 provide.  Disclosed in
+  `doc/tog-experiments.md`: nine rows of the partial log were seen before
+  the restart; the partial files are set aside in the export, unread.
 
 ### Changed
 
