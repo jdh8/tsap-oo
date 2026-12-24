@@ -957,6 +957,12 @@ The follow-up family's declaration omitted the `web/Cargo.lock` hash that the de
 
 The signed twin of the fifth export (`tog-export-5-signed`) is still owed.
 
+### Export for the third family
+
+On 2026-12-25, after the third family was declared in commit `1776fe7`, commit `d31127d72b` (full `d31127d72bece62cd35da09ab01330e7d4edda03`, a child of the fifth export's `e9e633e9a7`, tree `173d5950deb757422c8e7702d39d4e32e3cd39a1`) was exported with `git archive` to `~/ab/tsap-oo-tog-d31127d72b/` as the sixth export. Its `source.tar` had SHA-256 `ec23a64d725ac17e5b295265226c740a44a3c3abcc68b4ecbe229b5fac84a1f6`, which was recorded in `SHA256SUMS`. A `git diff` against the fifth export's commit showed only `ab/tog.py` differing, with 65 lines added and 4 removed, and that file was identical to the one in `1776fe7`. The commit was given the local tag `tog-export-6` and was not pushed (double-anonymous); its signed twin was owed, like the fifth export's. `even-16.bin` was copied from the fifth export's `results/` to the sixth export's `results/` and rehashed to `7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f`.
+
+At 00:06 on 2026-12-25, with job 13 (`tog-f1`) running and unread, jobs 14 to 23 were queued through `pueue`, each after the one before and the first after job 13: `tog-check-6` (14), `tog-t-check` (15), `tog-x-linux` (16), `tog-pt2` (17), `tog-pt3` (18), `tog-pt1` (19), `tog-t-declare` (20, `python3 declare.py`), `tog-t2` (21), `tog-t3` (22), and `tog-t1` (23); no deal of slots 24 to 29 had been played. The ten jobs had first been queued a few minutes earlier under a search path that lacked `cargo`, so the build in `check` would have failed; none had started, they were removed and queued again with the search path of job 13, which resolved `rustc 1.100.1` and the same `python3` as the fifth export's jobs, and nothing ran in between. Because the stages depended on job 13, an outside stop of F1 would stop them too; they would then be queued again behind the restarted F1.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
