@@ -349,6 +349,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from an empty log, as the amendments of 2026-12-19 provide.  Disclosed in
   `doc/tog-experiments.md`: nine rows of the partial log were seen before
   the restart; the partial files are set aside in the export, unread.
+- F3 confirmatory `tog-f3` (slot 22, seed base 1000220000000, `E` minus `S`
+  under `HHH`, `K = 8`, 53,716 deals as declared, 33,401 part), the
+  restarted run, 8.90 h in the fifth export `e9e633e9a7`: +0.2714 points a
+  deal, SE 0.0268, 98.75% Bonferroni interval [+0.2046, +0.3383] (95%
+  [+0.2190, +0.3239]); verdict gain.  Seat wins 25.49% against 24.84%.
 
 ### Changed
 
