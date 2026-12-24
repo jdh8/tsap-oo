@@ -339,6 +339,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - F4 pilot `tog-pf4` (slot 19, `E'` minus `E` under `HHH`, `K = 8`, 2,000
   deals, 1,711 zeros), 1,433.4 s: sample SD 2.7513089447 (3.026440 inflated);
   `pf4-size.json` sets N = 10,216 (2.034 h; all four pilots total 61.724 h).
+- F2 confirmatory `tog-f2` (slot 21, seed base 1000210000000, `E` minus `H`
+  under `HHH`, `K = 8`, 80,812 deals as declared, 64,603 part), 14.67 h in
+  the fifth export `e9e633e9a7`: +0.5016 points a deal, SE 0.0269, 98.75%
+  Bonferroni interval [+0.4344, +0.5689] (95% [+0.4489, +0.5544]); verdict
+  gain.  Seat wins 25.68% against 24.32%.
 
 ### Changed
 

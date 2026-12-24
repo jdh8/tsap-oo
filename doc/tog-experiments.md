@@ -867,6 +867,12 @@ projected_hours_total = 61.724
 invalidated_j_slots = [14]
 ```
 
+### F2 confirmatory (slot 21)
+
+From 2026-12-23 05:27:12 to 20:07:19, right after the declaration's commit, `pueue` job 10 (`tog-f2`, command `python3 -u ab/tog.py f2`) ran on the same Apple M4 machine in the fifth export (revision `e9e633e9a7`), slot 21, seed base `1000210000000`, scoring `E` minus `H` under `HHH` bystanders (`K = 8`) across all 80,812 deals as declared. The run took 52,806.5 seconds (14.67 hours, against 13.299 projected). Where the two first acted differently, the remaining pile was reshuffled 8 times and the eight differences were averaged within the deal; 64,603 deals parted, and the other 16,209 never parted and counted zero. The runner checked that every seed of the interval was present once with its dealer. The run was read on 2026-12-24, when `f2.tsv` had SHA-256 `490f1599daf66190ac0a8140ca8c303a8316f17bce76c4fa48106c78a936d5d4`, matching `f2.json`; the binary hash recorded for the run (`26f8aeb3…`) matched the declaration's `harness_sha256` and the binary on disk; and `source.tar` matched `SHA256SUMS`.
+
+Under the analysis fixed beforehand (`analyze` of `ab/tog.py`, from `f2.tsv` alone), the mean paired difference was +0.5016 points per deal, with sample SD 7.6557 (1.1% below the pilot's 7.7391, inside the 10% inflation, 8.5130), SE 0.0269, descriptive 95% interval [+0.4489, +0.5544], and 98.75% Bonferroni interval [+0.4344, +0.5689] (`z = 2.4977`, family of four). The lower bound was above zero: the verdict for F2 was a gain, locked by this record. It was the first of the four follow-up verdicts; F3, F4, and F1 were unread (F3 running, F4 and F1 not started). In the seat, `E` won 25.68% of deals and `H` 24.32%, a paired difference of +1.355 percentage points with descriptive 95% interval [+1.243, +1.466]; descriptively only, by dealer 0 to 3 (20,203 deals each), the means were +0.441, +0.717, +0.347, and +0.502. This answered motive F2 of the follow-up family, where no powered contrast had shown that `E` beat the heuristic (slot 8 had given +0.555 [-0.027, +1.137] on 4,000 deals).
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
