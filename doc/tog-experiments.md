@@ -74,7 +74,13 @@ Every new run prohibits default clock seeds and verifies half-open seed interval
 | `21` | `1000210000000` | `10,000,000` | Follow-up `F2` confirmatory (`E - H`, `HHH`, `K = 8`) |
 | `22` | `1000220000000` | `10,000,000` | Follow-up `F3` confirmatory (`E - S`, `HHH`, `K = 8`) |
 | `23` | `1000230000000` | `10,000,000` | Follow-up `F4` confirmatory (`E' - E`, `HHH`, `K = 8`) |
-| `24+` | `1000240000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
+| `24` | `1000240000000` | `2,000` | Third-family `T1` pilot (`E - H`, `GGG`, `K = 8`) |
+| `25` | `1000250000000` | `2,000` | Third-family `T2` pilot (`G - H`, `HHH`, `K = 8`) |
+| `26` | `1000260000000` | `2,000` | Third-family `T3` pilot (`S' - S`, `HHH`, `K = 8`) |
+| `27` | `1000270000000` | `10,000,000` | Third-family `T1` confirmatory (`E - H`, `GGG`, `K = 8`) |
+| `28` | `1000280000000` | `10,000,000` | Third-family `T2` confirmatory (`G - H`, `HHH`, `K = 8`) |
+| `29` | `1000290000000` | `10,000,000` | Third-family `T3` confirmatory (`S' - S`, `HHH`, `K = 8`) |
+| `30+` | `1000300000000+` | `10,000,000` | Optional extensions and post-fix fresh holdouts |
 
 ## Timing Calibration and M Selection
 
@@ -890,6 +896,66 @@ Under the analysis fixed beforehand (`analyze` of `ab/tog.py`, from `f3.tsv` alo
 From 2026-12-24 21:22:05 to 23:40:22, right after job 11, `pueue` job 12 (`tog-f4`, command `python3 -u ab/tog.py f4`) ran on the same machine in the fifth export, slot 23, seed base `1000230000000`, scoring `E'` minus `E` under `HHH` (`K = 8`) across all 10,216 deals as declared, with `E'` reading `results/even-16.bin` through `EVAL`. The run took 8,297.3 seconds (2.30 hours, against 2.034 projected). In all, 1,649 deals parted, and the other 8,567 never parted and counted zero. The runner checked that every seed was present once with its dealer. The run was read on 2026-12-24, when `f4.tsv` had SHA-256 `dd660013b815b192cded09c8d673273a39690e5c0dc4741b856bf9460e1900f4`, matching `f4.json`; the binary hash (`26f8aeb3…`) matched the declaration and the binary on disk; `results/even-16.bin` rehashed to the declaration's `f4_table_sha256` (`7f8584ef…`); and `source.tar` matched `SHA256SUMS`. As a disclosure on reading order, F3 and F4 were both finished when the queue was harvested, and the runner's summaries of both (`f3.json`, `f4.json`, and the ends of both run logs) were opened in the same session before F3's record was written; both runs were complete, and each verdict followed from its own log by the declared rule alone, so the order of reading could alter neither.
 
 Under the analysis fixed beforehand (from `f4.tsv` alone), the mean paired difference was +0.0170 points per deal, with sample SD 2.8403 (3.2% above the pilot's 2.7513, inside the 10% inflation, 3.0264), SE 0.0281, descriptive 95% interval [-0.0380, +0.0721], and 98.75% Bonferroni interval [-0.0532, +0.0872]. The interval straddled zero: the verdict for F4 was inconclusive, locked by this record (insufficient data, not "no difference"), with no extension, as declared. It was the third of the four follow-up verdicts; F1 (job 13, started at 23:40:22) was running and unread. In the seat, `E'` won 25.56% of deals and `E` 25.54%, a paired difference of +0.020 percentage points with descriptive 95% interval [-0.097, +0.136]; descriptively only, by dealer 0 to 3 (2,554 deals each), the means were +0.016, -0.035, +0.089, and -0.002. On motive F4, a table trained on labels consistent with the graph's outlook (h as measured) was tried in play, and at this size was not separated from the shipped table; as declared, the clients were not changed by this study.
+
+## Amendments of 2026-12-25: a third family
+
+### Status and motive
+
+The maintainer decided on 2026-12-25 to add a third family after a second internal review of the manuscript and of this record by Claude and Gemini on 2026-12-24/25. At the time of this declaration, P1, P2, the secondaries, the mechanism studies, F2 (gain), F3 (gain), and F4 (inconclusive) are read. F1 (slot 20) is running and unread; nothing of F1 enters this declaration, and the third family's stages are queued behind it.
+
+Like the follow-up family, this family is post hoc in origin—the questions were chosen with earlier results in view—and confirmatory in execution: fresh slots, sizes fixed by a rule stated before any deal, analysis fixed beforehand, no interim look, and no extension. It reopens neither P1 and P2 nor F1 to F4. The manuscript must present it as a third family declared after the first was read and the second partly read, and say so. It is the last family; no further confirmatory contrast is planned for this paper.
+
+Each of the three contrasts addresses one point from the review. For T1, every confirmatory contrast so far (P1, P2, and F1 to F4) ran under `HHH`, the pool whose self-play gave the model its constants; under `GGG`, the only data are slot 9's 4,000 descriptive deals of `E` minus `M16-20` (+0.351, 95% interval [-0.289, +0.992]), and no powered contrast shows `E` gains over the heuristic among other opponents. For T2, the ladder `H`, `G`, `S`, `E` has P2 for `S` minus `G` (+0.1839), F3 for `E` minus `S` (+0.2714), and F2 for `E` minus `H` (+0.5016), but its first rung, `G` minus `H`, has only slot 8's descriptive +0.166, 95% interval [-0.031, +0.363] (4,000 deals, K = 0). For T3, F4 tried the table retrained under h as measured inside `E`, where 1,649 of 10,216 deals parted; `E` runs 62.9% of its searches at 11 to 20 cards to full depth (mechanism study, budget floor) and reads no table there, whereas in `S` every search above 10 cards ends on the table after one claim, so `S` is where a table's effect on play would show.
+
+### The three contrasts
+
+The setup is unchanged from earlier stages: four players, 10 hu, candidate in seat 1, dealer `i mod 4`, and K = 8 (all policies deterministic). Policies `E`, `G`, `S`, and `H` are exactly as in earlier stages; nothing is retuned.
+
+T1 is `E` minus `H` under `GGG` bystanders, with pilot slot 24 and confirmatory slot 27. T2 is `G` minus `H` under `HHH`, with pilot slot 25 and confirmatory slot 28. T3 is `S'` minus `S` under `HHH`, with pilot slot 26 and confirmatory slot 29, where `S'` is `S` reading F4's table `even-16.bin` (SHA-256 `7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f`, 359,412 bytes) in place of `src/eval-16.bin`, everything else equal. `even-16.bin` is copied from the fifth export's `results/`, and the runner refuses a file with another hash; no table is trained or selected for this family.
+
+All three contrasts are two-sided. The clients are not changed by this family whatever it shows.
+
+### Family and analysis
+
+The three contrasts form one Bonferroni family of three at a two-sided familywise error rate of 0.05. Each contrast gets a 98.33% interval, `z = 2.3940`. The verdict per contrast is gain if the interval lies above zero, harm if it lies below zero, and inconclusive otherwise. An inconclusive contrast is reported as insufficient data, never as "no difference".
+
+`analyze` in `ab/tog.py` is extended before any deal: for names `t1` to `t3`, it adds the 98.33% interval (key `ci9833`) and takes the verdict from it alone. For `c1`, `c2`, and `f1` to `f4`, nothing changes. The 95% interval and win rates are descriptive.
+
+Each contrast is read only after its run is complete; pilots are read for SD and running time only. Across the three families (2 + 4 + 3 = 9 verdicts), each family holds its own rate of 0.05; by the union bound, the rate over all nine is at most 0.15. The manuscript states this.
+
+### Sizing rule
+
+The earlier sizing rule applies with the new z and the same 0.10 resolution choice: `N = max(10,000, 4 * ceil(((2.3940 + 0.8416) * 1.1 * SD / 0.10)^2 / 4))`, with SD taken from a 2,000-deal pilot on its own slot. The runner saves N to `ptK-size.json`; the confirmatory stage reads N from there, and nothing else sets it.
+
+A compute cap is stated here beforehand this time: `declare.py` of the new export enters the filled declaration and commits it, and stops—along with everything queued behind it—if the three projected running times together exceed 168 hours. If it stops, the maintainer decides which contrasts are dropped; a dropped contrast still counts in the family of three. For orientation only, F2—the same pair as T1 under `HHH`—was sized at 80,812 deals and took 14.67 hours, and P2, at `S`'s cost, took 7.6 minutes for 68,968 deals.
+
+### Runner and export
+
+`ab/tog.py` gains ledger rows 24 to 29, stage `t-check`, pilots `pt1` to `pt3`, stages `t1` to `t3`, and stage `x-linux` (below). `t-check` runs two identity checks on the 12 deals of slot 12 at K = 8, each required to be zero on every deal: `same-file-S` (`S` reading `src/eval-16.bin` from a file against `S` with the built-in table, verifying that the file path T3 uses changes nothing by itself) and `same-E-GGG` (`E` against the same `E` as control under `GGG`).
+
+One fresh `git archive` export (the sixth) is created from the tree of the fifth export (`e9e633e9a7`) with `ab/tog.py` alone replaced by the version committed with this section. Everything the harness binary is built from comes from the earlier exports. `check` is rerun there first. The tag stays local and is not pushed (double-anonymous).
+
+Jobs are queued through `pueue`, one at a time, each after the one before, behind the running F1: `check`, `t-check`, `x-linux`, `pt2`, `pt3`, `pt1`, the declaration job, `t2`, `t3`, `t1`. Disclosed beforehand, unlike on 2026-12-23: the confirmatory stages are queued now as dependents of the declaration job, so they cannot start before the declaration's commit, and no person stands between the commit and the first confirmatory deal.
+
+The failure rule of 2026-12-19 holds: a defect burns the slot and moves to the next free slot from 30 up; an outside stop restarts on the same slot from an empty log; nobody reads a partial log.
+
+### A replay across machines, not a dataset
+
+The manuscript states that play is identical on every machine because the budget bounds work, not time. Stage `x-linux` tests this: it replays the P2 pilot (slot 5, `S` minus `G`, `HHH`, K = 8, 2,000 deals; first run on 2026-12-18 on the AMD Ryzen 7 8700F under Linux with rustc 1.100.0 from the first export, and read then) on the Apple M4 from the sixth export (rustc 1.100.1) and compares the SHA-256 of its per-deal log with the Linux log's, `ca49739c57b6a2f308bf8c369a013b315584c255f4b2ddf12a766eefe31eb71f`.
+
+This is a replay of deals already read, makes no strength inference, and is reported whichever way it comes out. A mismatch does not stop the queue and would be investigated and reported.
+
+### Descriptive analyses of logs already read
+
+Two descriptive analyses of logs already read are added without new deals; both are labelled post hoc and descriptive in the manuscript, and no verdict changes. First, for sensitivity to multiplicity, each locked gain is also shown against the z of a single Bonferroni family over all nine confirmatory contrasts, 2.7729. Second, the standard error of the cost ratio of `M44-20` to `E` on slot 13 is computed from the two per-move logs as a ratio of deal sums linearized over the 400 deals (the `ratio` function of `ab/tog.py`).
+
+### Corrections to the record of 2026-12-23
+
+The amendment of 2026-12-23 stated "No cap by compute is set" and that the maintainer decides if the projected total is beyond what the maintainer accepts. `declare.py` of the fifth export nevertheless carried a stop at 168 projected hours, and the confirmatory stages were queued as its dependents; the record of that day disclosed both facts but not that the stop contradicted the amendment's wording. The projected total was 61.724 hours, so the stop never acted and no contrast was dropped.
+
+The follow-up family's declaration omitted the `web/Cargo.lock` hash that the declaration of the first family carried. In the fifth export's `machine.json`, that hash is `3f9bec75d5df935fbcda0cf0a5aa68398a60b9f0d2cf9c08c5a0dff75aadb226`.
+
+The signed twin of the fifth export (`tog-export-5-signed`) is still owed.
 
 ## Ordered Execution Checklist
 

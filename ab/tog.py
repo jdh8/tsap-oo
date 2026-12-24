@@ -60,6 +60,13 @@ SLOTS = {
     21: 10**7,
     22: 10**7,
     23: 10**7,
+    # The third family of 2026-12-25: its pilots, then its three contrasts.
+    24: 2000,
+    25: 2000,
+    26: 2000,
+    27: 10**7,
+    28: 10**7,
+    29: 10**7,
 }
 # The follow-up family: four contrasts under one Bonferroni rate of 0.05.
 Z4 = 2.4977
@@ -83,6 +90,20 @@ FOLLOW = {
     # F4, E reading the table retrained under its own outlook, minus E.
     "f4": (19, 23, dict(FIXED["E"], EVAL=EVEN, **E_CONTROL, RESHUFFLE=8)),
 }
+# The third family: three contrasts under one Bonferroni rate of 0.05.
+Z3 = 2.3940
+# The table of F4, copied from the fifth export's results: its hash there.
+EVEN_SHA256 = "7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f"
+THIRD = {
+    # T1, E minus H among three G: another pool than the one the model was measured on.
+    "t1": (24, 27, dict(FIXED["E"], OPPONENTS="GGG", RESHUFFLE=8)),
+    # T2, G minus H: the first rung of the ladder.
+    "t2": (25, 28, dict(G, RESHUFFLE=8)),
+    # T3, S reading the table of F4 minus S: the table where every search ends on it.
+    "t3": (26, 29, dict(FIXED["S"], EVAL=EVEN, **S_CONTROL, RESHUFFLE=8)),
+}
+# The P2 pilot's log on the Linux machine (slot 5, the first export).
+LINUX_P2_SHA256 = "ca49739c57b6a2f308bf8c369a013b315584c255f4b2ddf12a766eefe31eb71f"
 
 
 def digest(path):
@@ -301,6 +322,42 @@ def follow(stage):
             run(name, slot, load("p" + name + "-size.json")["n"], cfg)
 
 
+def third(stage):
+    if stage == "t-check":
+        # A table S reads from a file is the one built in, and so it is among three G.
+        for name, cfg in [
+            ("same-file-S", dict(FIXED["S"], EVAL=ROOT / "src/eval-16.bin", **S_CONTROL, RESHUFFLE=8)),
+            ("same-E-GGG", dict(FIXED["E"], **E_CONTROL, OPPONENTS="GGG", RESHUFFLE=8)),
+        ]:
+            result = run(name, 12, 12, cfg)
+            if result["sd"] or result["mean"]:
+                raise RuntimeError(name + " identity check failed")
+    elif stage == "x-linux":
+        # The P2 pilot again, on this machine: the same deals, policies and K as
+        # on the Linux machine.  It reports whether the two logs are one, and
+        # stops nothing if they are not.
+        result = run(
+            "x-p2", 5, 2000, dict(FIXED["S"], BASELINE_EXPECT="new", BASELINE_GATE=10, RESHUFFLE=8)
+        )
+        save("x-linux.json", {"linux": LINUX_P2_SHA256, "same": result["sha256"] == LINUX_P2_SHA256})
+    else:
+        name = stage.removeprefix("p")
+        pilot_slot, slot, cfg = THIRD[name]
+        if name == "t3" and digest(EVEN) != EVEN_SHA256:
+            raise ValueError("Table changed")
+        if stage.startswith("p"):
+            result = run(stage, pilot_slot, 2000, cfg)
+            if result["sd"] == 0:
+                raise ValueError("Review zero variance")
+            n = max(10000, 4 * math.ceil(((Z3 + 0.8416) * 1.1 * result["sd"] / 0.10) ** 2 / 4))
+            hours = result["seconds"] * n / 2000 / 3600
+            save(stage + "-size.json", {"n": n, "hours": hours})
+            print("Proposed N", n, "projected hours", hours)
+        else:
+            # The size is the pilot's, by the rule: nothing else sets it.
+            run(name, slot, load("p" + name + "-size.json")["n"], cfg)
+
+
 def versus(name, slot, n, m, **more):
     """E minus the Monte Carlo arm `m`, K = 0."""
     arm = dict(FIXED["E"], BASELINE_GATE=M[m]["GATE_CARDS"], BASELINE_SAMPLES=M[m]["SAMPLES"])
@@ -355,11 +412,13 @@ def analyze(name):
             "ci95": [mean - 1.96 * se, mean + 1.96 * se],
             "ci975": [mean - 2.2414 * se, mean + 2.2414 * se],
             "ci9875": [mean - Z4 * se, mean + Z4 * se],
+            "ci9833": [mean - Z3 * se, mean + Z3 * se],
         }
-    if name in ("c1", "c2") or name in FOLLOW:
-        # Only the two primaries and the follow-up four have a verdict, each
-        # by its own family's interval alone.
-        low, high = result["points"]["ci9875" if name in FOLLOW else "ci975"]
+    if name in ("c1", "c2") or name in FOLLOW or name in THIRD:
+        # Only the two primaries, the follow-up four and the third family's
+        # three have a verdict, each by its own family's interval alone.
+        key = "ci9833" if name in THIRD else "ci9875" if name in FOLLOW else "ci975"
+        low, high = result["points"][key]
         result["verdict"] = "gain" if low > 0 else "harm" if high < 0 else "inconclusive"
     return result
 
@@ -683,6 +742,8 @@ if __name__ == "__main__":
         confirm(stage)
     elif stage in ("f-check", "f-label", "f-train", *FOLLOW, *("p" + f for f in FOLLOW)):
         follow(stage)
+    elif stage in ("t-check", "x-linux", *THIRD, *("p" + t for t in THIRD)):
+        third(stage)
     elif stage in ("match-time", "match-score"):
         matched(stage)
     elif stage in ("s8", "s9", "s10"):
