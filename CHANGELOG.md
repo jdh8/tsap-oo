@@ -395,6 +395,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sixth export `d31127d72b`: +0.0885 points a deal, SE 0.0264, 98.33%
   Bonferroni interval [+0.0253, +0.1518] (95% [+0.0367, +0.1403]); verdict
   gain.  Seat wins 24.61% against 24.41%.
+- T3 confirmatory `tog-t3` (slot 29, seed base 1000290000000, `S'` minus `S`
+  under `HHH`, `K = 8`, 46,388 deals as declared, 28,534 part), 398.4 s in
+  the sixth export `d31127d72b`: +0.0050 points a deal, SE 0.0280, 98.33%
+  Bonferroni interval [-0.0622, +0.0721] (95% [-0.0500, +0.0599]); verdict
+  inconclusive, insufficient data.  Seat wins 25.22% against 25.20%.
 
 ### Changed
 
