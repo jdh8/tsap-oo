@@ -1144,6 +1144,10 @@ All seventh-export jobs below ran on 2026-12-28 in `~/ab/tsap-oo-tog-2995663539/
 
 Job 1 (`tog-r-check`, stage `r-check`) ran in the seventh export from 01:24:43 to 01:24:59 (16 seconds) and passed. As declared, three identity checks ran on the 12 deals of slot 12 at `K = 8`: `same-E0` (`E0` against `E0` as control, under `HHH`), `same-E-SSS` (`E` against the same `E` as control under `SSS`), and `same-E-EEE` (the same under `EEE`). Every paired difference and every sample SD was zero, establishing that the control configuration of R1's `E0` reproduces the candidate's and that the two new pools seat a candidate and a control identically. It does not show that the `S` bystander plays as policy `S`; that still rests on construction by the same calls, the limit disclosed in the harness-change section.
 
+### R1 pilot (slot 30)
+
+Job 2 (`tog-pr1`) ran in the seventh export from 01:24:59 to 01:37:30 on slot 30 (seed base `1000300000000`), evaluating `E` minus `E0` under `HHH` at `K = 8` over 2,000 deals from `pr1.tsv`, with 1,413 zeros. The sample SD was 4.3077591355 points per deal, or 4.738535 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 4.564, 4.754, 3.826, and 4.013; across dealers 0 to 3, they were 4.151, 5.717, 3.651, and 3.316; leave-one-block-out SDs ranged between 4.144 and 4.458. The runner saved `N = 94,032` in `pr1-size.json`, by the rule at this contrast's declared resolution of 0.05 (the others use 0.10), with a running time of 751.0 s projecting 9.808 hours. Slot 33 was unopened at the time of the pilot, and no strength inference was drawn from this pilot.
+
 ### Fourth family: pre-run declaration
 
 Filled in on 2026-12-28 by `declare.py` of the seventh export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 33 to 35 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `r1`, `r2`, `r3`.

@@ -427,6 +427,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fourth family identity checks `tog-r-check` in the seventh export, 16 s,
   passed: `same-E0`, `same-E-SSS` and `same-E-EEE` over 12 slot-12 deals
   (`K = 8`) gave all zero paired differences and sample SDs.
+- R1 pilot `tog-pr1` (slot 30, `E` minus `E0` under `HHH`, `K = 8`, 2,000
+  deals, 1,413 zeros), 751.0 s: sample SD 4.3077591355 (4.738535 inflated);
+  `pr1-size.json` sets N = 94,032 at the declared resolution of 0.05
+  (9.808 h projected).
 
 ### Changed
 
