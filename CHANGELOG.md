@@ -366,6 +366,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [+0.3468, +0.4797] (95% [+0.3611, +0.4654]); verdict gain.  Seat wins
   25.70% against 24.48%.  The follow-up family is complete: F1 to F3
   gains, F4 inconclusive.
+- Sixth export `tog-export-6` (`d31127d72b`) harness check `tog-check-6`,
+  2026-12-27, 31 s, passed: slot-12 identities all zero, both tests pass,
+  slowest smoke move `E` 346.6 ms.  On reading, `source.tar`, `revision`,
+  `machine.json`, `ready.json` (`2b7691f6…`) and all 19 logs match their
+  hashes.
 
 ### Changed
 
