@@ -390,6 +390,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deals, 549 zeros), 1,312.9 s: sample SD 7.5480788655 (8.302887 inflated);
   `pt1-size.json` sets N = 72,172 (13.160 h; all three pilots total
   13.260 h).
+- T2 confirmatory `tog-t2` (slot 28, seed base 1000280000000, `G` minus `H`
+  under `HHH`, `K = 8`, 10,872 deals as declared, 1,236 part), 8.3 s in the
+  sixth export `d31127d72b`: +0.0885 points a deal, SE 0.0264, 98.33%
+  Bonferroni interval [+0.0253, +0.1518] (95% [+0.0367, +0.1403]); verdict
+  gain.  Seat wins 24.61% against 24.41%.
 
 ### Changed
 
