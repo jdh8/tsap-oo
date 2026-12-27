@@ -1136,6 +1136,53 @@ Dated note: on 2026-12-28, the signed twin owed to the seventh export was made w
 
 At 01:24 on 2026-12-28, with the queue empty and nothing running, jobs 0 to 8 were queued through `pueue`, each after the one before: `tog-check-7` (0), `tog-r-check` (1), `tog-pr1` (2), `tog-pr2` (3), `tog-pr3` (4), `tog-r-declare` (5, `python3 declare.py`), `tog-r1` (6), `tog-r2` (7), and `tog-r3` (8). No deal of slots 30 to 35 had been played. The jobs' search path resolved `rustc 1.100.1` and the same `python3` as the sixth export's jobs. Job 0 started at 01:24:14. This export's `declare.py` differed from the sixth export's in the contrasts' names, slots, and wording, in one added line per contrast giving the resolution it was sized for (`r1_sized_for = 0.05`, and 0.10 for the other two), and in dropping the table hash that only T3 needed; the stop at 168 projected hours was unchanged.
 
+### Fourth family: pre-run declaration
+
+Filled in on 2026-12-28 by `declare.py` of the seventh export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 33 to 35 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `r1`, `r2`, `r3`.
+
+```toml
+declaration_date = "2026-12-28"
+export_revision = "29956635395c9bcc81a2bab2f997a95577b7d5a8"
+rustc_version = "rustc 1.100.1 (20ddd0171 2026-11-25)"
+hardware_os_threads = "Apple M4, macOS-27.0.1-arm64-arm-64bit-Mach-O, 10 logical CPUs"
+cargo_lock_sha256 = "5cc09adb72b390d252578085b5c95f8fc11276bdcd8f6780e3d1b7224e060a69"
+web_cargo_lock_sha256 = "3f9bec75d5df935fbcda0cf0a5aa68398a60b9f0d2cf9c08c5a0dff75aadb226"
+ab_cargo_lock_sha256 = "b87a842669680cdb722331a1d4a21cc6ed265285e623825d94b7a5f97b78f310"
+weights_sha256 = "fc85297503f9e9804d6c4f9cc866e7681e741c548ca5ed99c12d1e477fcaf465" # src/eval-16.bin
+configs_sha256 = "8096fd92316c256fd9d8c5f579427de53bc03404e08135e2c1840aae36882ad1" # ab/tog.py
+harness_sha256 = "9e76154c77e0bf7d87d3c1d2ee3487485efb1eee6f341d87e4a43ddb603f7696"
+family = "R1 to R3, Bonferroni of three, z = 2.3940, verdict by the 98.33% interval alone"
+r1_contrast = "E minus E0 (E with a budget of 0), HHH, K = 8"
+r1_sized_for = 0.05
+r1_pilot_slot = 30
+r1_pilot_sd = 4.3077591355
+r1_pilot_seconds = 751.0
+r1_planned_n = 94032
+r1_projected_hours = 9.808
+r1_seed_interval = "[1000330000000, 1000330094032)"
+r1_command = "python3 -u ab/tog.py r1"
+r2_contrast = "E minus H, SSS, K = 8"
+r2_sized_for = 0.10
+r2_pilot_slot = 31
+r2_pilot_sd = 7.8957889394
+r2_pilot_seconds = 1356.0
+r2_planned_n = 78976
+r2_projected_hours = 14.874
+r2_seed_interval = "[1000340000000, 1000340078976)"
+r2_command = "python3 -u ab/tog.py r2"
+r3_contrast = "E minus H, EEE, K = 8"
+r3_sized_for = 0.10
+r3_pilot_slot = 32
+r3_pilot_sd = 7.6079153600
+r3_pilot_seconds = 9831.9
+r3_planned_n = 73324
+r3_projected_hours = 100.127
+r3_seed_interval = "[1000350000000, 1000350073324)"
+r3_command = "python3 -u ab/tog.py r3"
+projected_hours_total = 124.809
+invalidated_j_slots = [14]
+```
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
