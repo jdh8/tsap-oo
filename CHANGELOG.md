@@ -424,6 +424,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slowest smoke move `E` 347.4 ms.  On reading, `source.tar`, `revision`,
   `machine.json`, `ready.json` (`9e76154c…`) and all 16 finished logs match
   their hashes; `r1`, in flight, was neither opened nor hashed.
+- Fourth family identity checks `tog-r-check` in the seventh export, 16 s,
+  passed: `same-E0`, `same-E-SSS` and `same-E-EEE` over 12 slot-12 deals
+  (`K = 8`) gave all zero paired differences and sample SDs.
 
 ### Changed
 
