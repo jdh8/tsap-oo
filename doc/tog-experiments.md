@@ -971,6 +971,51 @@ That A/B tested a `D = 16` table relearnt under h as measured (`EXPECT=1`) again
 
 `F4`'s verdict and reading are unaffected, since its deals, size and analysis were fixed by its own declaration; its motive is corrected to: no table consistent with the graph had been tried in play inside this plan's ledger, and the development A/B had not separated one. `T3` stays in the third family as declared, two-sided, with its size from its pilot by the rule, and nothing in the family, z or sizing changes. It is disclosed that `T3` asks nearly the question of the development web setting, with another relearnt table and on fresh ledger deals, and that at the rule's 0.10 resolution an effect of the size seen then (about +0.02) would not be separated: `T3` is then expected to bound the table's effect in `S` rather than to detect one. The manuscript must cite the development A/B as exploratory prior evidence when it reports `F4` and `T3`, and must not say a consistent table was never tried.
 
+### Third family: pre-run declaration
+
+Filled in on 2026-12-27 by `declare.py` of the sixth export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 27 to 29 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `t2`, `t3`, `t1`.
+
+```toml
+declaration_date = "2026-12-27"
+export_revision = "d31127d72bece62cd35da09ab01330e7d4edda03"
+rustc_version = "rustc 1.100.1 (20ddd0171 2026-11-25)"
+hardware_os_threads = "Apple M4, macOS-27.0.1-arm64-arm-64bit, 10 logical CPUs"
+cargo_lock_sha256 = "5cc09adb72b390d252578085b5c95f8fc11276bdcd8f6780e3d1b7224e060a69"
+web_cargo_lock_sha256 = "3f9bec75d5df935fbcda0cf0a5aa68398a60b9f0d2cf9c08c5a0dff75aadb226"
+ab_cargo_lock_sha256 = "b87a842669680cdb722331a1d4a21cc6ed265285e623825d94b7a5f97b78f310"
+weights_sha256 = "fc85297503f9e9804d6c4f9cc866e7681e741c548ca5ed99c12d1e477fcaf465" # src/eval-16.bin
+configs_sha256 = "938eef3686f84f950e085af50c8e79aa74800102dfe95f3d832b471194a6b4b9" # ab/tog.py
+harness_sha256 = "2b7691f69c46a9a77c61a5868ee5fde0cf4c4d8984bfce6202486c69eac3bdd4"
+family = "T1 to T3, Bonferroni of three, z = 2.3940, verdict by the 98.33% interval alone"
+t1_contrast = "E minus H, GGG, K = 8"
+t1_pilot_slot = 24
+t1_pilot_sd = 7.5480788655
+t1_pilot_seconds = 1312.9
+t1_planned_n = 72172
+t1_projected_hours = 13.160
+t1_seed_interval = "[1000270000000, 1000270072172)"
+t1_command = "python3 -u ab/tog.py t1"
+t2_contrast = "G minus H, HHH, K = 8"
+t2_pilot_slot = 25
+t2_pilot_sd = 2.9292633291
+t2_pilot_seconds = 1.2
+t2_planned_n = 10872
+t2_projected_hours = 0.002
+t2_seed_interval = "[1000280000000, 1000280010872)"
+t2_command = "python3 -u ab/tog.py t2"
+t3_contrast = "S' minus S, HHH, K = 8"
+t3_pilot_slot = 26
+t3_pilot_sd = 6.0513793726
+t3_pilot_seconds = 15.2
+t3_planned_n = 46388
+t3_projected_hours = 0.098
+t3_seed_interval = "[1000290000000, 1000290046388)"
+t3_command = "python3 -u ab/tog.py t3"
+t3_table_sha256 = "7f8584ef0469fb8a83a9c04e7b214dd0d23f843bc587e0246472a9d563b74e4f" # results/even-16.bin, 359412 bytes
+projected_hours_total = 13.260
+invalidated_j_slots = [14]
+```
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
