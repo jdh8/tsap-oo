@@ -359,6 +359,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the fifth export `e9e633e9a7`: +0.0170 points a deal, SE 0.0281, 98.75%
   Bonferroni interval [-0.0532, +0.0872] (95% [-0.0380, +0.0721]); verdict
   inconclusive, insufficient data.  Seat wins 25.56% against 25.54%.
+- F1 confirmatory `tog-f1` (slot 20, seed base 1000200000000, `E` minus
+  `M44-20` under `HHH`, `K = 0`, 558,864 deals as declared, 282,107
+  differ), 57.84 h (39.114 projected) in the fifth export `e9e633e9a7`:
+  +0.4133 points a deal, SE 0.0266, 98.75% Bonferroni interval
+  [+0.3468, +0.4797] (95% [+0.3611, +0.4654]); verdict gain.  Seat wins
+  25.70% against 24.48%.  The follow-up family is complete: F1 to F3
+  gains, F4 inconclusive.
 
 ### Changed
 
