@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MonteCarloBot::fitted(fit)` (feature `rand`): the same bot reading the
+  play so far.  Nothing drawn enters a hand, so a sampled deal fixes the
+  hands the other seats were dealt; the round is replayed from them, and
+  the deal counts for `fit` to the power of the decisions `HeuristicBot`
+  would have made otherwise, and for nothing if a seat would have won or
+  konged where it did not.  For a table of four.  It is the history-aware
+  baseline of the ToG fifth family (`doc/tog-experiments.md`, "Amendments of
+  2026-12-28: a fifth family"), declared there and not measured yet; no
+  client plays by it and `MonteCarloBot` without it is unchanged.  `ab/`
+  takes `FIT` and `BASELINE_FIT` for it, `BASELINE_EVAL` for the control's
+  tables from a file and `BASELINE_EVAL_ONLY` for the control's
+  `ExpectBot::eval_only`.
 - The hint shows the chance to win of its pick after the expected points
   (" · 27%", tooltip "這局胡牌的機會約 27%") in `web/` and the desktop app,
   at `Rules::new`'s table only (four players, 10 胡, no 底, no 點花) and when

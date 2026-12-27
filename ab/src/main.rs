@@ -36,7 +36,11 @@
 //! and `Eval::default`: the desktop's hold-back at four and three players at
 //! 8 胡 under a 底 (`bot` in `web/src/lib.rs`);
 //! and `BASELINE_DEEPER` is its `DEEPER` and `BASELINE_BUDGET` its `BUDGET`; the
-//! control must have the method.
+//! control must have the method.  `FIT` gives the candidate's `MonteCarloBot`
+//! `MonteCarloBot::fitted` and `BASELINE_FIT` the control's;
+//! `BASELINE_EVAL` is the control's `EVAL`, and `BASELINE_EVAL_ONLY` seats
+//! the control's `ExpectBot::eval_only` on its `Eval::of`, as `EVAL_ONLY`
+//! does the candidate's.
 //! `PLAYERS` (default 4) is the table's size on both sides, and
 //! `THRESHOLD` (default 10) the 胡 to win: 8 is `Rules::eight`.  `BASE` is
 //! the 底 on both sides (`Rules::base`), none unless set; the control must
@@ -219,10 +223,20 @@ fn candidate_bot(rules: &new::Rules, seed: u64) -> Box<dyn new::Strategy> {
     // `GATE_CARDS` and `GATE_SHANTEN` are `MonteCarloBot::gated`'s two.
     let cards = gate("GATE_CARDS").unwrap_or(usize::MAX);
     let shanten = gate("GATE_SHANTEN").map(|n| n as u32);
-    Box::new(new::MonteCarloBot::new(rules, n, rng).gated(cards, shanten))
+    let bot = new::MonteCarloBot::new(rules, n, rng).gated(cards, shanten);
+    // `FIT` is `MonteCarloBot::fitted`'s: the deals weighed by the play so far.
+    match std::env::var("FIT") {
+        Ok(fit) => Box::new(bot.fitted(fit.parse().unwrap())),
+        Err(_) => Box::new(bot),
+    }
 }
 
 fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>> {
+    if std::env::var_os("BASELINE_EVAL_ONLY").is_some() {
+        return Some(Box::new(
+            old::ExpectBot::new(rules).eval_only(old::Eval::of(rules)),
+        ));
+    }
     if std::env::var_os("BASELINE_EXPECT").is_some() {
         let mut bot = old::ExpectBot::new(rules);
         // `BASELINE_EXPECT=ten`: the outlook of three players at 10 胡, which
@@ -238,7 +252,12 @@ fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>>
         }
         if let Ok(deep) = std::env::var("BASELINE_SHALLOW") {
             // `BASELINE_EXPECT=new` reads the control's `Eval::of` too.
-            let eval = if std::env::var("BASELINE_EXPECT").is_ok_and(|s| s == "new") {
+            // `BASELINE_EVAL` is the control's `EVAL`: its tables from a file.
+            let eval = if let Ok(path) = std::env::var("BASELINE_EVAL") {
+                old::Eval::from_bytes(&std::fs::read(path).unwrap())
+                    .unwrap()
+                    .under(rules.base)
+            } else if std::env::var("BASELINE_EXPECT").is_ok_and(|s| s == "new") {
                 old::Eval::of(rules)
             } else {
                 old::Eval::default()
@@ -258,9 +277,12 @@ fn baseline_bot(rules: &old::Rules, seed: u64) -> Option<Box<dyn old::Strategy>>
         .or_else(|_| std::env::var("GATE_CARDS"))
         .map_or(10, |s| s.parse().unwrap());
     let rng = SmallRng::seed_from_u64(!seed);
-    Some(Box::new(
-        old::MonteCarloBot::new(rules, n, rng).gated(cards, None),
-    ))
+    let bot = old::MonteCarloBot::new(rules, n, rng).gated(cards, None);
+    // `BASELINE_FIT` is the control's `FIT`.
+    Some(match std::env::var("BASELINE_FIT") {
+        Ok(fit) => Box::new(bot.fitted(fit.parse().unwrap())),
+        Err(_) => Box::new(bot),
+    })
 }
 
 fn to_new(claim: old::Claim) -> new::Claim {

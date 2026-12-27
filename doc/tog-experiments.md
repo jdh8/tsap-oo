@@ -1183,6 +1183,74 @@ projected_hours_total = 124.809
 invalidated_j_slots = [14]
 ```
 
+## Amendments of 2026-12-28: a fifth family
+
+### Status and motive
+
+The maintainer decided on this family on 2026-12-28 after a fourth internal review of the manuscript by Claude and Codex (GPT) the same day. At this declaration the fourth family is declared and unread: its pilots ran, its filled declaration is committed, R1 is running, R2 and R3 are queued behind it, nobody has read a row or summary of R1 to R3, and `declare.py` read the pilots for SD and time only. Nothing of the fifth family depends on the fourth's outcome, and the fourth's stages are untouched. Like families two to four, this family is post hoc in origin and confirmatory in execution: fresh slots, sizes set by a rule stated before any deal, analysis fixed beforehand, no interim look, and no extension. The fourth family's amendment made no promise that it was the last, and neither does this one.
+
+Four motives led to it. First, the only search baseline, `M`, deals the unseen cards uniformly and ignores the play so far; the matched-cost arm `M44-20` scored +0.105, 95% interval [-0.427, +0.637], against `H` on 4,000 deals, so F1 says little beyond F2, and a referee would ask for a sampler that reads the history. Second, the learned leaves are in the title, yet no contrast holds search fixed and changes only the leaf: P2 changes search and gate together, while F4 and T3 compare two 16-dimension tables and were inconclusive. Third, `E` and `W` were never paired; against `H` on 4,000 common deals they scored +0.555 and +0.567. Fourth, R1 will give `E` minus `E0` in points, whereas `E0`'s cost was measured only in the mechanism probe (`E` took 4.13 times the floor's time), not by the timing protocol.
+
+### The history-aware Monte Carlo arm
+
+`N n-20-f` is `M n-20` with each sampled deal weighed by the play so far (`MonteCarloBot::fitted` in `src/montecarlo.rs`). Because nothing drawn enters a hand, every card that left a hand is public, so the hands a sampled deal gives the other seats now determine the hands they were dealt. The round is dealt again from those hands and replayed with every seat doing what it did; at each past decision of the three other seats, `H` is asked what it would have done. The deal's weight is f to the power of the number of decisions where `H` would have done otherwise. A deal the replay cannot follow—because a seat would have won or konged where it did not (both compulsory) or an action taken would have been illegal—has weight 0 and is not played out.
+
+For each of `H`'s top three answers, the weighted mean of its gain over `H`'s first choice is compared against that mean's standard error: the root of the sum of squared weighted deviations over the sum of weights, scaled by ESS/(ESS - 1), where ESS is the effective sample size, the squared sum of weights over the sum of their squares. It leaves `H`'s first choice only for the answer with the highest mean that exceeds one standard error, as `M` does, and plays `H`'s first choice if ESS is 1 or less. With equal weights this is `M`'s rule exactly; rollouts, the shortlist of three, and the one-standard-error threshold are `M`'s, unchanged. At f = 1 every deal that could have happened counts alike and only impossible deals are dropped.
+
+Two approximations are disclosed: an eat that a pong took back is not in the public record, so a seat that `H` would have had eat under another seat's pong counts as fitting; and the answers to the offer still open at the decision are not read. The arm reads `H` to the letter, which suits bystanders that are `H` (the pool of every contrast it enters) and is not a claim about other opponents. `M` itself is unchanged: without `fitted`, the code path is the one before.
+
+### Choosing the arm
+
+Selection follows a rule fixed here, run by the queue with no person in between, over the grid f in {1, 0.9, 0.75, 0.5} at gate 20 plus plain `M` at gate 20 as reference. The value f = 0.25 was left out before any ledger deal: in the scratch probe below it left an effective 3 to 19 deals of 64.
+
+In `n-cal` (slot 36, 400 deals, single thread, timing protocol), `E`, `M16-20`, and `N16-20-f` for each f are timed on the same deals; each arm's sample count is set to round(16 x `E`'s cost / the arm's cost at 16 samples), at least 2. In `n-verify` (slot 37, 400 fresh deals), `E` and each arm at its sample count are timed; an arm whose cost over `E`'s lies outside [0.9, 1.1] is out, with no retuning—a band with a floor, unlike the first family's rule. In `n-dev` (slot 38, 20,000 deals, K = 0), each arm still in is run minus `H` on the same deals, and the `N` arm with the highest mean is chosen, with the larger f on a tie; if no `N` arm is in, the stage stops and the maintainer decides.
+
+U1 runs only if the chosen arm's mean in `n-dev` is at least `M`'s on the same deals, or `M` is out. Otherwise the history-aware arms did no better than uniform sampling in development, F1 stands as the matched-cost contrast, and U1 is not run: it is reported as not run by this rule, has no verdict, and still counts in the family of four. The reason is compute: U1 is expected to take about as long as F1 (57.84 hours). Because the chosen arm's development mean is the highest of up to four noisy estimates and is biased upward, `n-fresh` below measures it again. The filled declaration records each arm's sample count, its cost over `E`'s, the development means, and the arm chosen.
+
+### The four contrasts
+
+All four contrasts use four players, 10 hu, candidate in seat 1, dealer i mod 4, `HHH` bystanders, and two-sided intervals; nothing is retuned and clients stay unchanged whatever they show.
+
+U1 is `E` minus the chosen `N` arm, K = 0 (pilot slot 41, confirmatory slot 45), sized for 0.10. U2 is `S` minus `V`, K = 8 (slots 42, 46), sized for 0.10: `V` plays by the built-in leaves alone at every hand size, whereas `S` searches one claim over the same leaves above 10 cards and to full depth at 10 or fewer. It measures what search over the leaves adds to the leaves, gate included, and does not isolate the one claim.
+
+U3 is `S` reading the retrained table of 1 dimension minus `S` reading the retrained table of 16 dimensions, K = 8 (slots 43, 47), sized for 0.10. Both tables were trained in the fourth export's `m-train` on the same labels for the same 20 epochs, with no selection; copies are placed in the new export's results as `retrained-1.bin` (SHA-256 `998d06ffd705dd0cf7221458e31c1fd2194106106bb490efde2f1a65f37184d7`) and `retrained-16.bin` (`bd72c8a6523d57aabcd0d2ef1ba0fb30f825b49ea2f230ab722f517e9d216378`), and every stage of the family checks both hashes first. Search is identical in both arms, holding search fixed and changing the leaf alone; in the mechanism study the two had regrets of 0.0702 and 0.0131 a decision at depth 2.
+
+U4 is `E` minus `W`, K = 8 (slots 44, 48), sized for 0.05, a departure declared here as R1's was: the two point estimates against `H` differ by 0.012, so a contrast sized for 0.10 would be expected to end inconclusive.
+
+### Family and analysis
+
+The four contrasts form one Bonferroni family at a two-sided familywise rate of 0.05: each gets a 98.75% interval, z = 2.4977, as in the second family. Verdict is gain if the interval lies above zero, harm if below, and inconclusive otherwise, reported as insufficient data. `analyze` in `ab/tog.py` is extended before any deal: for `u1` to `u4` the verdict is by key `ci9875` alone, while for the twelve earlier names nothing changes; `bootstrap` takes the same level for them, and the 95% interval and win rates are descriptive. Each contrast is read only after its run is complete. Across five families (2 + 4 + 3 + 3 + 4 = 16 verdicts) the union bound is 0.25, which the manuscript states. The post hoc single-family sensitivity is to be redone at sixteen, z = 2.9552, labelled post hoc and descriptive.
+
+### Sizing rule
+
+Sample size is N = max(10,000, 4 * ceil(((2.4977 + 0.8416) * 1.1 * SD / r)^2 / 4)), with SD from a 2,000-deal pilot on its own slot and r as given per contrast; the runner saves N to `puK-size.json` and nothing else sets it. If U1 is not run, its pilot is not run either. The same cap holds: `declare.py` of the new export commits the filled declaration and stops, with everything behind it, if the projected hours together exceed 168; a dropped contrast still counts in the family.
+
+### Descriptive stages
+
+Descriptive stages carry no verdict and report 95% intervals. `n-fresh` (slot 39, 40,000 deals, K = 0) runs the chosen arm minus `H` on deals that did not choose it, and runs only if U1 runs. `e0-time` (slot 40, 3,000 deals, single thread, 100 warm-up deals) times `E` and `E0` on the same deals by the timing protocol, with peak resident memory, to put R1 on a cost scale. The bootstrap declared with the fourth family is extended to U1 to U4 at 98.75%.
+
+### Harness and policy changes
+
+Unlike every earlier export, one file under `src/` changes: `src/montecarlo.rs` gains `fitted` and the replay (215 lines added, a test among them). No other policy and nothing of the engine changes; `M`, `H`, `G`, `S`, `E`, `W`, and `V` play as before by construction, with the earlier identity checks rerun in full in the new export. `ab/src/main.rs` gains four environment options: `FIT` and `BASELINE_FIT` (the candidate's and control's `fitted`), `BASELINE_EVAL` (the control's table from a file, as `EVAL` is the candidate's), and `BASELINE_EVAL_ONLY` (the control as `V`). The manuscript's statement about exports sharing code must name these files.
+
+A unit test holds the replay to the engine: with the hands as they are and `H` in every other seat, the replay finds zero disagreements at every decision of seat 1 in 12 deals. `u-check` runs identity checks on the 12 deals of slot 12, each required to be zero on every deal: `N4-20` against itself at f = 1 and at f = 0.75 (K = 0), `V` against `V`, `W` against `W`, and `S` reading each retrained table against itself (K = 8); it also times each `N4-20-f` on 4 deals as a smoke test.
+
+### Rehearsal outside the ledger
+
+All rehearsal outside the ledger is disclosed here and enters nothing. A scratch probe in a unit test, later removed, ran 40 deals of seeds 100 to 139 with `H` in every seat and 64 uniformly dealt worlds at each of seat 1's 343 decisions. Impossible worlds were 23% at 18 to 20 concealed cards, 36% at 15 to 17, 45% at 12 to 14, and 51% at 9 to 11; mean disagreements among possible worlds rose from 5.2 to 19.5; the effective sample of 64 was 30 to 49 at f = 0.9, 21 to 45 at 0.75, 7 to 33 at 0.5, and 3 to 19 at 0.25.
+
+A scratch copy of the working tree was built (optimized development profile, lowest priority) and run from seed base 7000, which belongs to no slot. The six identity checks gave zero on all 12 deals. `S` minus `V` and the two-table contrast ran to the end on 40 deals each (25 and 29 parted), and `N8-20` at f = 0.75 against `M8-20` ran on 40 deals (10 differed); of these only completion, the counts of nonzero rows, and one row of the first were looked at. The same was then repeated on the tree the eighth export would have (the seventh export with the three changed files), built the same way: the unit test passed there, the six identity checks gave zero, and `E` against `W`, `W` against itself, and `E` against `N8-20` at f = 0.9 ran to the end on 4 deals each. On 24 deals, single thread, that build timed `M16-20` at 309.2 ms a deal, `N16-20` at 360.0, 356.7, and 351.0 ms at f = 1, 0.9, and 0.5, and `E0` at 128.9 ms; these orient and enter nothing.
+
+Every stage of the fifth family was then run once through a copy of the runner in that tree, changed to play at most 24 deals a paired stage and 3 a timed one from seed bases 7,000,000 + 10,000 x slot, which belong to no slot, with no warm-up. The runner printed each stage's summary, so means over 3 to 24 off-ledger deals were seen; at that size they carry no inference. At 3 timed deals the cost ratios fell outside the band, so `n-verify.json` was edited by hand to let `n-dev` and the stages after it run, and `n-selected.json` was edited to exercise the path on which U1 is not run. `declare.py` was run dry on those files.
+
+A departure from the project's rule is disclosed: that build, the test runs, and the rehearsal ran at lower priority while R1 was in flight. R1's deals are deterministic and its running time enters no verdict.
+
+### Runner and export
+
+`ab/tog.py` gains ledger rows 36 to 48 and the stages `u-check`, `n-cal`, `n-verify`, `n-dev`, `n-fresh`, `e0-time`, pilots `pu1` to `pu4`, and `u1` to `u4`. One fresh `git archive` export, the eighth, is made from the tree of the seventh export (`2995663539`) with three files alone changed: `ab/tog.py` and `src/montecarlo.rs` replaced by the versions committed with this section, and the change this section's commit makes to `ab/src/main.rs` applied to the seventh export's copy of that file, which lacks an option the main branch has gained since. The tag stays local (double-anonymous).
+
+Jobs are queued through `pueue` behind R3, one at a time, each after the one before: `check`, `u-check`, `n-cal`, `n-verify`, `n-dev`, `n-fresh`, `e0-time`, `pu2`, `pu3`, `pu4`, `pu1`, the declaration job, `u2`, `u3`, `u4`, `u1`. The first job is a dependent of R3's, so if R3 is stopped from outside the jobs are queued again behind its restart. As before, and disclosed beforehand, the confirmatory stages depend on the declaration job, so no deal of slots 45 to 48 precedes its commit and no person stands between. The failure rule of 2026-12-19 holds: a defect burns the slot and moves to the next free slot from 49 up; an outside stop restarts on the same slot from an empty log; nobody reads a partial log.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.

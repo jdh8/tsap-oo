@@ -75,6 +75,24 @@ SLOTS = {
     33: 10**7,
     34: 10**7,
     35: 10**7,
+    # The fifth family of 2026-12-28.  The history-aware Monte Carlo arm:
+    # its timing at 16 samples, its timing at the matched samples, its
+    # development deals, and the chosen arm against H on fresh deals.
+    36: 400,
+    37: 400,
+    38: 20000,
+    39: 40000,
+    # E0 timed beside E.
+    40: 3000,
+    # Its pilots, then its four contrasts.
+    41: 2000,
+    42: 2000,
+    43: 2000,
+    44: 2000,
+    45: 10**7,
+    46: 10**7,
+    47: 10**7,
+    48: 10**7,
 }
 # The follow-up family: four contrasts under one Bonferroni rate of 0.05.
 Z4 = 2.4977
@@ -123,6 +141,39 @@ FOURTH = {
     "r2": (31, 34, dict(FIXED["E"], OPPONENTS="SSS", RESHUFFLE=8), 0.10),
     # R3, E minus H among three E: the strongest pool there is.
     "r3": (32, 35, dict(FIXED["E"], OPPONENTS="EEE", RESHUFFLE=8), 0.10),
+}
+# The fifth family: four contrasts under one Bonferroni rate of 0.05, z as
+# the follow-up family's.
+# The history-aware Monte Carlo arm N: M with its sampled deals weighed by
+# the play so far (`MonteCarloBot::fitted`).  At 1 it only drops the deals
+# that could not have happened.
+FITS = (1, 0.9, 0.75, 0.5)
+W_CONTROL = {
+    "BASELINE_EXPECT": "new",
+    "BASELINE_GATE": 0,
+    "BASELINE_SHALLOW": 20,
+    "BASELINE_DEEPER": 0,
+    "BASELINE_BUDGET": 5000000,
+}
+# The tables of 1 and 16 dimensions retrained on the same labels in the
+# fourth export (`m-train`), copied from its results: their hashes there.
+ONE = OUT / "retrained-1.bin"
+SIXTEEN = OUT / "retrained-16.bin"
+RETRAINED_SHA256 = {
+    ONE: "998d06ffd705dd0cf7221458e31c1fd2194106106bb490efde2f1a65f37184d7",
+    SIXTEEN: "bd72c8a6523d57aabcd0d2ef1ba0fb30f825b49ea2f230ab722f517e9d216378",
+}
+# Each contrast: its pilot's slot, its own slot, its arms and the resolution
+# it is sized for.  U1's control is the arm `n-dev` chose.
+FIFTH = {
+    # U1, E minus N: the history-aware arm at E's mean cost.
+    "u1": (41, 45, dict(FIXED["E"], RESHUFFLE=0), 0.10),
+    # U2, S minus V: one claim of search over the leaves against the leaves alone.
+    "u2": (42, 46, dict(FIXED["S"], BASELINE_EVAL_ONLY=1, RESHUFFLE=8), 0.10),
+    # U3, S reading the table of 1 dimension minus S reading that of 16.
+    "u3": (43, 47, dict(FIXED["S"], EVAL=ONE, **S_CONTROL, BASELINE_EVAL=SIXTEEN, RESHUFFLE=8), 0.10),
+    # U4, E minus W: the desktop preset against the web's.
+    "u4": (44, 48, dict(FIXED["E"], **W_CONTROL, RESHUFFLE=8), 0.05),
 }
 # The P2 pilot's log on the Linux machine (slot 5, the first export).
 LINUX_P2_SHA256 = "ca49739c57b6a2f308bf8c369a013b315584c255f4b2ddf12a766eefe31eb71f"
@@ -407,6 +458,103 @@ def fourth(stage):
             run(name, slot, load("p" + name + "-size.json")["n"], cfg)
 
 
+def arm(samples, fit):
+    """The Monte Carlo arm of `samples` at 20 cards: M if `fit` is None, else N."""
+    cfg = {"SAMPLES": samples, "GATE_CARDS": 20}
+    return (f"M{samples}-20", cfg) if fit is None else (f"N{samples}-20-f{round(fit * 100)}", dict(cfg, FIT=fit))
+
+
+def fifth(stage):
+    for path, sha in RETRAINED_SHA256.items():
+        if digest(path) != sha:
+            raise ValueError("Table changed")
+    if stage == "u-check":
+        # Each new arm is its own control.
+        n4 = {"SAMPLES": 4, "GATE_CARDS": 20, "BASELINE_SAMPLES": 4, "BASELINE_GATE": 20, "RESHUFFLE": 0}
+        for name, cfg in [
+            ("same-N-f100", dict(n4, FIT=1, BASELINE_FIT=1)),
+            ("same-N-f75", dict(n4, FIT=0.75, BASELINE_FIT=0.75)),
+            ("same-V", dict(FIXED["V"], BASELINE_EVAL_ONLY=1, RESHUFFLE=8)),
+            ("same-W", dict(FIXED["W"], **W_CONTROL, RESHUFFLE=8)),
+            ("same-one", dict(FIXED["S"], EVAL=ONE, **S_CONTROL, BASELINE_EVAL=ONE, RESHUFFLE=8)),
+            ("same-sixteen", dict(FIXED["S"], EVAL=SIXTEEN, **S_CONTROL, BASELINE_EVAL=SIXTEEN, RESHUFFLE=8)),
+        ]:
+            result = run(name, 12, 12, cfg)
+            if result["sd"] or result["mean"]:
+                raise RuntimeError(name + " identity check failed")
+        for fit in FITS:
+            name, cfg = arm(4, fit)
+            run("smoke-" + name, 12, 4, cfg, timed=True)
+    elif stage == "n-cal":
+        # Each arm at 16 samples beside E: what a sample costs, and the
+        # samples that cost what E does.
+        cost = run("ncal-E", 36, 400, FIXED["E"], timed=True)["ms_per_deal"]
+        samples = {}
+        for fit in (None, *FITS):
+            name, cfg = arm(16, fit)
+            ms = run("ncal-" + name, 36, 400, cfg, timed=True)["ms_per_deal"]
+            samples[str(fit)] = max(2, round(16 * cost / ms))
+        save("n-cal.json", samples)
+    elif stage == "n-verify":
+        # Each arm at those samples beside E on other deals: within a tenth
+        # either way, or it is out.
+        cost = run("nverify-E", 37, 400, FIXED["E"], timed=True)["ms_per_deal"]
+        ratios = {}
+        for fit in (None, *FITS):
+            name, cfg = arm(load("n-cal.json")[str(fit)], fit)
+            ratios[name] = run("nverify-" + name, 37, 400, cfg, timed=True)["ms_per_deal"] / cost
+        save("n-verify.json", ratios)
+    elif stage == "n-dev":
+        # Each arm that fits minus H on the same development deals.  The N
+        # with the highest mean is chosen, the larger fit on a tie; U1 runs
+        # only if it does no worse than M there, or M does not fit.
+        ratios, scores = load("n-verify.json"), {}
+        for fit in (None, *FITS):
+            name, cfg = arm(load("n-cal.json")[str(fit)], fit)
+            if 0.9 <= ratios[name] <= 1.1:
+                scores[str(fit)] = run("ndev-" + name, 38, 20000, dict(cfg, RESHUFFLE=0))["mean"]
+        fitted = [fit for fit in FITS if str(fit) in scores]
+        if not fitted:
+            raise ValueError("No N fits the measured budget")
+        best = max(fitted, key=lambda fit: (scores[str(fit)], fit))
+        go = scores[str(best)] >= scores.get("None", -math.inf)
+        chosen = {"fit": best, "samples": load("n-cal.json")[str(best)], "go": go, "scores": scores}
+        save("n-selected.json", chosen)
+        print("chosen", chosen, flush=True)
+    elif stage == "n-fresh":
+        # The chosen arm minus H on deals that did not choose it.
+        chosen = load("n-selected.json")
+        if chosen["go"]:
+            name, cfg = arm(chosen["samples"], chosen["fit"])
+            run("vsH-" + name, 39, 40000, dict(cfg, RESHUFFLE=0))
+    elif stage == "e0-time":
+        for name, cfg in (("E", FIXED["E"]), ("E0", dict(FIXED["E"], BUDGET=0))):
+            run("e0-" + name, 40, 3000, cfg, timed=True)
+    else:
+        name = stage.removeprefix("p")
+        pilot_slot, slot, cfg, fine = FIFTH[name]
+        if name == "u1":
+            chosen = load("n-selected.json")
+            if not chosen["go"]:
+                # By the rule: no N did as well as M, so F1 stands and U1 is not run.
+                print(stage, "not run: no N did as well as M in development", flush=True)
+                return
+            cfg = dict(
+                cfg, BASELINE_GATE=20, BASELINE_SAMPLES=chosen["samples"], BASELINE_FIT=chosen["fit"]
+            )
+        if stage.startswith("p"):
+            result = run(stage, pilot_slot, 2000, cfg)
+            if result["sd"] == 0:
+                raise ValueError("Review zero variance")
+            n = max(10000, 4 * math.ceil(((Z4 + 0.8416) * 1.1 * result["sd"] / fine) ** 2 / 4))
+            hours = result["seconds"] * n / 2000 / 3600
+            save(stage + "-size.json", {"n": n, "hours": hours})
+            print("Proposed N", n, "projected hours", hours)
+        else:
+            # The size is the pilot's, by the rule: nothing else sets it.
+            run(name, slot, load("p" + name + "-size.json")["n"], cfg)
+
+
 def versus(name, slot, n, m, **more):
     """E minus the Monte Carlo arm `m`, K = 0."""
     arm = dict(FIXED["E"], BASELINE_GATE=M[m]["GATE_CARDS"], BASELINE_SAMPLES=M[m]["SAMPLES"])
@@ -463,11 +611,13 @@ def analyze(name):
             "ci9875": [mean - Z4 * se, mean + Z4 * se],
             "ci9833": [mean - Z3 * se, mean + Z3 * se],
         }
-    if name in ("c1", "c2") or name in FOLLOW or name in THIRD or name in FOURTH:
-        # Only the two primaries, the follow-up four and the third and fourth
-        # families' three each have a verdict, by its own family's interval alone.
+    if name in ("c1", "c2") or name in FOLLOW or name in THIRD or name in FOURTH or name in FIFTH:
+        # Only the two primaries, the follow-up and fifth families' four each
+        # and the third and fourth families' three each have a verdict, by
+        # its own family's interval alone.
         three = name in THIRD or name in FOURTH
-        key = "ci9833" if three else "ci9875" if name in FOLLOW else "ci975"
+        four = name in FOLLOW or name in FIFTH
+        key = "ci9833" if three else "ci9875" if four else "ci975"
         low, high = result["points"][key]
         result["verdict"] = "gain" if low > 0 else "harm" if high < 0 else "inconclusive"
     return result
@@ -479,7 +629,7 @@ def bootstrap(name, resamples=10000):
     with (OUT / (name + ".tsv")).open() as f:
         deltas = [float(r["delta"]) for r in csv.DictReader(f, delimiter="\t")]
     three = name in THIRD or name in FOURTH
-    alpha = 0.05 / (3 if three else 4 if name in FOLLOW else 2)
+    alpha = 0.05 / (3 if three else 4 if name in FOLLOW or name in FIFTH else 2)
     rng = random.Random(20261228)
     means = sorted(fmean(rng.choices(deltas, k=len(deltas))) for _ in range(resamples))
     low = means[math.floor(alpha / 2 * resamples)]
@@ -810,6 +960,17 @@ if __name__ == "__main__":
         third(stage)
     elif stage in ("r-check", *FOURTH, *("p" + r for r in FOURTH)):
         fourth(stage)
+    elif stage in (
+        "u-check",
+        "n-cal",
+        "n-verify",
+        "n-dev",
+        "n-fresh",
+        "e0-time",
+        *FIFTH,
+        *("p" + u for u in FIFTH),
+    ):
+        fifth(stage)
     elif stage in ("match-time", "match-score"):
         matched(stage)
     elif stage in ("s8", "s9", "s10"):
