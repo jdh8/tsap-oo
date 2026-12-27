@@ -419,6 +419,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gain.  Seat wins 25.48% against 24.04%.  The third family is complete (T1
   and T2 gains, T3 inconclusive), and with it all nine confirmatory
   contrasts of the plan.
+- Seventh export `tog-export-7` (`2995663539`) harness check `tog-check-7`,
+  2026-12-28, 29 s, passed: slot-12 identities all zero, both tests pass,
+  slowest smoke move `E` 347.4 ms.  On reading, `source.tar`, `revision`,
+  `machine.json`, `ready.json` (`9e76154c…`) and all 16 finished logs match
+  their hashes; `r1`, in flight, was neither opened nor hashed.
 
 ### Changed
 
