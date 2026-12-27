@@ -386,6 +386,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - T3 pilot `tog-pt3` (slot 26, `S'` minus `S` under `HHH`, `K = 8`, 2,000
   deals, 898 zeros), 15.2 s: sample SD 6.0513793726 (6.656517 inflated);
   `pt3-size.json` sets N = 46,388 (0.098 h projected).
+- T1 pilot `tog-pt1` (slot 24, `E` minus `H` under `GGG`, `K = 8`, 2,000
+  deals, 549 zeros), 1,312.9 s: sample SD 7.5480788655 (8.302887 inflated);
+  `pt1-size.json` sets N = 72,172 (13.160 h; all three pilots total
+  13.260 h).
 
 ### Changed
 
