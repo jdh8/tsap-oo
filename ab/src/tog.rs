@@ -13,15 +13,22 @@ pub fn opponents(rules: &old::Rules, seed: u64) -> [Option<old::ExpectBot>; 4] {
     };
     assert_eq!(rules.players, 4);
     let offset = match pool.as_str() {
-        "HHH" | "GGG" => 0,
+        "HHH" | "GGG" | "SSS" | "EEE" => 0,
         "HGE" => (seed % 3) as usize,
-        _ => panic!("expected HHH, GGG or HGE"),
+        _ => panic!("expected HHH, GGG, SSS, EEE or HGE"),
     };
     let mut seats = [const { None }; 4];
     for i in 0..3 {
         seats[(CANDIDATE + 1 + i) % 4] = match pool.as_bytes()[(offset + i) % 3] {
             b'H' => None,
             b'G' => Some(old::ExpectBot::new(rules)),
+            // The control of `BASELINE_GATE=10 BASELINE_SHALLOW=0 BASELINE_BUDGET=0`
+            b'S' => Some(
+                old::ExpectBot::new(rules)
+                    .gated(10)
+                    .shallow(old::Eval::of(rules), 0)
+                    .budget(0),
+            ),
             b'E' => Some(
                 old::ExpectBot::new(rules)
                     .gated(0)

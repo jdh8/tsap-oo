@@ -7,6 +7,7 @@ import json
 import math
 import os
 import platform
+import random
 import shutil
 import subprocess
 import sys
@@ -67,6 +68,13 @@ SLOTS = {
     27: 10**7,
     28: 10**7,
     29: 10**7,
+    # The fourth family of 2026-12-28: its pilots, then its three contrasts.
+    30: 2000,
+    31: 2000,
+    32: 2000,
+    33: 10**7,
+    34: 10**7,
+    35: 10**7,
 }
 # The follow-up family: four contrasts under one Bonferroni rate of 0.05.
 Z4 = 2.4977
@@ -101,6 +109,20 @@ THIRD = {
     "t2": (25, 28, dict(G, RESHUFFLE=8)),
     # T3, S reading the table of F4 minus S: the table where every search ends on it.
     "t3": (26, 29, dict(FIXED["S"], EVAL=EVEN, **S_CONTROL, RESHUFFLE=8)),
+}
+# The fourth family: three contrasts under one Bonferroni rate of 0.05, z as
+# the third family's.  E0 is E with no budget: its floor alone.
+E0_CONTROL = dict(E_CONTROL, BASELINE_BUDGET=0)
+# Each contrast: its pilot's slot, its own slot, its arms and the resolution
+# it is sized for, in points a deal.
+FOURTH = {
+    # R1, E minus E0: what the budget adds to its floor, in play.  Sized finer,
+    # because the model's regret puts the gain under 0.10.
+    "r1": (30, 33, dict(FIXED["E"], **E0_CONTROL, RESHUFFLE=8), 0.05),
+    # R2, E minus H among three S.
+    "r2": (31, 34, dict(FIXED["E"], OPPONENTS="SSS", RESHUFFLE=8), 0.10),
+    # R3, E minus H among three E: the strongest pool there is.
+    "r3": (32, 35, dict(FIXED["E"], OPPONENTS="EEE", RESHUFFLE=8), 0.10),
 }
 # The P2 pilot's log on the Linux machine (slot 5, the first export).
 LINUX_P2_SHA256 = "ca49739c57b6a2f308bf8c369a013b315584c255f4b2ddf12a766eefe31eb71f"
@@ -358,6 +380,33 @@ def third(stage):
             run(name, slot, load("p" + name + "-size.json")["n"], cfg)
 
 
+def fourth(stage):
+    if stage == "r-check":
+        # E0 is its own control, and E is its own control among three S and three E.
+        for name, cfg in [
+            ("same-E0", dict(FIXED["E"], BUDGET=0, **E0_CONTROL, RESHUFFLE=8)),
+            ("same-E-SSS", dict(FIXED["E"], **E_CONTROL, OPPONENTS="SSS", RESHUFFLE=8)),
+            ("same-E-EEE", dict(FIXED["E"], **E_CONTROL, OPPONENTS="EEE", RESHUFFLE=8)),
+        ]:
+            result = run(name, 12, 12, cfg)
+            if result["sd"] or result["mean"]:
+                raise RuntimeError(name + " identity check failed")
+    else:
+        name = stage.removeprefix("p")
+        pilot_slot, slot, cfg, fine = FOURTH[name]
+        if stage.startswith("p"):
+            result = run(stage, pilot_slot, 2000, cfg)
+            if result["sd"] == 0:
+                raise ValueError("Review zero variance")
+            n = max(10000, 4 * math.ceil(((Z3 + 0.8416) * 1.1 * result["sd"] / fine) ** 2 / 4))
+            hours = result["seconds"] * n / 2000 / 3600
+            save(stage + "-size.json", {"n": n, "hours": hours})
+            print("Proposed N", n, "projected hours", hours)
+        else:
+            # The size is the pilot's, by the rule: nothing else sets it.
+            run(name, slot, load("p" + name + "-size.json")["n"], cfg)
+
+
 def versus(name, slot, n, m, **more):
     """E minus the Monte Carlo arm `m`, K = 0."""
     arm = dict(FIXED["E"], BASELINE_GATE=M[m]["GATE_CARDS"], BASELINE_SAMPLES=M[m]["SAMPLES"])
@@ -414,13 +463,28 @@ def analyze(name):
             "ci9875": [mean - Z4 * se, mean + Z4 * se],
             "ci9833": [mean - Z3 * se, mean + Z3 * se],
         }
-    if name in ("c1", "c2") or name in FOLLOW or name in THIRD:
-        # Only the two primaries, the follow-up four and the third family's
-        # three have a verdict, each by its own family's interval alone.
-        key = "ci9833" if name in THIRD else "ci9875" if name in FOLLOW else "ci975"
+    if name in ("c1", "c2") or name in FOLLOW or name in THIRD or name in FOURTH:
+        # Only the two primaries, the follow-up four and the third and fourth
+        # families' three each have a verdict, by its own family's interval alone.
+        three = name in THIRD or name in FOURTH
+        key = "ci9833" if three else "ci9875" if name in FOLLOW else "ci975"
         low, high = result["points"][key]
         result["verdict"] = "gain" if low > 0 else "harm" if high < 0 else "inconclusive"
     return result
+
+
+def bootstrap(name, resamples=10000):
+    """A percentile interval for a contrast's mean at its family's level, by
+    resampling its deals: descriptive, beside `analyze`, and no verdict."""
+    with (OUT / (name + ".tsv")).open() as f:
+        deltas = [float(r["delta"]) for r in csv.DictReader(f, delimiter="\t")]
+    three = name in THIRD or name in FOURTH
+    alpha = 0.05 / (3 if three else 4 if name in FOLLOW else 2)
+    rng = random.Random(20261228)
+    means = sorted(fmean(rng.choices(deltas, k=len(deltas))) for _ in range(resamples))
+    low = means[math.floor(alpha / 2 * resamples)]
+    high = means[math.ceil((1 - alpha / 2) * resamples) - 1]
+    return {"resamples": resamples, "level": 1 - alpha, "interval": [low, high]}
 
 
 def seeds(slot, n):
@@ -744,6 +808,8 @@ if __name__ == "__main__":
         follow(stage)
     elif stage in ("t-check", "x-linux", *THIRD, *("p" + t for t in THIRD)):
         third(stage)
+    elif stage in ("r-check", *FOURTH, *("p" + r for r in FOURTH)):
+        fourth(stage)
     elif stage in ("match-time", "match-score"):
         matched(stage)
     elif stage in ("s8", "s9", "s10"):

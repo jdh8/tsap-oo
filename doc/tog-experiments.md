@@ -1068,6 +1068,66 @@ From 2026-12-27 10:00:39 to 23:42:03, right after job 22, `pueue` job 23 (`tog-t
 
 Under the analysis fixed beforehand (`analyze` of `ab/tog.py`, from `t1.tsv` alone), the mean paired difference was +0.5389 points per deal, with sample SD 7.6931 (1.9% above the pilot's 7.5481, inside the 10% inflation, 8.3029), SE 0.0286, descriptive 95% interval [+0.4827, +0.5950], and 98.33% Bonferroni interval [+0.4703, +0.6074] (`z = 2.3940`, family of three). The lower bound was above zero: the verdict for T1 was a gain, locked by this record. It was the last of the three third-family verdicts: T1 gain, T2 gain, and T3 inconclusive (insufficient data). That completed the third family and, with it, every confirmatory contrast of this plan, nine verdicts in three families (P1, P2; F1 to F4; T1 to T3), with no further confirmatory contrast planned, as declared on 2026-12-25. In the seat, `E` won 25.48% of deals and `H` 24.04%, a paired difference of +1.444 percentage points with descriptive 95% interval [+1.326, +1.562]; descriptively only, by dealer 0 to 3 (18,043 deals each), the means were +0.497, +0.793, +0.422, and +0.443. This answered motive T1 of the third family, where every prior confirmatory contrast had run under `HHH`, the pool whose self-play gave the model its constants, leaving only slot 9's 4,000 descriptive deals of `E` minus `M16-20` (+0.351, 95% interval [-0.289, +0.992]) under `GGG`; this powered contrast showed that `E` gained over the heuristic among `GGG` bystanders as well. Descriptively only, F2 (the same pair under `HHH`) had given +0.5016 [+0.4344, +0.5689] on another slot in another family, and the two were not compared inferentially.
 
+## Amendments of 2026-12-28: a fourth family
+
+### Status and motive
+
+The maintainer decided on 2026-12-28 to add a fourth family after a third internal review of the manuscript by Claude and Gemini on 2026-12-28. At this declaration, every earlier stage is read and committed: nine verdicts in three families (P1, P2; F1 to F4; T1 to T3), the secondaries, and the mechanism studies. The queue is empty and nothing is running.
+
+This reverses a statement of the amendment of 2026-12-25, "It is the last family; no further confirmatory contrast is planned for this paper." That sentence stays in the record as written. The manuscript must say that the third family was declared as the last and that a fourth was added after all nine verdicts had been read. No promise is made this time that the family is the last; any later one would be declared in the same way.
+
+Like the second and third families, it is post hoc in origin (questions chosen with earlier results in view) and confirmatory in execution: fresh slots, sizes fixed by a rule stated before any deal, analysis fixed beforehand, no interim look, and no extension. It reopens none of the nine earlier contrasts.
+
+For R1, the manuscript names the work budget as part of its second contribution, yet in play only F3 (`E` minus `S`, +0.2714) bears on it, mixing three things: the gate of 0 against 10, the floor, and the budget. The budget against its floor was measured only as model regret in the slot 11 mechanism study (regret per decision 0.0122 for the floor against 0.0050 for `E`; per deal, floor minus `E` 0.0521, 95% interval [+0.0251, +0.0791]; picks differed in 5.4% of decisions; `E` took 4.13 times the floor's time). Regret measures agreement with the model, not strength. Exploratory development evidence outside this plan's ledger, under the project's development rules (`doc/eval.md`, read 2026-12-08), at an earlier desktop gate of 15 cards, gave +0.041 ± 0.007 points a deal, 95% interval [+0.027, +0.056], for a budget of 8,000,000 against none on 230,000 deals with K = 8, of which 55,740 parted. That was not `E` against `E0`: at gate 0, `E0` stops at its floor at every hand size, where gate 15 ran the full-depth program at 15 cards or fewer.
+
+For R2 and R3, T1 is the only powered contrast outside `HHH`, and `GGG` is close to `HHH`: `G` plays as `H` above 10 cards and parted from `H` on 1,236 of 10,872 deals in T2. The model's constants were measured in `HHH` self-play, and no powered contrast shows that `E` gains over the heuristic among stronger bystanders. `S` gained +0.1839 over `G` (P2) and `E` gained +0.2714 over `S` (F3), so `SSS` and `EEE` are the two stronger uniform pools the ladder offers; `EEE` is the strongest pool available, and there the candidate arm is `E` in self-play.
+
+### The three contrasts
+
+The setup is unchanged: four players, 10 hu, candidate in seat 1, dealer `i mod 4`, and K = 8 (all policies deterministic). Policies `E`, `S`, and `H` are exactly as before; nothing is retuned.
+
+R1 is `E` minus `E0` under `HHH` (pilot slot 30, confirmatory slot 33). `E0` is `E` with a budget of 0 and everything else equal (gate 0, the same floor of three claims at 18 cards or fewer after the discard and two at 19 and 20, the same built-in table), the bot the mechanism study called the floor. R2 is `E` minus `H` under `SSS` bystanders (pilot slot 31, confirmatory slot 34). R3 is `E` minus `H` under `EEE` bystanders (pilot slot 32, confirmatory slot 35).
+
+All three are two-sided. The clients are not changed by this family whatever it shows.
+
+### Family and analysis
+
+The three contrasts form one Bonferroni family of three at a two-sided familywise error rate of 0.05; each contrast gets a 98.33% interval, `z = 2.3940`. Verdict is gain if the interval lies above zero, harm if below, and inconclusive otherwise; inconclusive is reported as insufficient data, never as "no difference".
+
+`analyze` in `ab/tog.py` is extended before any deal: for names `r1` to `r3`, it takes the verdict from the 98.33% interval (key `ci9833`) alone. For the nine earlier names, nothing changes. The 95% interval and win rates are descriptive.
+
+Each contrast is read only after its run is complete; pilots are read for SD and running time only. Across the four families (2 + 4 + 3 + 3 = 12 verdicts), each holds its own rate of 0.05, so by the union bound the rate over all twelve is at most 0.20; the manuscript states this. The post hoc sensitivity of 2026-12-25 at a single family of nine (`z = 2.7729`) is to be redone at a single family of twelve, `z = 2.8653`, labelled post hoc and descriptive.
+
+### Sizing rule
+
+The earlier rule applies with `z = 2.3940` and SD from a 2,000-deal pilot on its own slot: `N = max(10,000, 4 * ceil(((2.3940 + 0.8416) * 1.1 * SD / r)^2 / 4))`, where r is the resolution the contrast is sized for. R2 and R3 keep r = 0.10 as in every earlier contrast. R1 is sized for r = 0.05, a departure from the earlier families declared here before any deal of slots 30 to 35: the prior evidence above (model regret of about 0.05 a deal, and +0.041 in development at another setting) puts the budget's gain in play under 0.10, and a contrast sized for 0.10 would be expected to end inconclusive, as T3 did. Resolution is a choice of measurement precision, not a domain threshold, and R1's verdict is by its interval like any other. The runner saves N to `prK-size.json`; the confirmatory stage reads N from there, and nothing else sets it.
+
+A compute cap is stated beforehand: `declare.py` of the new export enters and commits the filled declaration, and stops, with everything queued behind it, if the three projected running times together exceed 168 hours. If it stops, the maintainer decides which contrasts are dropped; a dropped contrast still counts in the family of three. For orientation only, F2 (the same pair as R2 and R3, under `HHH`) took 14.67 hours for 80,812 deals, and T1 (under `GGG`) was projected at 13.160 hours for 72,172 deals; in R3 all four seats run `E` in the candidate arm and three in the control arm, so each deal is expected to cost several times one of F2's.
+
+### Harness change: two more bystander pools
+
+Unlike the fifth and sixth exports, which changed `ab/tog.py` alone, this family changes one Rust file of the harness. `opponents` in `ab/src/tog.rs` accepted the pools `HHH`, `GGG`, and `HGE`; it now also accepts `SSS` and `EEE`. The `E` bystander is the one `HGE` already seated, unchanged. The `S` bystander is new: an `ExpectBot` with gate 10, one claim of search over the built-in table above it, and budget 0, built by the same three calls (`gated(10)`, `shallow(Eval::of(rules), 0)`, `budget(0)`) that build the `S` control from `BASELINE_GATE=10 BASELINE_SHALLOW=0 BASELINE_BUDGET=0` in `ab/src/main.rs`. The change adds 9 lines and removes 2. Nothing under `src/` (engine and policies) changes, and no existing pool's behaviour changes.
+
+Consequences disclosed: the seventh export's harness binary is built from different harness code than the earlier exports', so it differs from theirs by more than the checkout path; `check` is rerun in full there (its four identity checks, the two tests, and the smoke timings). That the `S` bystander plays as policy `S` rests on construction by the same calls, not on a separate test; this is disclosed as a limit. The manuscript's statement that the exports share identical engine, policy, and harness code must be amended to name this file.
+
+### Runner and export
+
+`ab/tog.py` gains ledger rows 30 to 35, stage `r-check`, pilots `pr1` to `pr3`, stages `r1` to `r3`, and the function `bootstrap` (below). `r-check` runs three identity checks on the 12 deals of slot 12 at K = 8, each required to be zero on every deal: `same-E0` (`E0` against `E0` as control), `same-E-SSS` (`E` against the same `E` as control under `SSS`), and `same-E-EEE` (the same under `EEE`).
+
+One fresh `git archive` export, the seventh, is created from the tree of the sixth export (`d31127d72b`) with `ab/tog.py` and `ab/src/tog.rs` alone replaced by the versions committed with this section. The tag stays local and is not pushed (double-anonymous).
+
+Jobs are queued through `pueue`, one at a time, each after the one before: `check`, `r-check`, `pr1`, `pr2`, `pr3`, the declaration job, `r1`, `r2`, `r3`. As on 2026-12-25, and disclosed beforehand, the confirmatory stages are queued now as dependents of the declaration job, so they cannot start before its commit, and no person stands between that commit and the first confirmatory deal.
+
+Before this section was committed, the changed harness was rehearsed outside the ledger: the sixth export's tree with the two changed files was built in a scratch directory and run on 8 to 40 deals from seed base 7000, which belongs to no slot. `E` against itself under `SSS` and under `EEE` and `E0` against itself gave zero on every deal, a pool name the harness does not know stopped it, and `E` against `E0` and `E` against `H` under `SSS` ran to the end on 40 deals each. The summaries those two printed (+0.253 ± 1.097 and +0.316 ± 0.801 points a deal) were seen; at 40 deals off the ledger they carry no inference and enter nothing.
+
+The failure rule of 2026-12-19 holds: a defect burns the slot and moves to the next free slot from 36 up; an outside stop restarts on the same slot from an empty log; nobody reads a partial log.
+
+### A descriptive analysis of every confirmatory log
+
+The review asked whether normal intervals hold for contrasts in which few deals part (1,236 of 10,872 in T2, 1,649 of 10,216 in F4), where per-deal differences are mostly zeros. The function `bootstrap` of `ab/tog.py`, committed with this section, answers descriptively: for one contrast it resamples the deals of its per-deal log with replacement 10,000 times (Python's `random.Random(20261228)`), takes each resample's mean, and reports the percentile interval at that contrast's family level (97.5%, 98.75%, or 98.33%). It is to be run on all twelve confirmatory logs, the nine already read and R1 to R3 once each is read, and reported beside the normal intervals. It is post hoc for the nine, labelled descriptive for all twelve, and changes no verdict: verdicts stay with the normal intervals of `analyze`.
+
+Disclosed: while being written, the function was tried once on T2's already-read log with 1,000 resamples, giving [+0.0251, +0.1520] against the normal 98.33% interval [+0.0253, +0.1518]. Nothing else was run with it before this section was committed.
+
 ## Ordered Execution Checklist
 
 1. Resolve the five tooling gaps, including the common timing driver.
