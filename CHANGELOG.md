@@ -431,6 +431,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deals, 1,413 zeros), 751.0 s: sample SD 4.3077591355 (4.738535 inflated);
   `pr1-size.json` sets N = 94,032 at the declared resolution of 0.05
   (9.808 h projected).
+- R2 pilot `tog-pr2` (slot 31, `E` minus `H` under `SSS`, `K = 8`, 2,000
+  deals, 448 zeros), 1,356.0 s: sample SD 7.8957889394 (8.685368 inflated);
+  `pr2-size.json` sets N = 78,976 (14.874 h projected).
 
 ### Changed
 

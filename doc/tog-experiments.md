@@ -1148,6 +1148,10 @@ Job 1 (`tog-r-check`, stage `r-check`) ran in the seventh export from 01:24:43 t
 
 Job 2 (`tog-pr1`) ran in the seventh export from 01:24:59 to 01:37:30 on slot 30 (seed base `1000300000000`), evaluating `E` minus `E0` under `HHH` at `K = 8` over 2,000 deals from `pr1.tsv`, with 1,413 zeros. The sample SD was 4.3077591355 points per deal, or 4.738535 after 10% inflation. Across the four 500-deal blocks in seed order, the SDs were 4.564, 4.754, 3.826, and 4.013; across dealers 0 to 3, they were 4.151, 5.717, 3.651, and 3.316; leave-one-block-out SDs ranged between 4.144 and 4.458. The runner saved `N = 94,032` in `pr1-size.json`, by the rule at this contrast's declared resolution of 0.05 (the others use 0.10), with a running time of 751.0 s projecting 9.808 hours. Slot 33 was unopened at the time of the pilot, and no strength inference was drawn from this pilot.
 
+### R2 pilot (slot 31)
+
+Job 3 (`tog-pr2`) ran in the seventh export from 01:37:30 to 02:00:06 on slot 31 (seed base `1000310000000`), evaluating `E` minus `H` under `SSS` at `K = 8` over 2,000 deals from `pr2.tsv`, with 448 zeros. The sample SD was 7.8957889394 points per deal, or 8.685368 after inflation. Across the four 500-deal blocks in seed order, the SDs were 7.895, 7.844, 7.986, and 7.869; across dealers 0 to 3, they were 7.547, 9.003, 6.477, and 8.284; leave-one-block-out SDs ranged between 7.865 and 7.915. The runner saved `N = 78,976` in `pr2-size.json`, with a running time of 1,356.0 s projecting 14.874 hours. Slot 34 was unopened at the time, and no strength inference was drawn from this pilot.
+
 ### Fourth family: pre-run declaration
 
 Filled in on 2026-12-28 by `declare.py` of the seventh export from the pilots' summaries (each pilot's SD and running time, and the size the runner computed from them by the rule above), before any deal of slots 33 to 35 is played. The pilots make no strength inference. The confirmatory stages are queued behind this entry, in the order `r1`, `r2`, `r3`.
