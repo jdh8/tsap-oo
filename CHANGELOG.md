@@ -374,6 +374,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Third family identity checks `tog-t-check` in the sixth export, 4 s,
   passed: `same-file-S` and `same-E-GGG` over 12 slot-12 deals (`K = 8`)
   gave all zero paired differences and sample SDs.
+- Replay `tog-x-linux` of the P2 pilot (slot 5, 2,000 deals) on the M4:
+  the declared whole-file hash comparison failed (`same: false`,
+  `0b9d541a…` against Linux `ca49739c…`), because the harness writes rows
+  in thread-finish order.  Post hoc, the 2,000 rows are identical between
+  the two machines (sorted, both `7fe840d9…`; same mean and SD to the last
+  digit).  The declared test was ill-posed; both facts are recorded.
 
 ### Changed
 
