@@ -380,6 +380,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in thread-finish order.  Post hoc, the 2,000 rows are identical between
   the two machines (sorted, both `7fe840d9…`; same mean and SD to the last
   digit).  The declared test was ill-posed; both facts are recorded.
+- T2 pilot `tog-pt2` (slot 25, `G` minus `H` under `HHH`, `K = 8`, 2,000
+  deals, 1,830 zeros), 1.2 s: sample SD 2.9292633291 (3.222190 inflated),
+  uneven by block (1.710 to 4.347); `pt2-size.json` sets N = 10,872.
 
 ### Changed
 
