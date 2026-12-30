@@ -438,6 +438,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deals, 506 zeros), 9,831.9 s: sample SD 7.6079153600 (8.368707 inflated);
   `pr3-size.json` sets N = 73,324 (100.127 h; all three pilots total
   124.809 h, under the 168-hour stop).
+- R1 confirmatory `tog-r1` (slot 33, seed base 1000330000000, `E` minus
+  `E0` under `HHH`, `K = 8`, 94,032 deals as declared, 32,193 part), 12.55 h
+  in the seventh export `2995663539`: +0.0463 points a deal, SE 0.0136,
+  98.33% Bonferroni interval [+0.0138, +0.0789] (95% [+0.0197, +0.0730]);
+  verdict gain.  Seat wins 25.67% against 25.56%.  The first of the fourth
+  family's three verdicts.
 
 ### Changed
 
