@@ -444,6 +444,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   98.33% Bonferroni interval [+0.0138, +0.0789] (95% [+0.0197, +0.0730]);
   verdict gain.  Seat wins 25.67% against 25.56%.  The first of the fourth
   family's three verdicts.
+- R2 confirmatory `tog-r2` (slot 34, seed base 1000340000000, `E` minus `H`
+  under `SSS`, `K = 8`, 78,976 deals as declared, 63,917 part), 17.06 h in
+  the seventh export `2995663539`: +0.5371 points a deal, SE 0.0281, 98.33%
+  Bonferroni interval [+0.4700, +0.6043] (95% [+0.4821, +0.5921]); verdict
+  gain.  Seat wins 25.43% against 24.01%.  The second of the fourth family's
+  three verdicts; R3 is running.
 
 ### Changed
 
